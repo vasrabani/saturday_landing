@@ -177,6 +177,15 @@
     }, function () { return done; });
   }
 
+  /* The tallies' line before a first pick: the ask while a Pick is left,
+     and once every race here is off, that there is nothing left to pick. */
+  function prompt() {
+    var now = Date.now();
+    var open = buttons().some(function (b) { return !(Date.parse(b.getAttribute('data-off') || '') <= now); });
+    return open ? 'Make your picks: press Pick on any horse below'
+                : 'Every race here is off, so there are no picks left to make';
+  }
+
   function isOpen(runner) {
     return buttons().some(function (b) { return b.getAttribute('data-runner') === runner; });
   }
@@ -397,6 +406,7 @@
     motionOK: motionOK,
     isPicked: function (runner) { return !!picked[runner]; },
     isOpen: isOpen,
+    prompt: prompt,
     hasRacePick: function (runner) { return otherInRace(runner).length > 0; },
     pickMany: pickMany,
     onChange: function (fn) { listeners.push(fn); },

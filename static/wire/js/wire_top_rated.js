@@ -154,7 +154,7 @@
       });
       tally.textContent = count
         ? count + ' of these ' + board.length + ' horses picked'
-        : 'Make your picks: press Pick on any horse below';
+        : picks.prompt();
       if (foldButton) {
         /* Left to pick; and held: not picked, but its race already holds
            another pick of the Cub's, so the Fold leaves it be and says so. */

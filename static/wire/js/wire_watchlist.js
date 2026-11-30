@@ -51,7 +51,7 @@
     var n = cards.filter(function (card) { return picks.isPicked(card.getAttribute('data-wire-horse')); }).length;
     tally.textContent = n
       ? n + ' of these ' + cards.length + ' horses picked'
-      : 'Make your picks: press Pick on any horse below';
+      : picks.prompt();
   }
   picks.onChange(render);
   render();
