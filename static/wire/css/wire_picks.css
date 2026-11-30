@@ -48,3 +48,58 @@
   visibility: visible;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
+
+/* Your next race (made by the script, under each page's tally, on its
+   dark band): "YOUR NEXT Jet Bay · off in 23m", a live dot before it,
+   green once the race is off. A way to the horse's card. */
+.wire-picks-next {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 90%);
+  text-decoration: none;
+}
+.wire-picks-next[hidden] {
+  display: none;
+}
+.wire-picks-next::before {
+  content: "";
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wire-gold);
+}
+.wire-picks-next.is-off::before {
+  background: #3ccf7a;
+}
+.wire-picks-next b {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wire-gold);
+}
+.wire-picks-next:hover span,
+.wire-picks-next:focus-visible span {
+  text-decoration: underline;
+}
+.wire-picks-next:focus-visible {
+  outline: 2px solid var(--wire-gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wire-picks-next::before {
+    animation: wire-picks-live 1.8s ease-out infinite;
+  }
+}
+@keyframes wire-picks-live {
+  from { box-shadow: 0 0 0 0 rgb(212 175 55 / 70%); }
+  to { box-shadow: 0 0 0 8px transparent; }
+}

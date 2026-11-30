@@ -654,6 +654,64 @@ test.describe('Horses to Watch', () => {
     await expect(page.locator('.wire-htw-order__picks')).toHaveText(NONE_PICKED);
   });
 
+  test('Your next: the soonest of your picks still to run, how long to its off, then good luck', async ({ page }) => {
+    await openNews(page, { path: WATCHLIST, tour: false });
+    const next = page.locator('.wire-htw-order__score .wire-picks-next');
+    await expect(next).toBeHidden();
+    // Picked: Doctor Grace (20:15) and Age of Time (16:30), on the day at 15:00.
+    await page.locator('#pick-1 .wire-pick__pick').click();
+    await page.locator('#pick-4 .wire-pick__pick').click();
+    await page.clock.setFixedTime(new Date('2026-11-20T15:00:00+00:00'));
+    await page.reload();
+    await expect(next).toHaveText('Your next Age of Time · off in 1h 30m');
+    await expect(next).toHaveAttribute('href', '#pick-4');
+    // Just after its off: good luck, for ten minutes; then the next one.
+    await page.clock.setFixedTime(new Date('2026-11-20T16:34:00+00:00'));
+    await page.reload();
+    await expect(next).toHaveText('Off now Age of Time — good luck');
+    await expect(next).toHaveClass(/is-off/);
+    await page.clock.setFixedTime(new Date('2026-11-20T16:45:00+00:00'));
+    await page.reload();
+    await expect(next).toHaveText('Your next Doctor Grace · off in 3h 30m');
+    // All run: no line.
+    await page.clock.setFixedTime(new Date('2026-11-20T21:00:00+00:00'));
+    await page.reload();
+    await expect(next).toBeHidden();
+  });
+
+  test('back to a result: said once, the first time a pick of yours has won or placed', async ({ page }) => {
+    await openNews(page, { path: WATCHLIST, tour: false });
+    // Warrior Of Siam ran 2nd; Age of Time 9th.
+    await page.locator('#pick-3 .wire-pick__pick').click();
+    await page.locator('#pick-4 .wire-pick__pick').click();
+    await page.reload();
+    const toast = page.locator('.wire-picks-toast');
+    await expect(toast).toHaveClass(/is-on/);
+    await expect(toast).toHaveText('Your pick Warrior Of Siam came 2nd!');
+    await page.reload();
+    await page.waitForTimeout(1000);
+    await expect(page.locator('.wire-picks-toast')).toHaveCount(0);
+  });
+
+  test('the day’s limit, said short', async ({ page }) => {
+    // The page as the site serves it to a Cub at the limit.
+    await page.route('**/*horses-to-watch*/', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const response = await route.fetch();
+      const body = (await response.text()).replace('data-wire-picks="local"',
+        'data-wire-picks="cub" data-signed-in="1" data-vote-url="/vote/" data-withdraw-url="/withdraw/" data-picked="[]"');
+      await route.fulfill({ response, body });
+    });
+    await page.route('**/vote/', (route) => route.fulfill({
+      status: 409, contentType: 'application/json',
+      body: JSON.stringify({ error: 'Daily limit reached — 6 picks per day across all meetings. You can still swap horses on the 6 races you’ve already picked.', code: 'daily_limit', cap: 6 }),
+    }));
+    await openNews(page, { path: WATCHLIST, tour: false });
+    await page.locator('#pick-1 .wire-pick__pick').click();
+    await expect(page.locator('.wire-picks-toast')).toHaveText('That’s your 6 picks for the day. You can still swap the horse in a race you’ve picked.');
+    await expect(page.locator('#pick-1 .wire-pick__pick')).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('the result shows once, under the price', async ({ page }) => {
     await openNews(page, { path: WATCHLIST, tour: false });
     for (const card of await page.locator('.wire-pick').all()) {
