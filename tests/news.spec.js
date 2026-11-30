@@ -679,6 +679,15 @@ test.describe('Horses to Watch', () => {
     await expect(next).toBeHidden();
   });
 
+  test('every race off: the tally no longer asks for a pick', async ({ page }) => {
+    await openNews(page, { path: WATCHLIST, tour: false });
+    const tally = page.locator('.wire-htw-order__picks');
+    await expect(tally).toHaveText(NONE_PICKED);
+    await page.clock.setFixedTime(new Date('2026-11-21T00:00:00+00:00'));
+    await page.reload();
+    await expect(tally).toHaveText('Every race here is off, so there are no picks left to make');
+  });
+
   test('back to a result: said once, the first time a pick of yours has won or placed', async ({ page }) => {
     await openNews(page, { path: WATCHLIST, tour: false });
     // Warrior Of Siam ran 2nd; Age of Time 9th.
@@ -738,6 +747,15 @@ test.describe('Top Rated', () => {
   const rows = (page) => page.locator('.wire-tr-board > .wire-tr-row:not(.wire-tr-row--head)');
   const names = (page) => rows(page).evaluateAll((all) =>
     all.map((row) => row.querySelector('.wire-tr-row__name a').textContent.trim()));
+
+  test('every race off: the tally no longer asks for a pick', async ({ page }) => {
+    await openNews(page, { path: SIGNAL_BOARD, tour: false });
+    const tally = page.locator('.wire-tr-panel__tally');
+    await expect(tally).toHaveText(NONE_PICKED);
+    await page.clock.setFixedTime(new Date('2026-11-21T00:00:00+00:00'));
+    await page.reload();
+    await expect(tally).toHaveText('Every race here is off, so there are no picks left to make');
+  });
 
   test('a contents line leads to each part of the page', async ({ page }) => {
     await openNews(page, { path: SIGNAL_BOARD, tour: false });
