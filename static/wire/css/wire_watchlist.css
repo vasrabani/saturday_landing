@@ -1304,8 +1304,9 @@
 @keyframes wire-htw-pop {
   from { scale: 0; }
 }
+/* A rise only: the stops are never blank, even for a moment. */
 @keyframes wire-htw-in {
-  from { opacity: 0; transform: translateY(16px); }
+  from { transform: translateY(12px); }
 }
 @keyframes wire-htw-pan {
   from { background-position: center bottom, 0 0, center 6%; }

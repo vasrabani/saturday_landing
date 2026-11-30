@@ -8,8 +8,10 @@
      picked, each a way to its card) and Sly's Fold (every horse two
      signals or more agree on) in one press.
    - The board read strongest first or by race time.
-   - A floating tally, once something is picked and the board's own is
-     out of sight, leading back to the board.
+   - A floating tally, once something is picked and neither the board's
+     own tally nor the Top Signal is in sight, leading back to the board.
+   - The tallies count the horses picked here ("2 of these 8"), not the
+     day's picks, which the header keeps.
    - Motion where it is welcome: the Top Signal and the board light as
      they come into view, the scoreboard counts up, and with a mouse the
      Top Signal tilts toward the pointer. */
@@ -106,6 +108,11 @@
         });
       });
       picksBox.appendChild(foldButton);
+      /* Why a Fold horse was left out: its race already holds a pick. */
+      var foldNote = document.createElement('p');
+      foldNote.className = 'wire-tr-fold__note';
+      foldNote.hidden = true;
+      picksBox.appendChild(foldNote);
     }
     var scoreboard = panel && panel.querySelector('.wire-tally');
     if (scoreboard) scoreboard.after(picksBox);
@@ -114,16 +121,21 @@
     var dock = document.createElement('a');
     dock.className = 'wire-tr-dock';
     dock.href = '#' + (panel && panel.id ? panel.id : 'tr-signal-board');
-    dock.innerHTML = '<b>0</b><span>Your picks</span>';
+    dock.innerHTML = '<b>0</b><span>picked here</span>';
     art.appendChild(dock);
-    var count = 0, boardInView = false;
-    var showDock = function () { dock.classList.toggle('is-on', count > 0 && !boardInView); };
+    var count = 0, boardInView = false, heroInView = false;
+    var showDock = function () { dock.classList.toggle('is-on', count > 0 && !boardInView && !heroInView); };
     if ('IntersectionObserver' in window) {
       /* The margin below lets it step aside before the slots reach it. */
       new IntersectionObserver(function (entries) {
         boardInView = entries[0].isIntersecting;
         showDock();
       }, { rootMargin: '0px 0px 120px 0px' }).observe(picksBox);
+      /* Nor over the Top Signal, which has its own Pick. */
+      if (hero) new IntersectionObserver(function (entries) {
+        heroInView = entries[0].isIntersecting;
+        showDock();
+      }).observe(hero);
     }
 
     var render = function () {
@@ -135,19 +147,31 @@
         row.trSlot.setAttribute('aria-label', (row.trOrder + 1) + ', ' + nameOf(row) + (on ? ', picked' : ''));
       });
       tally.textContent = count
-        ? 'Your picks: ' + count + ' of ' + board.length
+        ? count + ' of these ' + board.length + ' horses picked'
         : 'Make your picks: press Pick on any horse below';
       if (foldButton) {
-        /* In: every Fold horse picked, or its race already holds a pick. */
-        var all = fold.every(function (row) {
+        /* Left to pick; and held: not picked, but its race already holds
+           another pick of the Cub's, so the Fold leaves it be and says so. */
+        var left = [], held = [];
+        fold.forEach(function (row) {
           var r = runnerOf(row);
-          return picks.isPicked(r) || picks.hasRacePick(r);
+          if (picks.isPicked(r)) return;
+          (picks.hasRacePick(r) ? held : left).push(row);
         });
-        foldButton.disabled = all;
-        foldButton.textContent = all ? 'Sly’s Fold is in your picks' : 'Pick Sly’s Fold (' + fold.length + ')';
+        foldButton.disabled = !left.length;
+        foldButton.textContent = left.length
+          ? (left.length + held.length < fold.length ? 'Pick the rest of Sly’s Fold (' : 'Pick Sly’s Fold (') + left.length + ')'
+          : held.length ? 'Sly’s Fold: ' + (fold.length - held.length) + ' of ' + fold.length + ' picked'
+          : 'Sly’s Fold is in your picks';
+        var heldNames = held.map(nameOf);
+        foldNote.hidden = !held.length;
+        foldNote.textContent = !held.length ? ''
+          : 'You already have a pick in ' + (held.length === 1
+            ? heldNames[0] + '’s race'
+            : 'the races of ' + heldNames.slice(0, -1).join(', ') + ' and ' + heldNames[held.length - 1]) + '.';
       }
       dock.firstChild.textContent = count;
-      dock.setAttribute('aria-label', 'Your picks: ' + count + ' of ' + board.length + '. Go to the Signal Board');
+      dock.setAttribute('aria-label', count + ' of these ' + board.length + ' horses picked. Go to the Signal Board');
       showDock();
     };
     picks.onChange(render);
