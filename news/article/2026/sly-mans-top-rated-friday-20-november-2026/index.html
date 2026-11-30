@@ -88,6 +88,7 @@
   
 <link rel="stylesheet" href="../../../../static/wire/css/wire.css">
 <link rel="stylesheet" href="../../../../static/wire/css/wire_article.css">
+<link rel="stylesheet" href="../../../../static/wire/css/wire_picks.css">
 <link rel="stylesheet" href="../../../../static/wire/css/wire_top_rated.css">
 
   
@@ -1403,7 +1404,7 @@
           </header>
 
           <div class="wire-wrap">
-            <article class="wire-art">
+            <article class="wire-art" data-wire-picks="local">
               <header class="wire-art__head">
                 <p class="wire-art__kicker"><a href="../../../#cases">Top Rated Today</a></p>
                 <h1 class="wire-art__title">Sly Man&#x27;s Top Rated — Friday 20 November 2026</h1>
@@ -1426,7 +1427,7 @@
                     <nav class="wire-tr-jump" aria-label="On this page"><a href="#tr-top-signal">Top Signal</a><a href="#tr-sly">Sly&rsquo;s take</a><a href="#tr-signal-board">Signal Board</a><a href="#tr-ratings">Ratings</a><a href="#tr-consensus">Consensus</a><a href="#tr-money">The Money</a></nav>
                     <section class="wire-tr-hero" id="tr-top-signal" aria-labelledby="tr-top">
                       <p class="wire-tr-hero__kicker">The Top Signal &middot; 11:50 Chepstow</p>
-                      <div class="wire-tr-hero__card">
+                      <div class="wire-tr-hero__card" data-wire-horse="7751-sea-the-day">
                         <a class="wire-tr-hero__silk" href="https://www.saturday-racing.com/races/7751/" tabindex="-1" aria-hidden="true">
                           <span class="wire-tr-price"><small>Price</small><b>6/4</b></span>
                           <img src="../../../../static/wire/img/silks/9c249b7276b4.svg" alt="" decoding="async">
@@ -1438,6 +1439,7 @@
                           <p class="wire-tr-hero__count"><b>2</b> of 6 signals agree</p>
                           <span class="wire-tr-result wire-tr-result--placed">3rd</span>
                           <blockquote class="wire-tr-hero__quote"><span class="wire-tr-hero__said">&ldquo;The Fold throws up two names this morning and Sea The Day at 11:50 Chepstow is the one that demands the first read — SR of 160, three-system consensus (AI, Mr Fox, and the steamer board all aligned), and a class drop from Class 1 to Class…&rdquo;</span><cite>Sly Man</cite></blockquote>
+                          <button type="button" class="wire-tr-pick" data-wire-pick data-runner="7751-sea-the-day" data-race="7751" aria-pressed="false" aria-label="Pick Sea The Day">Pick</button>
                           <details class="wire-tr-hero__more">
                             <summary><span>The six signals</span></summary>
                             <ul class="wire-tr-lights" aria-label="Signals">
@@ -1491,7 +1493,7 @@
                     <ol class="wire-tr-board">
                       <li class="wire-tr-row wire-tr-row--head" aria-hidden="true"><span></span><span>Horse</span><span>Signals</span><span>Price</span><span>Result</span></li>
 
-                      <li class="wire-tr-row wire-tr-row--lead" data-n="1">
+                      <li class="wire-tr-row wire-tr-row--lead" data-n="1" id="tr-row-1" data-photo="1" data-wire-horse="7751-sea-the-day">
                         <span class="wire-tr-row__rank">1</span>
                         <div class="wire-tr-row__main">
                           <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7751/">Sea The Day</a><span class="wire-tr-badge wire-tr-badge--lead">Top pick</span></p>
@@ -1500,9 +1502,10 @@
                         <span class="wire-tr-pips" role="img" aria-label="2 of 6 signals, SR, Consensus"><i class="is-on" title="SR"></i><i title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i class="is-on" title="Consensus"></i><i title="Steamer"></i></span>
                         <span class="wire-tr-row__price">6/4</span>
                         <span class="wire-tr-result wire-tr-result--placed">3rd</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7751-sea-the-day" data-race="7751" aria-pressed="false" aria-label="Pick Sea The Day">Pick</button>
                       </li>
 
-                      <li class="wire-tr-row" data-n="2">
+                      <li class="wire-tr-row" data-n="2" id="tr-row-2" data-photo="2" data-wire-horse="7744-i-ve-got-a-friend">
                         <span class="wire-tr-row__rank">2</span>
                         <div class="wire-tr-row__main">
                           <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7744/">I&#x27;ve Got A Friend</a><span class="wire-tr-badge wire-tr-badge--contender">Strong contender</span></p>
@@ -1511,9 +1514,10 @@
                         <span class="wire-tr-pips" role="img" aria-label="2 of 6 signals, SR, Steamer"><i class="is-on" title="SR"></i><i title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i title="Consensus"></i><i class="is-on" title="Steamer"></i></span>
                         <span class="wire-tr-row__price">1/1</span>
                         <span class="wire-tr-result wire-tr-result--won">Won</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7744-i-ve-got-a-friend" data-race="7744" aria-pressed="false" aria-label="Pick I&#x27;ve Got A Friend">Pick</button>
                       </li>
 
-                      <li class="wire-tr-row" data-n="3">
+                      <li class="wire-tr-row" data-n="3" id="tr-row-3" data-photo="3" data-wire-horse="7750-bande-organisee">
                         <span class="wire-tr-row__rank">3</span>
                         <div class="wire-tr-row__main">
                           <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7750/">Bande Organisee</a><span class="wire-tr-badge wire-tr-badge--contender">Strong contender</span></p>
@@ -1522,9 +1526,10 @@
                         <span class="wire-tr-pips" role="img" aria-label="1 of 6 signals, Consensus"><i title="SR"></i><i title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i class="is-on" title="Consensus"></i><i title="Steamer"></i></span>
                         <span class="wire-tr-row__price">13/8</span>
                         <span class="wire-tr-result wire-tr-result--placed">3rd</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7750-bande-organisee" data-race="7750" aria-pressed="false" aria-label="Pick Bande Organisee">Pick</button>
                       </li>
 
-                      <li class="wire-tr-row" data-n="4">
+                      <li class="wire-tr-row" data-n="4" id="tr-row-4" data-photo="4" data-wire-horse="7752-old-habits">
                         <span class="wire-tr-row__rank">4</span>
                         <div class="wire-tr-row__main">
                           <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7752/">Old Habits</a><span class="wire-tr-badge wire-tr-badge--watch">Highest SR (watch)</span></p>
@@ -1533,20 +1538,22 @@
                         <span class="wire-tr-pips" role="img" aria-label="1 of 6 signals, SR"><i class="is-on" title="SR"></i><i title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i title="Consensus"></i><i title="Steamer"></i></span>
                         <span class="wire-tr-row__price">6/4</span>
                         <span class="wire-tr-result wire-tr-result--won">Won</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7752-old-habits" data-race="7752" aria-pressed="false" aria-label="Pick Old Habits">Pick</button>
                       </li>
 
-                      <li class="wire-tr-row" data-n="5">
+                      <li class="wire-tr-row" data-n="5" id="tr-row-5" data-photo="5" data-wire-horse="7737-jet-bay">
                         <span class="wire-tr-row__rank">5</span>
                         <div class="wire-tr-row__main">
-                          <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7737/">Jet Bay</a><span class="wire-tr-badge wire-tr-badge--steam">Steaming</span></p>
+                          <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7737/">Jet Bay</a><span class="wire-tr-badge wire-tr-badge--contender">Steaming</span></p>
                           <p class="wire-tr-row__sub">12:45 Ascot &middot; 9/2 → 11/1</p>
                         </div>
                         <span class="wire-tr-pips" role="img" aria-label="1 of 6 signals, Steamer"><i title="SR"></i><i title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i title="Consensus"></i><i class="is-on" title="Steamer"></i></span>
                         <span class="wire-tr-row__price">14/1</span>
                         <span class="wire-tr-result wire-tr-result--placed">2nd</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7737-jet-bay" data-race="7737" aria-pressed="false" aria-label="Pick Jet Bay">Pick</button>
                       </li>
 
-                      <li class="wire-tr-row" data-n="6">
+                      <li class="wire-tr-row" data-n="6" id="tr-row-6" data-photo="6" data-wire-horse="7739-thecompanysergeant">
                         <span class="wire-tr-row__rank">6</span>
                         <div class="wire-tr-row__main">
                           <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7739/">Thecompanysergeant</a><span class="wire-tr-badge wire-tr-badge--watch">Watch</span></p>
@@ -1555,9 +1562,10 @@
                         <span class="wire-tr-pips" role="img" aria-label="1 of 6 signals, OR"><i title="SR"></i><i class="is-on" title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i title="Consensus"></i><i title="Steamer"></i></span>
                         <span class="wire-tr-row__price">28/1</span>
                         <span class="wire-tr-result wire-tr-result--lost">5th</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7739-thecompanysergeant" data-race="7739" aria-pressed="false" aria-label="Pick Thecompanysergeant">Pick</button>
                       </li>
 
-                      <li class="wire-tr-row" data-n="7">
+                      <li class="wire-tr-row" data-n="7" id="tr-row-7" data-photo="7" data-wire-horse="7739-jet-to-vegas">
                         <span class="wire-tr-row__rank">7</span>
                         <div class="wire-tr-row__main">
                           <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7739/">Jet To Vegas</a><span class="wire-tr-badge wire-tr-badge--watch">Watch</span></p>
@@ -1566,9 +1574,10 @@
                         <span class="wire-tr-pips" role="img" aria-label="1 of 6 signals, OR"><i title="SR"></i><i class="is-on" title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i title="Consensus"></i><i title="Steamer"></i></span>
                         <span class="wire-tr-row__price">9/4</span>
                         <span class="wire-tr-result wire-tr-result--lost">4th</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7739-jet-to-vegas" data-race="7739" aria-pressed="false" aria-label="Pick Jet To Vegas">Pick</button>
                       </li>
 
-                      <li class="wire-tr-row" data-n="8">
+                      <li class="wire-tr-row" data-n="8" id="tr-row-8" data-photo="8" data-wire-horse="7740-williethebuilder">
                         <span class="wire-tr-row__rank">8</span>
                         <div class="wire-tr-row__main">
                           <p class="wire-tr-row__name"><a href="https://www.saturday-racing.com/races/7740/">Williethebuilder</a><span class="wire-tr-badge wire-tr-badge--watch">Watch</span></p>
@@ -1577,6 +1586,7 @@
                         <span class="wire-tr-pips" role="img" aria-label="1 of 6 signals, OR"><i title="SR"></i><i class="is-on" title="OR"></i><i title="Topspeed"></i><i title="AI Chamber"></i><i title="Consensus"></i><i title="Steamer"></i></span>
                         <span class="wire-tr-row__price">15/2</span>
                         <span class="wire-tr-result wire-tr-result--placed">2nd</span>
+                        <button type="button" class="wire-tr-pick wire-tr-pick--row" data-wire-pick data-runner="7740-williethebuilder" data-race="7740" aria-pressed="false" aria-label="Pick Williethebuilder">Pick</button>
                       </li>
 
                     </ol>
@@ -1590,19 +1600,19 @@
                         <h3>Speed Rating</h3>
                         <ol>
 
-                          <li>
+                          <li data-wire-horse="7744-i-ve-got-a-friend">
                             <span class="wire-tr-lb__n">1</span>
                             <span><a class="wire-tr-lb__name" href="https://www.saturday-racing.com/races/7744/">I&#x27;ve Got A Friend</a><span class="wire-tr-lb__race">12:33 Catterick &middot; SR 170</span></span>
                             <span class="wire-tr-lb__price">1/1</span>
                           </li>
 
-                          <li>
+                          <li data-wire-horse="7751-sea-the-day">
                             <span class="wire-tr-lb__n">2</span>
                             <span><a class="wire-tr-lb__name" href="https://www.saturday-racing.com/races/7751/">Sea The Day</a><span class="wire-tr-lb__race">11:50 Chepstow &middot; SR 160</span></span>
                             <span class="wire-tr-lb__price">6/4</span>
                           </li>
 
-                          <li>
+                          <li data-wire-horse="7752-old-habits">
                             <span class="wire-tr-lb__n">3</span>
                             <span><a class="wire-tr-lb__name" href="https://www.saturday-racing.com/races/7752/">Old Habits</a><span class="wire-tr-lb__race">12:22 Chepstow &middot; SR 160</span></span>
                             <span class="wire-tr-lb__price">6/4</span>
@@ -1615,19 +1625,19 @@
                         <h3>Official Rating</h3>
                         <ol>
 
-                          <li>
+                          <li data-wire-horse="7740-williethebuilder">
                             <span class="wire-tr-lb__n">1</span>
                             <span><a class="wire-tr-lb__name" href="https://www.saturday-racing.com/races/7740/">Williethebuilder</a><span class="wire-tr-lb__race">14:30 Ascot &middot; OR 139</span></span>
                             <span class="wire-tr-lb__price">15/2</span>
                           </li>
 
-                          <li>
+                          <li data-wire-horse="7739-thecompanysergeant">
                             <span class="wire-tr-lb__n">2</span>
                             <span><a class="wire-tr-lb__name" href="https://www.saturday-racing.com/races/7739/">Thecompanysergeant</a><span class="wire-tr-lb__race">13:55 Ascot &middot; OR 139</span></span>
                             <span class="wire-tr-lb__price">28/1</span>
                           </li>
 
-                          <li>
+                          <li data-wire-horse="7739-jet-to-vegas">
                             <span class="wire-tr-lb__n">3</span>
                             <span><a class="wire-tr-lb__name" href="https://www.saturday-racing.com/races/7739/">Jet To Vegas</a><span class="wire-tr-lb__race">13:55 Ascot &middot; OR 136</span></span>
                             <span class="wire-tr-lb__price">9/4</span>
@@ -1643,19 +1653,19 @@
 
                     <ol class="wire-tr-list">
 
-                      <li>
+                      <li data-wire-horse="7750-bande-organisee">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7750/">Bande Organisee</a><span class="wire-tr-list__race">11:20 Chepstow</span></span>
                         <span class="wire-tr-list__price">13/8</span>
                         <span class="wire-tr-result wire-tr-result--placed">3rd</span>
                       </li>
 
-                      <li>
+                      <li data-wire-horse="7751-sea-the-day">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7751/">Sea The Day</a><span class="wire-tr-list__race">11:50 Chepstow</span></span>
                         <span class="wire-tr-list__price">6/4</span>
                         <span class="wire-tr-result wire-tr-result--placed">3rd</span>
                       </li>
 
-                      <li>
+                      <li data-wire-horse="7736-gee-force-flyer">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7736/">Gee Force Flyer</a><span class="wire-tr-list__race">12:10 Ascot</span></span>
                         <span class="wire-tr-list__price">8/11</span>
                         <span class="wire-tr-result wire-tr-result--pending">Pending</span>
@@ -1672,19 +1682,19 @@
 
                     <ol class="wire-tr-list">
 
-                      <li>
+                      <li data-wire-horse="7737-jet-bay">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7737/">Jet Bay</a><span class="wire-tr-list__race">12:45 Ascot</span></span>
                         <span class="wire-tr-list__price"><s>9/2</s> &rarr; 11/1</span>
                         <span class="wire-tr-result wire-tr-result--placed">2nd</span>
                       </li>
 
-                      <li>
+                      <li data-wire-horse="7744-i-ve-got-a-friend">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7744/">I&#x27;ve Got A Friend</a><span class="wire-tr-list__race">12:33 Catterick</span></span>
                         <span class="wire-tr-list__price"><s>11/4</s> &rarr; 5/6</span>
                         <span class="wire-tr-result wire-tr-result--won">Won</span>
                       </li>
 
-                      <li>
+                      <li data-wire-horse="7764-sea-baaeed">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7764/">Sea Baaeed</a><span class="wire-tr-list__race">19:30 Wolverhampton (AW)</span></span>
                         <span class="wire-tr-list__price"><s>20/1</s> &rarr; 10/1</span>
                         <span class="wire-tr-result wire-tr-result--lost">9th</span>
@@ -1699,19 +1709,19 @@
 
                     <ol class="wire-tr-list">
 
-                      <li>
+                      <li data-wire-horse="7750-music-song">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7750/">Music Song</a><span class="wire-tr-list__race">11:20 Chepstow</span></span>
                         <span class="wire-tr-list__price"><s>10/1</s> &rarr; 33/1</span>
                         <span class="wire-tr-result wire-tr-result--lost">Fell</span>
                       </li>
 
-                      <li>
+                      <li data-wire-horse="7740-gambino">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7740/">Gambino</a><span class="wire-tr-list__race">14:30 Ascot</span></span>
                         <span class="wire-tr-list__price"><s>5/1</s> &rarr; 16/1</span>
                         <span class="wire-tr-result wire-tr-result--lost">8th</span>
                       </li>
 
-                      <li>
+                      <li data-wire-horse="7756-mount-washington">
                         <span><a class="wire-tr-list__name" href="https://www.saturday-racing.com/races/7756/">Mount Washington</a><span class="wire-tr-list__race">14:42 Chepstow</span></span>
                         <span class="wire-tr-list__price"><s>13/2</s> &rarr; 20/1</span>
                         <span class="wire-tr-result wire-tr-result--lost">7th</span>
@@ -2134,300 +2144,8 @@
   <script src="../../../../static/wire/js/wire_nav.js" defer></script>
   <script src="../../../../static/wire/js/wire_search.js" defer></script>
   <script src="../../../../static/wire/js/wire_time.js" defer></script>
+  <script src="../../../../static/wire/js/wire_picks.js" defer></script>
+  <script src="../../../../static/wire/js/wire_top_rated.js" defer></script>
 
-  <script>
-    /* Top Rated, made a game (as Horses to Watch): Pick on the Top Signal
-       and on every horse on the Signal Board, or Sly's Fold in one press. A
-       pick shows wherever that horse appears on the page, in the slots under
-       the board's scoreboard and on a floating tally. The board reads
-       strongest first or in time order. ponytail: picks are kept in this
-       browser for this article only; the live page would send them to the
-       site's own picks. */
-    (function () {
-      var body = document.querySelector('.wire-art__body');
-      if (!body || !body.querySelector('.wire-tr-hero')) return;
-      var art = body.closest('.wire-art') || document.body;
-      var motionOK = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-      var ease = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
-
-      var key = 'tr-picks:' + location.pathname, picks = {};
-      try { picks = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
-      function save() { try { localStorage.setItem(key, JSON.stringify(picks)); } catch (e) {} }
-
-      /* A horse is its racecard and its name (two horses share a race). */
-      function horseOf(el) {
-        var a = el.querySelector('.wire-tr-hero__name a, .wire-tr-row__name a, a.wire-tr-lb__name, a.wire-tr-list__name');
-        return a ? a.getAttribute('href') + '|' + a.textContent.trim() : '';
-      }
-      function nameOf(el) { return horseOf(el).split('|')[1] || ''; }
-      var hero = body.querySelector('.wire-tr-hero__card');
-      var panel = body.querySelector('.wire-tr-panel');
-      var list = body.querySelector('.wire-tr-board');
-      var board = [].slice.call(body.querySelectorAll('.wire-tr-board > .wire-tr-row:not(.wire-tr-row--head)'));
-      var mentions = [].slice.call(body.querySelectorAll('.wire-tr-hero__card, .wire-tr-board > .wire-tr-row, .wire-tr-lb li, .wire-tr-list li'));
-
-      /* Each horse on the board: its address, its place in the order, its
-         race time, and whether it is in Sly's Fold (two signals or more). */
-      board.forEach(function (row, i) {
-        row.id = 'tr-row-' + (i + 1);
-        row.trOrder = i;
-        var t = (row.querySelector('.wire-tr-row__sub') || row).textContent.match(/(\d{1,2}):(\d{2})/);
-        row.trTime = t ? t[1] * 60 + +t[2] : 1e4;
-        row.trFold = row.querySelectorAll('.wire-tr-pips .is-on').length >= 2;
-        row.style.setProperty('--tr-i', i);
-      });
-      var fold = board.filter(function (row) { return row.trFold; });
-
-      /* Under the scoreboard: the tally, a slot per horse (gold once picked,
-         each a way to its card) and Sly's Fold in one press. */
-      var picksBox = document.createElement('div');
-      picksBox.className = 'wire-tr-panel__picks';
-      var tally = document.createElement('p');
-      tally.className = 'wire-tr-panel__tally';
-      tally.setAttribute('aria-live', 'polite');
-      var slots = document.createElement('ol');
-      slots.className = 'wire-tr-slots';
-      slots.setAttribute('aria-label', 'Your picks on the board');
-      board.forEach(function (row, i) {
-        var li = document.createElement('li'), a = document.createElement('a');
-        a.href = '#' + row.id;
-        a.textContent = i + 1;
-        li.appendChild(a);
-        slots.appendChild(li);
-        row.trSlot = a;
-      });
-      picksBox.appendChild(tally);
-      picksBox.appendChild(slots);
-      var foldButton = null;
-      if (fold.length) {
-        foldButton = document.createElement('button');
-        foldButton.type = 'button';
-        foldButton.className = 'wire-tr-fold';
-        foldButton.addEventListener('click', function () {
-          var adding = fold.filter(function (row) { return !picks[horseOf(row)]; });
-          adding.forEach(function (row) { picks[horseOf(row)] = 1; });
-          save();
-          render();
-          adding.forEach(function (row, i) {
-            setTimeout(function () { celebrate(row, foldButton); }, i * 180);
-          });
-        });
-        picksBox.appendChild(foldButton);
-      }
-      var scoreboard = panel && panel.querySelector('.wire-tally');
-      if (scoreboard) scoreboard.after(picksBox);
-
-      /* The board read strongest first or in time order; the cards glide to
-         their new places where motion is welcome. */
-      if (list) {
-        var bar = document.createElement('div');
-        bar.className = 'wire-tr-sort';
-        bar.innerHTML = '<div class="wire-tr-sort__seg" role="group" aria-label="Order of the board">' +
-          '<button type="button" data-sort="rank" aria-pressed="true">Strongest first</button>' +
-          '<button type="button" data-sort="time" aria-pressed="false">By race time</button></div>' +
-          '<span class="wire-tr-sort__count">' + board.length + ' horses</span>';
-        list.before(bar);
-        bar.addEventListener('click', function (e) {
-          var b = e.target.closest('button[data-sort]');
-          if (!b || b.getAttribute('aria-pressed') === 'true') return;
-          [].forEach.call(bar.querySelectorAll('button[data-sort]'), function (x) {
-            x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
-          });
-          var byTime = b.getAttribute('data-sort') === 'time';
-          var before = board.map(function (row) { return row.getBoundingClientRect().top; });
-          board.slice().sort(function (p, q) {
-            return byTime ? (p.trTime - q.trTime || p.trOrder - q.trOrder) : p.trOrder - q.trOrder;
-          }).forEach(function (row) { list.appendChild(row); });
-          if (!motionOK || !list.animate) return;
-          board.forEach(function (row, i) {
-            var dy = before[i] - row.getBoundingClientRect().top;
-            if (dy) row.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }],
-              { duration: 520, easing: ease });
-          });
-        });
-      }
-
-      /* A floating tally once something is picked and the board's own is out
-         of sight: the count, and the way back to the board. */
-      var dock = document.createElement('a');
-      dock.className = 'wire-tr-dock';
-      dock.href = '#' + (panel && panel.id ? panel.id : 'tr-signal-board');
-      dock.innerHTML = '<b>0</b><span>Your picks</span>';
-      art.appendChild(dock);
-      var count = 0, boardInView = false;
-      function showDock() { dock.classList.toggle('is-on', count > 0 && !boardInView); }
-      if ('IntersectionObserver' in window) {
-        /* The margin below lets it step aside before the slots reach it. */
-        new IntersectionObserver(function (entries) {
-          boardInView = entries[0].isIntersecting;
-          showDock();
-        }, { rootMargin: '0px 0px 120px 0px' }).observe(picksBox);
-      }
-
-      var buttons = [];
-      function addPick(card, place, round) {
-        var horse = horseOf(card);
-        if (!horse) return;
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = round ? 'wire-tr-pick wire-tr-pick--row' : 'wire-tr-pick';
-        button.setAttribute('aria-label', 'Pick ' + nameOf(card));
-        button.horse = horse;
-        button.addEventListener('click', function () {
-          var picking = !picks[horse];
-          if (picking) picks[horse] = 1; else delete picks[horse];
-          save();
-          render();
-          if (picking) celebrate(card, button);
-        });
-        place(button);
-        buttons.push(button);
-      }
-      var quote = hero && hero.querySelector('.wire-tr-hero__quote');
-      if (quote) addPick(hero, function (b) { quote.after(b); }, false);
-      board.forEach(function (row) { addPick(row, function (b) { row.appendChild(b); }, true); });
-
-      function render() {
-        count = 0;
-        board.forEach(function (row) {
-          var on = !!picks[horseOf(row)];
-          if (on) count++;
-          row.trSlot.classList.toggle('is-picked', on);
-          row.trSlot.setAttribute('aria-label', (row.trOrder + 1) + ', ' + nameOf(row) + (on ? ', picked' : ''));
-        });
-        mentions.forEach(function (el) { el.classList.toggle('is-picked', !!picks[horseOf(el)]); });
-        buttons.forEach(function (b) {
-          var on = !!picks[b.horse];
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-          b.textContent = on ? 'Picked' : 'Pick';
-        });
-        tally.textContent = count
-          ? 'Your picks: ' + count + ' of ' + board.length
-          : 'Make your picks: press Pick on any horse below';
-        if (foldButton) {
-          var all = fold.every(function (row) { return picks[horseOf(row)]; });
-          foldButton.disabled = all;
-          foldButton.textContent = all ? 'Sly’s Fold is in your picks' : 'Pick Sly’s Fold (' + fold.length + ')';
-        }
-        dock.firstChild.textContent = count;
-        dock.setAttribute('aria-label', 'Your picks: ' + count + ' of ' + board.length + '. Go to the Signal Board');
-        showDock();
-      }
-      render();
-
-      /* A pick, rewarded: gold thrown from the button, a halo off the card,
-         the tally's pulse, and a tap on phones that can. */
-      function celebrate(card, button) {
-        if (!motionOK || !button.animate) return;
-        if (navigator.vibrate) navigator.vibrate(12);
-        var r = button.getBoundingClientRect();
-        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        for (var i = 0; i < 14; i++) {
-          var spark = document.createElement('span');
-          spark.className = 'wire-tr-spark';
-          spark.style.left = cx + 'px';
-          spark.style.top = cy + 'px';
-          document.body.appendChild(spark);
-          var a = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
-          var d = 36 + Math.random() * 48;
-          spark.animate([
-            { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-            { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * d).toFixed(1) + 'px)) scale(0.2)', opacity: 0 }
-          ], { duration: 650 + Math.random() * 250, easing: ease }).onfinish = (function (s) {
-            return function () { s.remove(); };
-          })(spark);
-        }
-        button.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }],
-          { duration: 420, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' });
-        card.animate([
-          { boxShadow: '0 0 0 3px #d4af37, 0 0 0 3px rgb(212 175 55 / 60%)' },
-          { boxShadow: '0 0 0 3px #d4af37, 0 0 0 22px rgb(212 175 55 / 0%)' }
-        ], { duration: 900, easing: 'ease-out' });
-        tally.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }], { duration: 420, easing: ease });
-        dock.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 420, easing: ease });
-      }
-
-      if (!motionOK) return;
-
-      /* The scoreboard's figures count up as the board comes into view. */
-      function countUp(scope) {
-        scope.querySelectorAll('.wire-tally dd').forEach(function (dd) {
-          var text = dd.textContent.trim(), end = parseInt(text, 10), t0 = 0;
-          if (!(end > 0) || String(end) !== text) return;
-          function tick(t) {
-            if (!t0) t0 = t;
-            var p = Math.min((t - t0) / 900, 1);
-            dd.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
-            if (p < 1) requestAnimationFrame(tick);
-          }
-          dd.textContent = '0';
-          requestAnimationFrame(tick);
-        });
-      }
-
-      /* Floodlights up: the Top Signal lights as it comes into view; the
-         board's cards light one after another. Once each. */
-      if ('IntersectionObserver' in window) {
-        document.documentElement.classList.add('tr-motion');
-        var lights = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-lit');
-            lights.unobserve(entry.target);
-            if (entry.target === panel) countUp(panel);
-          });
-        }, { threshold: 0.12 });
-        [hero, panel].forEach(function (el) { if (el) lights.observe(el); });
-      }
-
-      /* On a mouse, the Top Signal is a window: it tilts toward the pointer,
-         the photograph shifts behind it, and a warm floodlight follows the
-         cursor. Each axis eases from where it is now to where the pointer
-         wants it (critically damped, about 0.4s to settle). */
-      if (!hero || !quote || !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
-      var now = { rx: 0, ry: 0, px: 0, py: 0, glint: 0 };
-      var want = { rx: 0, ry: 0, px: 0, py: 0, glint: 0 };
-      var gx = 50, gy = 50, frame = 0, last = 0;
-      function step(t) {
-        var dt = last ? Math.min((t - last) / 1000, 0.05) : 1 / 60;
-        last = t;
-        var k = 1 - Math.exp(-dt / 0.11), settling = false;
-        for (var axis in want) {
-          now[axis] += (want[axis] - now[axis]) * k;
-          if (Math.abs(want[axis] - now[axis]) > 0.002) settling = true;
-        }
-        var s = hero.style;
-        s.setProperty('--tr-rx', now.rx.toFixed(3) + 'deg');
-        s.setProperty('--tr-ry', now.ry.toFixed(3) + 'deg');
-        s.setProperty('--tr-px', now.px.toFixed(4));
-        s.setProperty('--tr-py', now.py.toFixed(4));
-        s.setProperty('--tr-glint', now.glint.toFixed(3));
-        s.setProperty('--tr-gx', gx.toFixed(1) + '%');
-        s.setProperty('--tr-gy', gy.toFixed(1) + '%');
-        frame = settling ? requestAnimationFrame(step) : 0;
-        if (!frame) last = 0;
-      }
-      function go() { if (!frame) frame = requestAnimationFrame(step); }
-      hero.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        var r = hero.getBoundingClientRect();
-        var head = quote.offsetTop - 20;
-        var nx = (e.clientX - r.left) / r.width - 0.5;
-        var ny = (e.clientY - r.top) / r.height - 0.5;
-        want.ry = nx * 6;
-        want.rx = -ny * 4;
-        want.px = nx;
-        want.py = ny;
-        want.glint = 1;
-        gx = (nx + 0.5) * 100;
-        gy = ((e.clientY - r.top) / head) * 100;
-        go();
-      });
-      hero.addEventListener('pointerleave', function () {
-        want.rx = want.ry = want.px = want.py = want.glint = 0;
-        go();
-      });
-    })();
-  </script>
 </body>
 </html>

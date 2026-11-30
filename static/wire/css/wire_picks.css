@@ -1,0 +1,50 @@
+/* ═══════════════════════════════════════════════════════════════
+   PICK ON THE WIRE
+   What Horses to Watch and Top Rated share for Pick (wire_picks.js):
+   the burst of gold a pick throws, and the message that says why a pick
+   did not go through. Each page's own look for its buttons, tallies and
+   cards is in wire_watchlist.css and wire_top_rated.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* A pick's burst: gold sparks thrown from the button (made and moved by
+   the script, fixed to the screen so no card's edge clips them). */
+.wire-spark {
+  position: fixed;
+  z-index: 50;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f5e49a 0%, var(--wire-gold) 70%, #c8a020 100%);
+  pointer-events: none;
+}
+
+/* Why a pick did not go through ("This race is off", the day's limit),
+   read out, at the foot of the screen for five seconds. */
+.wire-picks-toast {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 24px;
+  max-width: min(480px, calc(100vw - 32px));
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 14px;
+  font-family: var(--wire-body);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--wire-paper);
+  background: var(--wire-ink);
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 50%), inset 0 0 0 1px color-mix(in srgb, var(--wire-gold) 60%, transparent);
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.wire-picks-toast.is-on {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}

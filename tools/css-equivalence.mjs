@@ -1,7 +1,11 @@
 // Prove a CSS refactor changed nothing, by comparing the computed styles of
 // every element on the page against another commit, at each test width.
 //
-//   node tools/css-equivalence.mjs <ref>
+//   node tools/css-equivalence.mjs <ref> [path ...]
+//
+// Paths default to the landing page (/). Each element's ::before and
+// ::after are compared too, as a page's pictures and bars are often drawn
+// there.
 //
 // Stronger than a screenshot for refactors like swapping a colour for the
 // variable that holds the same value: it compares what the browser resolved,
@@ -33,11 +37,12 @@ const SETTLE_MS = 300;
 const FREEZE_ANIMATIONS = '*, *::before, *::after { animation: none !important; transition: none !important; }';
 
 const ref = process.argv[2];
-if (!ref) throw new Error('usage: node tools/css-equivalence.mjs <ref>');
+if (!ref) throw new Error('usage: node tools/css-equivalence.mjs <ref> [path ...]');
+const PATHS = process.argv.length > 3 ? process.argv.slice(3) : ['/'];
 
-const snapshot = async (page, port, width) => {
+const snapshot = async (page, port, width, path) => {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto(`http://localhost:${port}/`, { waitUntil: 'load' });
+  await page.goto(`http://localhost:${port}${path}`, { waitUntil: 'load' });
   await page.addStyleTag({ content: FREEZE_ANIMATIONS });
   await page.evaluate(async () => { await document.fonts.ready; });
   // Some layout work is deferred to an animation frame (the day hub clamps
@@ -59,6 +64,11 @@ const snapshot = async (page, port, width) => {
     document.querySelectorAll('body *').forEach((el) => {
       const style = getComputedStyle(el);
       out[pathOf(el)] = `${el.tagName}.${el.className}|${properties.map((p) => style.getPropertyValue(p)).join('|')}`;
+      for (const pseudo of ['::before', '::after']) {
+        const ps = getComputedStyle(el, pseudo);
+        if (ps.content === 'none' || ps.content === 'normal') continue;
+        out[`${pathOf(el)}${pseudo}`] = `${el.tagName}.${el.className}${pseudo}|${properties.map((p) => ps.getPropertyValue(p)).join('|')}`;
+      }
     });
     return out;
   }, PROPERTIES);
@@ -78,9 +88,9 @@ const page = await (await browser.newContext()).newPage();
 
 let identical = true;
 try {
-  for (const width of WIDTHS) {
-    const after = await snapshot(page, 4290, width);
-    const before = await snapshot(page, 4291, width);
+  for (const path of PATHS) for (const width of WIDTHS) {
+    const after = await snapshot(page, 4290, width, path);
+    const before = await snapshot(page, 4291, width, path);
     const paths = new Set([...Object.keys(before), ...Object.keys(after)]);
     const added = [...paths].filter((path) => !before[path]);
     const removed = [...paths].filter((path) => !after[path]);
@@ -93,7 +103,7 @@ try {
         added.length ? `${added.length} added` : null,
         removed.length ? `${removed.length} removed` : null,
       ].filter(Boolean);
-      console.log(`${width}px: ${counts.join(', ')} of ${Object.keys(after).length} elements`);
+      console.log(`${path} ${width}px: ${counts.join(', ')} of ${Object.keys(after).length} elements`);
       changedPaths.slice(0, 10).forEach((path) => {
         const beforeParts = before[path].split('|');
         const afterParts = after[path].split('|');
@@ -105,7 +115,7 @@ try {
       added.slice(0, 5).forEach((path) => console.log(`   added: ${after[path].split('|')[0]}`));
       removed.slice(0, 5).forEach((path) => console.log(`   removed: ${before[path].split('|')[0]}`));
     } else {
-      console.log(`${width}px: identical (${Object.keys(after).length} elements)`);
+      console.log(`${path} ${width}px: identical (${Object.keys(after).length} elements)`);
     }
   }
 } finally {

@@ -88,6 +88,8 @@
   
 <link rel="stylesheet" href="../../../../static/wire/css/wire.css">
 <link rel="stylesheet" href="../../../../static/wire/css/wire_article.css">
+<link rel="stylesheet" href="../../../../static/wire/css/wire_picks.css">
+<link rel="stylesheet" href="../../../../static/wire/css/wire_watchlist.css">
 
   
 </head>
@@ -1402,7 +1404,7 @@
           </header>
 
           <div class="wire-wrap">
-            <article class="wire-art">
+            <article class="wire-art" data-wire-picks="local">
               <header class="wire-art__head">
                 <p class="wire-art__kicker"><a href="../../../#lead">Horses to Watch</a></p>
                 <h1 class="wire-art__title">Sly Man&#x27;s Horses to Watch — Friday 20 November 2026</h1>
@@ -1424,7 +1426,7 @@
                     <p class="wire-htw-order__head" id="htw-order">Your afternoon <span>in order of the off</span></p>
                     <ol class="wire-htw-order__list">
 
-                      <li class="wire-htw-stop wire-htw-stop--run" data-signal="market">
+                      <li data-wire-horse="7758-age-of-time" class="wire-htw-stop wire-htw-stop--run" data-signal="market">
                         <a href="#pick-4">
                           <span class="wire-htw-stop__when"><b>16:30</b> <span>Wolverhampton (AW)</span></span>
                           <span class="wire-htw-stop__silk"><img src="../../../../static/wire/img/silks/81560212251c.svg" alt="" loading="lazy" decoding="async"></span>
@@ -1436,7 +1438,7 @@
                         </a>
                       </li>
 
-                      <li class="wire-htw-stop wire-htw-stop--run" data-signal="market">
+                      <li data-wire-horse="7771-warrior-of-siam" class="wire-htw-stop wire-htw-stop--run" data-signal="market">
                         <a href="#pick-3">
                           <span class="wire-htw-stop__when"><b>18:45</b> <span>Dundalk (AW)</span></span>
                           <span class="wire-htw-stop__silk"><img src="../../../../static/wire/img/silks/0f7510f7fd8c.svg" alt="" loading="lazy" decoding="async"></span>
@@ -1448,7 +1450,7 @@
                         </a>
                       </li>
 
-                      <li class="wire-htw-stop wire-htw-stop--run" data-signal="jockey">
+                      <li data-wire-horse="7773-soaring-sun" class="wire-htw-stop wire-htw-stop--run" data-signal="jockey">
                         <a href="#pick-2">
                           <span class="wire-htw-stop__when"><b>19:45</b> <span>Dundalk (AW)</span></span>
                           <span class="wire-htw-stop__silk"><img src="../../../../static/wire/img/silks/0493a92b2df9.svg" alt="" loading="lazy" decoding="async"></span>
@@ -1460,7 +1462,7 @@
                         </a>
                       </li>
 
-                      <li class="wire-htw-stop wire-htw-stop--run" data-signal="jockey">
+                      <li data-wire-horse="7765-love-alive" class="wire-htw-stop wire-htw-stop--run" data-signal="jockey">
                         <a href="#pick-5">
                           <span class="wire-htw-stop__when"><b>20:00</b> <span>Wolverhampton (AW)</span></span>
                           <span class="wire-htw-stop__silk"><img src="../../../../static/wire/img/silks/fe0596516ce9.svg" alt="" loading="lazy" decoding="async"></span>
@@ -1472,7 +1474,7 @@
                         </a>
                       </li>
 
-                      <li class="wire-htw-stop wire-htw-stop--run" data-signal="other">
+                      <li data-wire-horse="7774-doctor-grace" class="wire-htw-stop wire-htw-stop--run" data-signal="other">
                         <a href="#pick-1">
                           <span class="wire-htw-stop__when"><b>20:15</b> <span>Dundalk (AW)</span></span>
                           <span class="wire-htw-stop__silk"><img src="../../../../static/wire/img/silks/6d4f299a8a27.svg" alt="" loading="lazy" decoding="async"></span>
@@ -1492,7 +1494,7 @@
 
                     <p>Five worth watching today. Read the rating, read the angle, then make up your own mind. I&#x27;m the wiry one in the silks reading form on a tablet while the favourites warm up — here&#x27;s what&#x27;s caught my eye.</p>
 
-                    <section class="wire-pick" id="pick-1" aria-labelledby="pick-1-name">
+                    <section class="wire-pick" id="pick-1" data-wire-horse="7774-doctor-grace" aria-labelledby="pick-1-name">
                       <div class="wire-pick__side">
                         <span class="wire-pick__silk">
                           <span class="wire-tr-price"><small>Price</small><b>6/1</b></span>
@@ -1514,6 +1516,7 @@
                         </p>
                         <h2 class="wire-pick__name" id="pick-1-name"><span class="wire-pick__n">1</span>Doctor Grace</h2>
                         <p class="wire-pick__lead">Two wins at Dundalk already tells you this track suits Doctor Grace, and that&#x27;s the base the rest of the case sits on.</p>
+                        <button type="button" class="wire-pick__pick" data-wire-pick data-runner="7774-doctor-grace" data-race="7774" aria-pressed="false" aria-label="Pick Doctor Grace">Pick</button>
                         <details class="wire-pick__more">
                           <summary><span>Sly&#x27;s full case</span></summary>
                         <p class="wire-pick__rest">Rowan&#x27;s 17% strike rate over the last 30 days is worth noting for a 10lb claimer, and McGuinness has been firing at 13% from 52 runners — the yard is in business.</p>
@@ -1548,7 +1551,7 @@
                       </div>
                     </section>
 
-                    <section class="wire-pick" id="pick-2" aria-labelledby="pick-2-name">
+                    <section class="wire-pick" id="pick-2" data-wire-horse="7773-soaring-sun" aria-labelledby="pick-2-name">
                       <div class="wire-pick__side">
                         <span class="wire-pick__silk">
                           <span class="wire-tr-price"><small>Price</small><b>6/1</b></span>
@@ -1570,6 +1573,7 @@
                         </p>
                         <h2 class="wire-pick__name" id="pick-2-name"><span class="wire-pick__n">2</span>Soaring Sun</h2>
                         <p class="wire-pick__lead">Robyn Donaghue-Leahy is striking at 36% in the last 30 days and Patrick Flynn is right behind her at 33%, so this is a yard-and-rider combination running hot at exactly the right moment.</p>
+                        <button type="button" class="wire-pick__pick" data-wire-pick data-runner="7773-soaring-sun" data-race="7773" aria-pressed="false" aria-label="Pick Soaring Sun">Pick</button>
                         <details class="wire-pick__more">
                           <summary><span>Sly&#x27;s full case</span></summary>
                         <p class="wire-pick__rest">Add a previous win over this Dundalk surface and Soaring Sun is firmly on the watchlist at 6s.</p>
@@ -1604,7 +1608,7 @@
                       </div>
                     </section>
 
-                    <section class="wire-pick" id="pick-3" aria-labelledby="pick-3-name">
+                    <section class="wire-pick" id="pick-3" data-wire-horse="7771-warrior-of-siam" aria-labelledby="pick-3-name">
                       <div class="wire-pick__side">
                         <span class="wire-pick__silk">
                           <span class="wire-tr-price"><small>Price</small><b>5/1</b></span>
@@ -1626,6 +1630,7 @@
                         </p>
                         <h2 class="wire-pick__name" id="pick-3-name"><span class="wire-pick__n">3</span>Warrior Of Siam</h2>
                         <p class="wire-pick__lead">Warrior Of Siam sits top of the card at Dundalk tonight with an SR of 151, and the market is already moving his way — strict-majority steam, no drift, which is the kind of one-directional money that tends to mean something.</p>
+                        <button type="button" class="wire-pick__pick" data-wire-pick data-runner="7771-warrior-of-siam" data-race="7771" aria-pressed="false" aria-label="Pick Warrior Of Siam">Pick</button>
                         <details class="wire-pick__more">
                           <summary><span>Sly&#x27;s full case</span></summary>
                         <p class="wire-pick__rest">At 5/1 there is still a price to have, and that combination of raw rating and confident support is exactly what gets a horse onto this watchlist.</p>
@@ -1653,7 +1658,7 @@
                       </div>
                     </section>
 
-                    <section class="wire-pick" id="pick-4" aria-labelledby="pick-4-name">
+                    <section class="wire-pick" id="pick-4" data-wire-horse="7758-age-of-time" aria-labelledby="pick-4-name">
                       <div class="wire-pick__side">
                         <span class="wire-pick__silk">
                           <span class="wire-tr-price"><small>Price</small><b>5/1</b></span>
@@ -1675,6 +1680,7 @@
                         </p>
                         <h2 class="wire-pick__name" id="pick-4-name"><span class="wire-pick__n">4</span>Age of Time</h2>
                         <p class="wire-pick__lead">Two wins at Wolverhampton already on the CV, and now the market is firming with no drifters in sight — that combination does not happen by accident.</p>
+                        <button type="button" class="wire-pick__pick" data-wire-pick data-runner="7758-age-of-time" data-race="7758" aria-pressed="false" aria-label="Pick Age of Time">Pick</button>
                         <details class="wire-pick__more">
                           <summary><span>Sly&#x27;s full case</span></summary>
                         <p class="wire-pick__rest">Age of Time at 5/1 is the kind of quiet steamer that tends to make punters wish they&#x27;d moved earlier.</p>
@@ -1699,7 +1705,7 @@
                       </div>
                     </section>
 
-                    <section class="wire-pick" id="pick-5" aria-labelledby="pick-5-name">
+                    <section class="wire-pick" id="pick-5" data-wire-horse="7765-love-alive" aria-labelledby="pick-5-name">
                       <div class="wire-pick__side">
                         <span class="wire-pick__silk">
                           <span class="wire-tr-price"><small>Price</small><b>9/1</b></span>
@@ -1721,6 +1727,7 @@
                         </p>
                         <h2 class="wire-pick__name" id="pick-5-name"><span class="wire-pick__n">5</span>Love Alive</h2>
                         <p class="wire-pick__lead">Billy Loughnane is firing at 22% over the last 30 days — 19 winners from 88 rides — and he doesn&#x27;t land on 9/1 shots at tracks he&#x27;s already won at by accident.</p>
+                        <button type="button" class="wire-pick__pick" data-wire-pick data-runner="7765-love-alive" data-race="7765" aria-pressed="false" aria-label="Pick Love Alive">Pick</button>
                         <details class="wire-pick__more">
                           <summary><span>Sly&#x27;s full case</span></summary>
                         <p class="wire-pick__rest">Love Alive has the course form to back it up, and that combination at this price is exactly what gets circled on the racecard.</p>
@@ -1754,175 +1761,6 @@
                       <p>That&#x27;s the watchlist. Five for the notebook — not all win, but all earn a watch. Mark the card, keep an eye on the screens, and let me know which one I called right.</p>
                       <p class="wire-verdict__sign"><img src="../../../../static/wire/img/sly-face.webp" alt="" width="40" height="40" loading="lazy"><span>Sly Man</span></p>
                     </aside>
-                  <script>
-                    /* A stop in "Your afternoon", or an address ending #pick-N,
-                       opens that card's full case. Each card gets a Pick button;
-                       a pick shows on its card, its stop and the tally under
-                       "Your afternoon". ponytail: picks are kept in this browser
-                       for this article only; the live page sends them to the
-                       site's own picks instead. */
-                    (function () {
-                      function openCase(id) {
-                        var card = document.getElementById(id);
-                        var more = card && card.querySelector('.wire-pick__more');
-                        if (more) more.open = true;
-                      }
-                      document.addEventListener('click', function (e) {
-                        var a = e.target.closest && e.target.closest('.wire-htw-stop a[href^="#pick-"]');
-                        if (a) openCase(a.getAttribute('href').slice(1));
-                      });
-                      if (location.hash) openCase(location.hash.slice(1));
-
-                      var key = 'htw-picks:' + location.pathname, picks = {};
-                      try { picks = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
-                      var cards = document.querySelectorAll('.wire-htw-order ~ .wire-art__body .wire-pick');
-                      var score = document.querySelector('.wire-htw-order__score');
-                      var tally = document.createElement('span');
-                      tally.className = 'wire-htw-order__picks';
-                      tally.setAttribute('aria-live', 'polite');
-                      if (score) score.appendChild(tally);
-
-                      function render() {
-                        var n = 0;
-                        cards.forEach(function (card) {
-                          if (!card.pickButton) return;
-                          var on = !!picks[card.id];
-                          if (on) n++;
-                          card.classList.toggle('is-picked', on);
-                          card.pickButton.setAttribute('aria-pressed', on ? 'true' : 'false');
-                          card.pickButton.textContent = on ? 'Picked' : 'Pick';
-                          var stop = document.querySelector('.wire-htw-stop a[href="#' + card.id + '"]');
-                          if (stop) stop.parentNode.classList.toggle('is-picked', on);
-                        });
-                        tally.textContent = n
-                          ? 'Your picks: ' + n + ' of ' + cards.length
-                          : 'Make your picks: press Pick on any horse below';
-                      }
-
-                      cards.forEach(function (card) {
-                        var lead = card.querySelector('.wire-pick__lead');
-                        var name = card.querySelector('.wire-pick__name');
-                        if (!lead || !name) return;
-                        var button = document.createElement('button');
-                        button.type = 'button';
-                        button.className = 'wire-pick__pick';
-                        button.setAttribute('aria-label', 'Pick ' + name.lastChild.textContent.trim());
-                        button.addEventListener('click', function () {
-                          var picking = !picks[card.id];
-                          if (picking) picks[card.id] = 1; else delete picks[card.id];
-                          try { localStorage.setItem(key, JSON.stringify(picks)); } catch (e) {}
-                          render();
-                          if (picking) celebrate(card, button);
-                        });
-                        lead.after(button);
-                        card.pickButton = button;
-                      });
-                      render();
-
-                      /* The motion layer, only where motion is welcome. */
-                      var motionOK = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-                      var ease = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
-
-                      /* A pick, rewarded: gold thrown from the pill, a halo off the
-                         card, the tally's pulse, and a tap on phones that can. */
-                      function celebrate(card, button) {
-                        if (!motionOK || !button.animate) return;
-                        if (navigator.vibrate) navigator.vibrate(12);
-                        var r = button.getBoundingClientRect();
-                        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-                        for (var i = 0; i < 14; i++) {
-                          var spark = document.createElement('span');
-                          spark.className = 'wire-htw-spark';
-                          spark.style.left = cx + 'px';
-                          spark.style.top = cy + 'px';
-                          document.body.appendChild(spark);
-                          var a = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
-                          var d = 36 + Math.random() * 48;
-                          spark.animate([
-                            { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-                            { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(1) + 'px), calc(-50% + ' + (Math.sin(a) * d).toFixed(1) + 'px)) scale(0.2)', opacity: 0 }
-                          ], { duration: 650 + Math.random() * 250, easing: ease }).onfinish = (function (s) {
-                            return function () { s.remove(); };
-                          })(spark);
-                        }
-                        button.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }],
-                          { duration: 420, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' });
-                        card.animate([
-                          { boxShadow: '0 0 0 3px #d4af37, 0 0 0 3px rgb(212 175 55 / 60%)' },
-                          { boxShadow: '0 0 0 3px #d4af37, 0 0 0 24px rgb(212 175 55 / 0%)' }
-                        ], { duration: 900, easing: 'ease-out' });
-                        tally.animate([{ scale: 1 }, { scale: 1.07 }, { scale: 1 }],
-                          { duration: 420, easing: ease });
-                      }
-
-                      if (!motionOK) return;
-
-                      /* Floodlights up: each card lights as it comes into view. */
-                      if ('IntersectionObserver' in window) {
-                        document.documentElement.classList.add('htw-motion');
-                        var lights = new IntersectionObserver(function (entries) {
-                          entries.forEach(function (entry) {
-                            if (!entry.isIntersecting) return;
-                            entry.target.classList.add('is-lit');
-                            lights.unobserve(entry.target);
-                          });
-                        }, { threshold: 0.2 });
-                        cards.forEach(function (card) { lights.observe(card); });
-                      }
-
-                      /* On a mouse, the card is a window: it tilts toward the
-                         pointer, the photograph shifts behind it, and a warm
-                         floodlight follows the cursor. Each axis eases from where
-                         it is now to where the pointer wants it (critically
-                         damped, about 0.4s to settle), so it never jumps. */
-                      if (!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
-                      cards.forEach(function (card) {
-                        var now = { rx: 0, ry: 0, px: 0, py: 0, glint: 0 };
-                        var want = { rx: 0, ry: 0, px: 0, py: 0, glint: 0 };
-                        var gx = 50, gy = 50, frame = 0, last = 0;
-                        function step(t) {
-                          var dt = last ? Math.min((t - last) / 1000, 0.05) : 1 / 60;
-                          last = t;
-                          var k = 1 - Math.exp(-dt / 0.11), settling = false;
-                          for (var axis in want) {
-                            now[axis] += (want[axis] - now[axis]) * k;
-                            if (Math.abs(want[axis] - now[axis]) > 0.002) settling = true;
-                          }
-                          var s = card.style;
-                          s.setProperty('--htw-rx', now.rx.toFixed(3) + 'deg');
-                          s.setProperty('--htw-ry', now.ry.toFixed(3) + 'deg');
-                          s.setProperty('--htw-px', now.px.toFixed(4));
-                          s.setProperty('--htw-py', now.py.toFixed(4));
-                          s.setProperty('--htw-glint', now.glint.toFixed(3));
-                          s.setProperty('--htw-gx', gx.toFixed(1) + '%');
-                          s.setProperty('--htw-gy', gy.toFixed(1) + '%');
-                          frame = settling ? requestAnimationFrame(step) : 0;
-                          if (!frame) last = 0;
-                        }
-                        function go() { if (!frame) frame = requestAnimationFrame(step); }
-                        card.addEventListener('pointermove', function (e) {
-                          if (e.pointerType !== 'mouse') return;
-                          var r = card.getBoundingClientRect();
-                          var lead = card.querySelector('.wire-pick__lead');
-                          var head = lead ? lead.offsetTop - 20 : r.height / 2;
-                          var nx = (e.clientX - r.left) / r.width - 0.5;
-                          var ny = (e.clientY - r.top) / r.height - 0.5;
-                          want.ry = nx * 6;
-                          want.rx = -ny * 4;
-                          want.px = nx;
-                          want.py = ny;
-                          want.glint = 1;
-                          gx = (nx + 0.5) * 100;
-                          gy = ((e.clientY - r.top) / head) * 100;
-                          go();
-                        });
-                        card.addEventListener('pointerleave', function () {
-                          want.rx = want.ry = want.px = want.py = want.glint = 0;
-                          go();
-                        });
-                      });
-                    })();
-                  </script>
 
                   </div>
                 </div>
@@ -2336,6 +2174,8 @@
   <script src="../../../../static/wire/js/wire_search.js" defer></script>
   <script src="../../../../static/wire/js/wire_time.js" defer></script>
   <script src="../../../../static/wire/js/wire_off.js" defer></script>
+  <script src="../../../../static/wire/js/wire_picks.js" defer></script>
+  <script src="../../../../static/wire/js/wire_watchlist.js" defer></script>
 
 </body>
 </html>
