@@ -139,6 +139,8 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%);
   mask-image: linear-gradient(90deg, transparent, #000 70%);
   opacity: 0.9;
+  /* Warmed toward the gold, so the floodlights read as the card's own. */
+  filter: sepia(0.55) saturate(1.5) hue-rotate(-8deg) brightness(1.04);
 }
 /* A gold line along its foot. */
 .wire-art__head--sly::after {
@@ -240,39 +242,58 @@
 }
 
 @media (max-width: 767px) {
+  /* On a phone it stays short, so the racing starts on the first screen. */
   .wire-art__head--sly {
-    padding: 20px 18px 22px;
+    padding: 16px 16px 18px;
     border-radius: 14px;
   }
-  /* On a phone, the field stays a glow in the corner. */
+  /* The field stays a warm glow in the corner. */
   .wire-art__head--sly::before {
     width: 70%;
-    opacity: 0.22;
+    opacity: 0.25;
+  }
+  .wire-art__head--sly .wire-art__kicker {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .wire-art__head--sly .wire-art__kicker a {
+    padding: 4px 10px 4px 8px;
   }
   .wire-sly-head {
-    align-items: flex-start;
-    gap: 14px;
+    gap: 12px;
+    margin-top: 12px;
   }
   .wire-sly-head__day {
-    width: 62px;
-    padding: 8px 0 9px;
-    border-radius: 12px;
-    font-size: 10px;
-    line-height: 12px;
+    width: 54px;
+    padding: 6px 0 7px;
+    border-radius: 11px;
+    font-size: 9px;
+    line-height: 11px;
   }
   .wire-sly-head__day b {
-    font-size: 28px;
+    font-size: 24px;
   }
   .wire-art__head--sly .wire-art__title {
-    font-size: 28px;
+    font-size: 25px;
+    line-height: 1.1;
   }
   .wire-sly-head__date {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 16px;
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 14px;
   }
   .wire-art__head--sly .wire-art__deck {
-    font-size: 17px;
-    line-height: 25px;
+    margin-top: 14px;
+    padding-left: 12px;
+    font-size: 16px;
+    line-height: 23px;
+  }
+  .wire-art__head--sly .wire-art__by {
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .wire-art__head--sly .wire-art__by img {
+    width: 40px;
+    height: 40px;
   }
 }
