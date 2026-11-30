@@ -15,10 +15,13 @@
                 day's limit, 18+). data-signed-in="0" sends a press to
                 data-login-url instead, back to the card after.
        data-picked="[12, 34]"  the Cub's picks already made (cub only).
-     <button data-wire-pick data-runner="12" data-race="7" aria-pressed>
-       a Pick button; shown only while its race takes picks.
+     <button data-wire-pick data-runner="12" data-race="7" data-off="ISO"
+       aria-pressed>  a Pick button; shown only while its race takes
+       picks. data-off is when its race goes off (for "Your next").
      [data-wire-horse="12"]  anything that shows a horse: its card, its
        stop, its row; it carries .is-picked while the horse is picked.
+       Its .wire-tr-result--won / --placed is the horse's result, which
+       is said once when the reader comes back to it.
 
    Without JS the buttons do nothing and nothing is lost. */
 (function () {
@@ -92,7 +95,11 @@
         if (r.ok && data.success !== false && !data.error) return data;
         if (data.confirm_url) { location.href = data.confirm_url; }
         if (r.status === 401) { signIn(); }
-        var err = new Error(data.error || 'Your pick could not be saved. Please try again.');
+        /* The day's limit, said short: the site's own words are long for
+           a message at the foot of a phone. */
+        var err = new Error(data.code === 'daily_limit' && data.cap
+          ? 'That’s your ' + data.cap + ' picks for the day. You can still swap the horse in a race you’ve picked.'
+          : data.error || 'Your pick could not be saved. Please try again.');
         err.status = r.status;
         throw err;
       });
@@ -216,14 +223,15 @@
      dusk is set, so nothing the reader can see starts dark. */
   function light(els, opts) {
     if (!motionOK || !('IntersectionObserver' in window)) return;
-    var vh = window.innerHeight;
+    var vh = window.innerHeight, now = [];
     els = els.filter(function (el) {
       if (!el) return false;
       var r = el.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < vh) { el.classList.add('is-lit'); return false; }
+      if (r.bottom > 0 && r.top < vh) { el.classList.add('is-lit'); now.push(el); return false; }
       return true;
     });
     document.documentElement.classList.add(opts.rootClass);
+    if (opts.onLit) now.forEach(opts.onLit);
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
@@ -285,6 +293,87 @@
     });
   }
 
+  /* A horse's name, from whatever shows it. */
+  function horseName(runner) {
+    var el = root.querySelector('[data-wire-horse="' + runner + '"] :is(.wire-htw-stop__name, .wire-tr-row__name, .wire-tr-hero__name)');
+    if (!el) return '';
+    el = el.querySelector('a') || el;
+    return (el.firstChild ? el.firstChild.textContent : el.textContent).trim();
+  }
+
+  /* Your next race: the soonest of your picks still to run, or off in the
+     last ten minutes, by its button's data-off against the reader's clock.
+     Each page puts the line (an <a>, to the horse's card) by its tally. */
+  var AFTER_OFF = 10 * 60000;
+  function offOf(runner) {
+    var b = root.querySelector('button[data-wire-pick][data-runner="' + runner + '"]');
+    return b ? Date.parse(b.getAttribute('data-off') || '') : NaN;
+  }
+  function nextPick(now) {
+    var best = null;
+    Object.keys(picked).forEach(function (r) {
+      var off = offOf(r);
+      if (!(off > now - AFTER_OFF)) return;
+      if (!best || off < best.off) best = { runner: r, off: off };
+    });
+    return best;
+  }
+  function until(off, now) {
+    var m = Math.round((off - now) / 60000);
+    if (m > 12 * 60) {
+      return 'off ' + new Date(off).toLocaleString('en-GB', {
+        weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }).replace(',', '');
+    }
+    var h = Math.floor(m / 60);
+    return m < 1 ? 'off any moment' : 'off in ' + (h ? h + 'h ' : '') + (m % 60) + 'm';
+  }
+  function watchNext(el) {
+    var label = document.createElement('b'), text = document.createElement('span');
+    el.appendChild(label);
+    el.appendChild(document.createTextNode(' '));
+    el.appendChild(text);
+    function draw() {
+      var now = Date.now(), n = nextPick(now);
+      el.hidden = !n;
+      if (!n) return;
+      var off = n.off <= now, name = horseName(n.runner);
+      var b = root.querySelector('button[data-wire-pick][data-runner="' + n.runner + '"]');
+      var card = b && b.closest('[id]');
+      el.classList.toggle('is-off', off);
+      if (card) el.href = '#' + card.id;
+      label.textContent = off ? 'Off now' : 'Your next';
+      text.textContent = off ? name + ' — good luck' : name + ' · ' + until(n.off, now);
+    }
+    draw();
+    listeners.push(draw);
+    setInterval(draw, 30000);
+  }
+
+  /* Back to a result: said once, the first time the page shows that one
+     of your picks has won or placed. Every result seen is kept, per page,
+     so it is not said again. */
+  function welcome() {
+    var seenKey = 'wire-picks-seen:' + location.pathname, seen = {}, said = [];
+    try { seen = JSON.parse(localStorage.getItem(seenKey)) || {}; } catch (e) {}
+    Object.keys(picked).forEach(function (r) {
+      if (seen[r]) return;
+      var box = '[data-wire-horse="' + r + '"] ';
+      var res = root.querySelector(box + '.wire-tr-result--won, ' + box + '.wire-tr-result--placed');
+      if (res) {
+        var won = res.classList.contains('wire-tr-result--won');
+        var text = res.textContent.trim();
+        said.push(horseName(r) + (won ? ' won' : /^\d/.test(text) ? ' came ' + text : ' placed'));
+      }
+      if (res || root.querySelector(box + '.wire-tr-result--lost')) seen[r] = true;
+    });
+    try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch (e) { /* private mode */ }
+    if (said.length) {
+      setTimeout(function () {
+        say((said.length === 1 ? 'Your pick ' : 'Your picks: ') + said.join(', ') + '!');
+      }, 600);
+    }
+  }
+
   /* A press on Pick. */
   root.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-wire-pick]');
@@ -316,6 +405,8 @@
     light: light,
     tilt: tilt,
     say: say,
+    watchNext: watchNext,
   };
   render();
+  welcome();
 })();

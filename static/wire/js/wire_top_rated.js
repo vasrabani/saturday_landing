@@ -11,7 +11,8 @@
    - A floating tally, once something is picked and neither the board's
      own tally nor the Top Signal is in sight, leading back to the board.
    - The tallies count the horses picked here ("2 of these 8"), not the
-     day's picks, which the header keeps.
+     day's picks, which the header keeps; under the board's, your next
+     race and how long to its off.
    - Motion where it is welcome: the Top Signal and the board light as
      they come into view, the scoreboard counts up, and with a mouse the
      Top Signal tilts toward the pointer. */
@@ -91,6 +92,11 @@
       row.trSlot = a;
     });
     picksBox.appendChild(tally);
+    /* Under the tally, your next race and how long to its off. */
+    var next = document.createElement('a');
+    next.className = 'wire-picks-next';
+    picksBox.appendChild(next);
+    picks.watchNext(next);
     picksBox.appendChild(slots);
     var foldButton = null;
     if (fold.length) {

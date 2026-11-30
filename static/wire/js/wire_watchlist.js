@@ -7,7 +7,8 @@
    - A stop in "Your afternoon", or an address ending #pick-N, opens that
      card's full case.
    - The tally under "Your afternoon": how many of the five are picked
-     ("1 of these 5"; the day's picks are the header's).
+     ("1 of these 5"; the day's picks are the header's), and under it
+     your next race and how long to its off.
    - Motion where it is welcome: the cards light as they come into view
      and, with a mouse, tilt toward the pointer. */
 (function () {
@@ -40,6 +41,11 @@
   tally.className = 'wire-htw-order__picks';
   tally.setAttribute('aria-live', 'polite');
   score.appendChild(tally);
+  /* Under it, your next race and how long to its off. */
+  var next = document.createElement('a');
+  next.className = 'wire-picks-next';
+  score.appendChild(next);
+  picks.watchNext(next);
 
   function render() {
     var n = cards.filter(function (card) { return picks.isPicked(card.getAttribute('data-wire-horse')); }).length;
