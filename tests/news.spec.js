@@ -65,27 +65,21 @@ test.describe('page health', () => {
   test('every link to another news page here finds it', async ({ page, request }) => {
     for (const path of [FRONT_PAGE, ARTICLES[3], WATCHLIST, SIGNAL_BOARD, LETTERS[2]]) {
       await openNews(page, { path });
-      const local =await page.locator('main a[href], .wire-drawer a[href]').evaluateAll((links) =>
+      const local = await page.locator('main a[href], .wire-drawer a[href]').evaluateAll((links) =>
         [...new Set(links.map((a) => a.href).filter((href) => href.startsWith(window.location.origin)))]);
       for (const href of local) expect((await request.get(href)).status(), `${path} -> ${href}`).toBe(200);
     }
   });
 
   test('nothing is set in italic', async ({ page }) => {
-    // Horses to Watch sets Sly's own words, his take and his verdict, in
-    // italic as quotes, and Top Rated his line on the Top Signal
-    // (wire_article.css); nothing else on any page is.
-    const quotes = {
-      [WATCHLIST]: '.wire-pick__lead, .wire-verdict > p:not([class])',
-      [SIGNAL_BOARD]: '.wire-tr-hero__quote',
-    };
+    // Sly's own words too, on Horses to Watch and Top Rated: the Wire keeps
+    // its type upright.
     for (const path of [FRONT_PAGE, ARTICLES[3], WATCHLIST, SIGNAL_BOARD, LETTERS[0]]) {
       await openNews(page, { path });
-      const italic =await page.evaluate((allowed) =>
+      const italic = await page.evaluate(() =>
         Array.from(document.querySelectorAll('body, body *'))
           .filter((el) => getComputedStyle(el).fontStyle !== 'normal')
-          .filter((el) => !(allowed && el.closest(allowed)))
-          .map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? `.${el.className.split(' ')[0]}` : '')), quotes[path] ?? '');
+          .map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? `.${el.className.split(' ')[0]}` : '')));
       expect(italic, path).toEqual([]);
     }
   });
