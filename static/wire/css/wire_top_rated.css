@@ -1404,6 +1404,21 @@
   background: #3d5a80 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17.5l7-7 4 4 7-7'/%3E%3Cpath d='M21 13.5v-6h-6'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
+/* Under the Fold, why a horse of it was left out: its race already holds
+   another pick of the Cub's (made by the script). */
+.wire-art__body .wire-tr-fold__note {
+  flex: 1 0 100%;
+  margin: -4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgb(255 255 255 / 74%);
+  text-align: right;
+}
+@media (max-width: 767px) {
+  .wire-art__body .wire-tr-fold__note {
+    text-align: left;
+  }
+}
 
 /* ── THE FLOATING TALLY ── once something is picked and the board's own
    tally is out of sight: the count struck in gold, and the way back to

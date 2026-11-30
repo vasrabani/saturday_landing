@@ -6,7 +6,8 @@
 
    - A stop in "Your afternoon", or an address ending #pick-N, opens that
      card's full case.
-   - The tally under "Your afternoon": how many of the five are picked.
+   - The tally under "Your afternoon": how many of the five are picked
+     ("1 of these 5"; the day's picks are the header's).
    - Motion where it is welcome: the cards light as they come into view
      and, with a mouse, tilt toward the pointer. */
 (function () {
@@ -43,7 +44,7 @@
   function render() {
     var n = cards.filter(function (card) { return picks.isPicked(card.getAttribute('data-wire-horse')); }).length;
     tally.textContent = n
-      ? 'Your picks: ' + n + ' of ' + cards.length
+      ? n + ' of these ' + cards.length + ' horses picked'
       : 'Make your picks: press Pick on any horse below';
   }
   picks.onChange(render);

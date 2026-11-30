@@ -639,14 +639,14 @@ test.describe('Horses to Watch', () => {
     await expect(pick).toHaveText('Picked');
     await expect(card).toHaveClass(/is-picked/);
     await expect(page.locator('.wire-htw-stop').filter({ has: page.locator(`a[href="#${id}"]`) })).toHaveClass(/is-picked/);
-    await expect(tally).toHaveText('Your picks: 1 of 5');
+    await expect(tally).toHaveText('1 of these 5 horses picked');
     // A pick does not open the card.
     expect(await card.locator('.wire-pick__more').evaluate((details) => details.open)).toBe(false);
 
     // Kept in this browser for this page.
     await page.reload();
     await expect(page.locator(`#${id} .wire-pick__pick`)).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.wire-htw-order__picks')).toHaveText('Your picks: 1 of 5');
+    await expect(page.locator('.wire-htw-order__picks')).toHaveText('1 of these 5 horses picked');
 
     // And taken back.
     await page.locator(`#${id} .wire-pick__pick`).click();
@@ -745,12 +745,12 @@ test.describe('Top Rated', () => {
     await expect(pick).toHaveText('Picked');
     await expect(row).toHaveClass(/is-picked/);
     await expect(page.locator('.wire-tr-slots a').nth(2)).toHaveClass(/is-picked/);
-    await expect(tally).toHaveText('Your picks: 1 of 8');
+    await expect(tally).toHaveText('1 of these 8 horses picked');
 
     // Kept in this browser for this page.
     await page.reload();
     await expect(rows(page).nth(2).locator('.wire-tr-pick')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.wire-tr-panel__tally')).toHaveText('Your picks: 1 of 8');
+    await expect(page.locator('.wire-tr-panel__tally')).toHaveText('1 of these 8 horses picked');
 
     // And taken back.
     await rows(page).nth(2).locator('.wire-tr-pick').click();
@@ -765,7 +765,7 @@ test.describe('Top Rated', () => {
     await expect(row).toHaveCount(1);
     await expect(row).toHaveClass(/is-picked/);
     await expect(row.locator('.wire-tr-pick')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.wire-tr-panel__tally')).toHaveText('Your picks: 1 of 8');
+    await expect(page.locator('.wire-tr-panel__tally')).toHaveText('1 of these 8 horses picked');
   });
 
   test('Sly’s Fold in one press: every horse two signals or more agree on', async ({ page }) => {
@@ -779,7 +779,7 @@ test.describe('Top Rated', () => {
     for (const id of fold) await expect(page.locator(`#${id}`)).toHaveClass(/is-picked/);
     await expect(button).toBeDisabled();
     await expect(button).toHaveText('Sly’s Fold is in your picks');
-    await expect(page.locator('.wire-tr-panel__tally')).toHaveText(`Your picks: ${fold.length} of 8`);
+    await expect(page.locator('.wire-tr-panel__tally')).toHaveText(`${fold.length} of these 8 horses picked`);
   });
 
   test('the board reads strongest first or by race time', async ({ page }) => {
@@ -796,14 +796,39 @@ test.describe('Top Rated', () => {
     expect(await names(page)).toEqual(strongest);
   });
 
-  test('with a horse picked, a floating tally leads back to the board while the board is out of sight', async ({ page }) => {
+  test('Sly’s Fold leaves be a horse whose race already has your pick, and says so', async ({ page }) => {
+    // Bande Organisee (3rd) put in Sea The Day's race (1st, in the Fold).
+    await page.route('**/*top-rated*/', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const response = await route.fetch();
+      const body = (await response.text()).replaceAll('data-race="7750"', 'data-race="7751"');
+      await route.fulfill({ response, body });
+    });
+    await openNews(page, { path: SIGNAL_BOARD, tour: false });
+    await rows(page).nth(2).locator('.wire-tr-pick').click();
+    const button = page.locator('.wire-tr-fold');
+    const note = page.locator('.wire-tr-fold__note');
+    await expect(button).toHaveText('Pick Sly’s Fold (1)');
+    await expect(note).toHaveText('You already have a pick in Sea The Day’s race.');
+    await button.click();
+    await expect(rows(page).nth(1)).toHaveClass(/is-picked/);
+    await expect(rows(page).first()).not.toHaveClass(/is-picked/);
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveText('Sly’s Fold: 1 of 2 picked');
+    await expect(note).toBeVisible();
+  });
+
+  test('with a horse picked, a floating tally leads back to the board while neither it nor the Top Signal is in sight', async ({ page }) => {
     await openNews(page, { path: SIGNAL_BOARD, tour: false });
     const dock = page.locator('.wire-tr-dock');
     await expect(dock).not.toHaveClass(/is-on/);
     await rows(page).first().locator('.wire-tr-pick').click();
+    // Not over the Top Signal, which has its own Pick.
     await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(dock).not.toHaveClass(/is-on/);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(dock).toHaveClass(/is-on/);
-    await expect(dock).toContainText('Your picks');
+    await expect(dock).toContainText('picked here');
     await expect(dock).toHaveAttribute('href', '#tr-signal-board');
     await page.locator('.wire-tr-panel__picks').scrollIntoViewIfNeeded();
     await expect(dock).not.toHaveClass(/is-on/);

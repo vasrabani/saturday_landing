@@ -212,9 +212,17 @@
 
   /* Floodlights up: each element lights (.is-lit) once, as it comes into
      view, where motion is welcome. rootClass on <html> lets the CSS hold
-     them dark until then. */
+     them dark until then. What is already on screen is lit before the
+     dusk is set, so nothing the reader can see starts dark. */
   function light(els, opts) {
     if (!motionOK || !('IntersectionObserver' in window)) return;
+    var vh = window.innerHeight;
+    els = els.filter(function (el) {
+      if (!el) return false;
+      var r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) { el.classList.add('is-lit'); return false; }
+      return true;
+    });
     document.documentElement.classList.add(opts.rootClass);
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -224,7 +232,7 @@
         if (opts.onLit) opts.onLit(entry.target);
       });
     }, { threshold: opts.threshold });
-    els.forEach(function (el) { if (el) io.observe(el); });
+    els.forEach(function (el) { io.observe(el); });
   }
 
   /* On a mouse, a card is a window: it tilts toward the pointer, its
