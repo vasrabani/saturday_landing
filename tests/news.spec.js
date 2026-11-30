@@ -522,6 +522,28 @@ test.describe('article pages', () => {
  * result) bordered in the signal's colour, then Sly's take, his full case
  * behind "Sly's full case", and Pick, kept in this browser for the page.
  */
+test.describe('the race-day head', () => {
+  for (const path of [WATCHLIST, SIGNAL_BOARD]) {
+    test(`${path}: the day as a stamp and a gold line, the title still whole`, async ({ page }) => {
+      await openNews(page, { path, tour: false });
+      const head = page.locator('.wire-art__head--sly');
+      await expect(head.locator('.wire-sly-head__day')).toHaveText('Fri20Nov');
+      await expect(head.locator('.wire-sly-head__date')).toBeVisible();
+      await expect(head.locator('.wire-sly-head__dash')).toHaveCSS('position', 'absolute');
+      // Heard in full: the name, the dash, the day.
+      await expect(head.locator('h1')).toHaveText(/^Sly Man's (Horses to Watch|Top Rated) — Friday 20 November 2026$/);
+      // The pill's dot sits before its words, not on them (on phones ::before is the tap area).
+      const [dot, words] = await head.locator('.wire-art__kicker a').evaluate((a) => {
+        const r = document.createRange();
+        r.selectNodeContents(a);
+        return [parseFloat(getComputedStyle(a, '::after').width), r.getBoundingClientRect().left - a.getBoundingClientRect().left];
+      });
+      expect(dot).toBe(7);
+      expect(words).toBeGreaterThan(12);
+    });
+  }
+});
+
 test.describe('Horses to Watch', () => {
   const nameOf = (text) => text.replace(/^\s*\d+\s*/, '').trim();
   const NONE_PICKED = 'Make your picks: press Pick on any horse below';
