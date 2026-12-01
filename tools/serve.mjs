@@ -145,6 +145,54 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     });
   }
 
+  // The Parade Ring's live site, recorded. fixtures/parade-ring-live.json
+  // holds what saturday-racing.com answered on 1 December 2026 at 14:48:
+  // the conversation list with no query and with each topic, area and sort,
+  // keyed by the query, and the Racing today section of the Parade Ring
+  // page. A query it doesn't hold (a search, a topic with a sort, a second
+  // page) is worked out from it, as the live API would answer.
+  const paradeRingPath = join(siteRoot, 'fixtures', 'parade-ring-live.json');
+
+  function paradeRingRecording(res) {
+    try {
+      return JSON.parse(readFileSync(paradeRingPath, 'utf8'));
+    } catch {
+      res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'fixtures/parade-ring-live.json is missing' }));
+      return null;
+    }
+  }
+
+  function serveParadeRingConversations(url, res) {
+    const recording = paradeRingRecording(res);
+    if (!recording) return;
+    const answers = recording.conversations;
+    const params = url.searchParams;
+    let answer = answers[[...params].map(([key, value]) => `${key}=${value}`).join('&')];
+    if (!answer) {
+      const topic = params.get('topic') ? `topic=${params.get('topic')}` : params.get('area') ? `area=${params.get('area')}` : '';
+      const order = (answers[`sort=${params.get('sort')}`] ?? answers['']).threads.map((thread) => thread.id);
+      const words = (params.get('q') ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+      const page = Math.max(1, Number(params.get('page')) || 1);
+      const threads = page > 1 ? [] : (answers[topic]?.threads ?? [])
+        .filter((thread) => {
+          const text = [thread.title, thread.excerpt, thread.author?.name, thread.chip, thread.where?.label].join(' ').toLowerCase();
+          return words.every((word) => text.includes(word));
+        })
+        .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      answer = { ...answers[''], threads, total: threads.length, has_more: false, page, pages: 1, query: Object.fromEntries(params) };
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(answer));
+  }
+
+  function serveParadeRingPage(res) {
+    const recording = paradeRingRecording(res);
+    if (!recording) return;
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(`<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8"><title>The Parade Ring</title></head>\n<body>${recording.racing_today}</body></html>\n`);
+  }
+
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const urlPath = decodeURIComponent(url.pathname);
@@ -190,6 +238,22 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     // address was taken, or why it was not, as the Django view will.
     if (urlPath === '/news/card/subscribe/') {
       serveCardSignup(req, res);
+      return;
+    }
+    // The Parade Ring (paddock/parade-ring/). Its script reads the live
+    // site through two addresses under /sr/: the conversation list, with
+    // the topic, area, sort, search and page the reader picks, and the
+    // Parade Ring page itself, for Racing today. On the Vercel prototype
+    // both pass through to saturday-racing.com; here they answer from the
+    // recording above, so the page and its tests never reach the live
+    // site. In the Django site the script reads /paddock/api/parade-ring/
+    // and the page renders Racing today itself.
+    if (urlPath === '/sr/paddock/api/parade-ring/') {
+      serveParadeRingConversations(url, res);
+      return;
+    }
+    if (urlPath === '/sr/paddock/parade-ring/') {
+      serveParadeRingPage(res);
       return;
     }
     let filePath = normalize(join(siteRoot, urlPath));
