@@ -17,7 +17,10 @@ const BASELINE_FILE = join(ROOT, 'tools', 'quality-baseline.json');
 
 // Folders this repo owns. static/races, letters, news and voting are
 // shared with other pages of the live site and treated as read-only, so
-// only reference checks look at them.
+// only reference checks look at them. static/paddock is left out too: the
+// Paddock's pages (paddock.html, the Parade Ring) keep their own
+// breakpoints and colours, the Parade Ring exactly as on its Vercel
+// prototype.
 const OWNED_DIRS = ['static/css', 'static/js', 'static/public', 'static/fonts', 'static/grid', 'static/meeting', 'static/llama', 'static/fox_signals', 'static/browse', 'static/enclosure', 'static/wire'];
 const LANDING_IMAGE_DIR = 'static/public/img';
 // The pages the contractor works on. Every rule that reads "the page"
@@ -54,6 +57,8 @@ const ENTRY_PAGES = [
     .map((path) => join('letters', path).split(sep).join('/'))
     .filter((path) => path.endsWith('.html'))
     .sort(),
+  // The Paddock's Parade Ring, as on its Vercel prototype (README).
+  'paddock/parade-ring/index.html',
 ];
 
 const IMAGE_BUDGET_BYTES = 300 * 1024;

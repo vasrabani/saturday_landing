@@ -6,6 +6,7 @@ import { openLanding } from './support/landing.js';
 import { openIndex } from './support/llama.js';
 import { openMeeting } from './support/meeting.js';
 import { ARTICLES, LETTERS, SIGNAL_BOARD, WATCHLIST, openNews } from './support/news.js';
+import { openParadeRing } from './support/parade-ring.js';
 import { openRaces } from './support/races.js';
 import { openRaceResult } from './support/race-result.js';
 import { openTrail } from './support/trail.js';
@@ -65,6 +66,8 @@ const PAGES = [
   // Top Rated in its new dress: the Top Signal, the Signal Board and the
   // tiles, at rest.
   { file: `${SIGNAL_BOARD.slice(1)}index.html`, open: (page) => openNewsAtRest(page, SIGNAL_BOARD) },
+  // The Paddock's Parade Ring, with the recorded live data painted.
+  { file: 'paddock/parade-ring/index.html', open: (page) => openParadeRing(page) },
 ];
 
 // Ratchet: a rule not on the known list fails the run, and a known rule
