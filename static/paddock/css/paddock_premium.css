@@ -1,0 +1,842 @@
+/* ═══════════════════════════════════════════════════════════════
+   THE PADDOCK, PREMIUM
+   The Tipping Ring's race channel in Saturday Racing's own night: the
+   race as a hero across the page (the course and the off in uppercase
+   Playfair, the facts as condensed chips, the off counting down, the
+   day's races as pills, the jumps at dusk behind), then the rail, the
+   field as a racecard and the race chat side by side on navy cards
+   ringed in gold. Everything is the page's own data, rearranged by the
+   script under the page; the site's live-chat client is untouched.
+   Loaded by this page only, after paddock.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+.pd {
+  --pp-black: #0B0B0F;
+  --pp-deep: #05070C;
+  --pp-navy: #10131C;
+  --pp-navy-2: #171B27;
+  --pp-ring: rgb(212 175 55 / 38%);
+  --pp-ring-soft: rgb(212 175 55 / 20%);
+  --pp-line: rgb(255 255 255 / 10%);
+  --pp-glass: rgb(255 255 255 / 4%);
+  --pp-glass-2: rgb(255 255 255 / 7%);
+  --pp-white: rgb(255 255 255 / 94%);
+  --pp-white-2: #C9CCD4;
+  --pp-white-3: rgb(255 255 255 / 56%);
+  --pp-paper: #F8F6EE;
+  --pp-card: #FFFFFF;
+  --pp-rule: #E7E5DD;
+  --pp-rule-2: #D6D2C5;
+  --pp-ink: #11151F;
+  --pp-ink-2: #41474F;
+  --pp-ink-3: #666B73;
+  --pp-gold-wash: #FAF1D7;
+  --pp-gold-line: #E6D6A0;
+  --pp-gold-ink: #856510;
+  --pp-gold: #D4AF37;
+  --pp-gold-hi: #E8C654;
+  --pp-gold-metal: linear-gradient(180deg, #f1d978 0%, #D4AF37 60%, #c39a24 100%);
+  --pp-red: #C0392B;
+  --pp-green: #1A7D4A;
+  --pp-rest: 0 1px 2px rgb(0 0 0 / 30%), 0 18px 40px -26px rgb(0 0 0 / 80%);
+  --pp-lift: 0 2px 6px rgb(0 0 0 / 30%), 0 26px 48px -26px rgb(0 0 0 / 85%);
+  --pp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pp-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--pp-black);
+  color: var(--pp-white);
+}
+/* The site paints its page paper and locks it to the window (an app
+   shell); this room is the home page's black, and a page that scrolls. */
+body.pd { height: auto; min-height: 100%; overflow: visible; background: var(--pp-black); color: var(--pp-white); }
+.pp-hidden { display: none !important; }
+.pp-star::before { content: "\2726"; margin-right: 8px; color: var(--pp-gold); font-style: normal; }
+.pp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3DD68C; box-shadow: 0 0 0 3px rgb(61 214 140 / 18%); }
+.pp-dot--red { background: var(--pp-red); box-shadow: 0 0 0 3px rgb(192 57 43 / 22%); }
+.pp-label {
+  margin: 0 0 8px;
+  font: 700 11px/1 var(--pd-cond);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--pp-white-3);
+}
+
+/* ── BUTTONS ── the gold pill in condensed capitals, and its ghost. */
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font: 700 15px/1 var(--pd-cond);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .15s ease, filter .15s ease, background .2s ease, box-shadow .2s ease;
+}
+.pp-btn--gold {
+  background: var(--pp-gold-metal);
+  color: #1a1407;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 10px 24px -12px rgb(212 175 55 / 70%);
+}
+.pp-btn--gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.pp-btn--ghost {
+  background: rgb(5 7 12 / 60%);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 22%);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+}
+.pp-btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--pp-gold); }
+.pp-btn:active { transform: translateY(1px); }
+.pp-btn:focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 3px; }
+
+/* ── TOP BAR ── the areas as a night pill, the current one gold. */
+.pd-top { background: var(--pp-black); border-bottom: 1px solid var(--pp-line); }
+.pd-areas { background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); }
+.pd-area.is-current { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+.pd-area.is-current svg { color: #1a1407; }
+.pd-top__home { background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); }
+.pd-top .pd-btn--gold { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+
+/* ── THE SHELL ── the hero across, then the rail, the field and the
+   chat; the page scrolls, the rail and the chat stay in view. */
+body.pd .pd-shell {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "hero hero hero"
+    "tabs tabs tabs"
+    "off  off  off"
+    "rail field chat";
+  gap: 20px 24px;
+  align-content: start;
+  height: auto;
+  min-height: calc(100dvh - var(--pd-top-h));
+  padding: 20px 24px 32px;
+}
+.pp-hero { grid-area: hero; }
+body.pd .pd-tabs { grid-area: tabs; }
+/* "They're off": the site's own strip once the race has gone, across the
+   page under the hero, in the night. */
+body.pd .pd-shell > .pd-offbar {
+  grid-area: off;
+  margin-top: -6px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border-bottom: 0;
+  background: var(--pp-gold-wash);
+  box-shadow: inset 0 0 0 1px var(--pp-gold-line);
+  color: var(--pp-ink-2);
+}
+body.pd .pd-shell > .pd-offbar span { color: var(--pp-ink-2); }
+body.pd .pd-shell > .pd-offbar svg { color: var(--pp-gold-ink); }
+body.pd .pd-shell > .pd-offbar b { color: var(--pp-ink); }
+body.pd .pd-rail { grid-area: rail; }
+body.pd .pd-race { grid-area: field; }
+body.pd .pd-chat { grid-area: chat; }
+body.pd .pd-chanhead[hidden] { display: none; }
+
+/* ── THE HERO ── a navy card ringed in gold, the dusk behind: at the
+   left the kicker between its red dashes, the course and the off in
+   uppercase Playfair, the race and its facts; at the right the off
+   counting down and the two ways in; along the foot the day's races. */
+.pp-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "main side"
+    "foot foot";
+  gap: 18px 32px;
+  min-height: 0;
+  padding: 30px 36px 24px;
+  border-radius: 22px;
+  background: var(--pp-deep);
+  box-shadow: inset 0 0 0 1px var(--pp-ring), 0 0 0 1px rgb(212 175 55 / 6%), var(--pp-rest);
+  overflow: clip;
+  color: #fff;
+}
+.pp-hero__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pp-deep) url("../img/hero-dusk.webp") center 48% / cover no-repeat;
+}
+/* The foot of the band darkens under the day's races. */
+.pp-hero__art::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: linear-gradient(180deg, rgb(5 7 12 / 0%), rgb(5 7 12 / 78%)); }
+.pp-hero__main { grid-area: main; align-self: start; min-width: 0; }
+.pp-hero .pd-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font: 700 12px/1 var(--pd-cond);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--pp-gold);
+}
+.pp-hero .pd-kicker::before, .pp-hero .pd-kicker::after { content: ""; width: 56px; height: 2px; background: var(--pp-red); }
+.pp-hero .pd-chanhead__title {
+  margin-top: 12px;
+  font: 700 clamp(40px, 4.4vw, 62px)/1 var(--pd-serif);
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 24px rgb(0 0 0 / 50%);
+}
+.pp-hero .pd-chanhead__title span { margin-left: 14px; font-family: var(--pd-serif); font-weight: 700; color: var(--pp-gold); letter-spacing: 0; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .pp-hero .pd-chanhead__title span,
+  .pp-off .pd-off__clock,
+  .pp-fox__pick b {
+    background: linear-gradient(180deg, #f8e8a8 0%, #D4AF37 62%, #b8921d 100%);
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.pp-hero__sub { margin: 8px 0 0; font-size: 17px; line-height: 1.4; color: var(--pp-white); text-shadow: 0 2px 10px rgb(0 0 0 / 50%); }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.pp-chips li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 8px;
+  background: rgb(11 11 15 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+  font: 700 13px/1 var(--pd-cond);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.pp-chips li.is-kind { box-shadow: inset 0 0 0 1.5px var(--pp-gold); color: var(--pp-gold); }
+.pp-hero__side { grid-area: side; display: grid; justify-items: end; gap: 16px; align-self: start; }
+/* The off: the race it counts to, a red light for live, the time in
+   gold, the count in large gold figures. */
+.pp-off {
+  display: flex;
+  align-items: stretch;
+  border-radius: 14px;
+  background: rgb(5 7 12 / 82%);
+  box-shadow: inset 0 0 0 1px var(--pp-ring), 0 10px 30px -16px rgb(0 0 0 / 80%);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+}
+.pp-off__race {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  border-right: 1px solid var(--pp-ring-soft);
+  font: 700 16px/1 var(--pd-cond);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.pp-off .pd-off {
+  display: grid;
+  justify-items: start;
+  padding: 10px 20px 11px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+}
+.pp-off .pd-off__label { font: 700 11px/1 var(--pd-cond); letter-spacing: .2em; color: var(--pp-white-2); }
+.pp-off .pd-off__clock { margin-top: 4px; font-size: 32px; color: var(--pp-gold); }
+body[data-race="off"] .pp-off__race .pp-dot { background: var(--pp-white-3); box-shadow: none; }
+.pp-hero .pd-chanhead__acts { display: flex; gap: 12px; }
+.pp-hero__foot {
+  grid-area: foot;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.pp-times { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pp-times a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(11 11 15 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+  color: #fff;
+  font: 700 14px/36px var(--pd-cond);
+  letter-spacing: .04em;
+  text-decoration: none;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.pp-times a:hover { box-shadow: inset 0 0 0 1.5px var(--pp-gold); transform: translateY(-1px); }
+.pp-times a.is-current { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 10px 24px -12px rgb(212 175 55 / 70%); }
+.pp-times a span { font-size: 13px; font-weight: 600; letter-spacing: .02em; opacity: .85; }
+.pp-also { margin: 0; font-size: 14px; color: var(--pp-white-2); text-shadow: 0 1px 6px rgb(0 0 0 / 60%); }
+.pp-also b { color: #fff; font-weight: 700; }
+
+/* ── THE RAIL ── on the night: search, next off on a navy card with a
+   live light, the day's meetings each a pill with its span and count,
+   the house rules. */
+body.pd .pd-rail {
+  position: sticky;
+  top: calc(var(--pd-top-h) + 16px);
+  align-self: start;
+  max-height: calc(100dvh - var(--pd-top-h) - 32px);
+  background: transparent;
+  border-right: 0;
+  color: var(--pp-white-2);
+}
+.pd-rail__head { padding: 0 0 12px; }
+.pd-rail__close { color: #fff; }
+.pd-search { height: 44px; border-radius: 12px; background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); color: var(--pp-white-3); }
+.pd-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--pp-gold); }
+.pd-search input { color: #fff; }
+.pd-search input::placeholder { color: var(--pp-white-3); }
+.pd-rail__scroll { padding: 0 0 8px; scrollbar-color: rgb(255 255 255 / 16%) transparent; }
+.pd-group { padding-top: 0; }
+.pd-group + .pd-group { padding-top: 14px; }
+.pd-group__title { color: var(--pp-white-3); letter-spacing: .18em; font-family: var(--pd-cond); }
+.pd-group__title svg { color: var(--pp-gold); }
+.pd-group__empty { color: var(--pp-white-3); }
+.pd-nextoff {
+  margin: 0 0 22px;
+  padding: 12px 8px 6px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #0F1D19, var(--pp-navy) 85%);
+  box-shadow: inset 0 0 0 1px rgb(61 214 140 / 28%);
+}
+.pd-nextoff__title { gap: 8px; padding: 0 10px 8px; font: 700 11px/1 var(--pd-cond); letter-spacing: .2em; color: #3DD68C; }
+.pd-nextoff .pd-chan-link { justify-content: space-between; gap: 12px; min-height: 36px; padding: 6px 10px; }
+.pd-nextoff .pd-chan-link__name, .pd-nextoff .pd-chan-link { font-size: 14px; }
+.pd-chan-link { border-radius: 9px; color: var(--pp-white-2); font-weight: 500; }
+.pd-chan-link:hover { background: var(--pp-glass-2); color: #fff; }
+.pd-chan-link.is-unread { color: #fff; }
+.pd-chan-link.is-done { color: var(--pp-white-3); }
+.pd-chan-link.is-current { background: rgb(212 175 55 / 12%); color: #fff; }
+.pd-chan-link.is-current::before { background: var(--pp-gold); }
+.pd-chan-link__time { min-width: 44px; font-size: 15px; color: #fff; font-variant-numeric: tabular-nums; }
+.pd-chan-link.is-current .pd-chan-link__time { color: var(--pp-gold); }
+.pd-chan-link__name { white-space: normal; overflow: visible; text-overflow: clip; font-size: 13.5px; line-height: 1.3; }
+.pd-chan-link__hash, .pd-chan-link__kind { color: var(--pp-white-3); }
+.pd-chan-link__mono { background: var(--pp-glass-2); color: var(--pp-white); }
+.pd-badge--quiet { background: var(--pp-glass-2); color: var(--pp-white); }
+/* Each meeting a pill: its name, its first and last race, its count. */
+.pd-meeting { margin-top: 8px; border-top: 0; border-radius: 12px; background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); }
+.pd-meeting[data-current] { box-shadow: inset 0 0 0 1.5px var(--pp-ring); }
+.pd-meeting__head { min-height: 48px; padding: 8px 12px 8px 14px; border-radius: 12px; color: #fff; }
+.pd-meeting__head:hover { background: var(--pp-glass); }
+.pd-meeting__chev { display: none; }
+.pd-meeting__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.pd-meeting__name { overflow: visible; white-space: normal; font: 700 15px/1.2 var(--pd-sans); }
+.pp-meeting__span { font: 600 13px/1.2 var(--pd-cond); letter-spacing: .04em; color: var(--pp-white-3); }
+.pd-meeting__meta { display: none; }
+.pp-count {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pp-gold-metal);
+  color: #1a1407;
+  font: 800 11px/1 var(--pd-sans);
+}
+.pd-meeting.is-done > .pd-meeting__head { color: var(--pp-white-3); }
+.pd-meeting > .pd-chans { padding: 0 6px 8px; }
+.pd-rail__rules {
+  margin: 18px 0 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--pp-navy);
+  box-shadow: inset 0 0 0 1px var(--pp-line);
+  color: var(--pp-white-2);
+}
+.pd-rail__rules svg { color: var(--pp-gold); }
+.pd-rail__rules b { color: #fff; }
+.pd-searchres { border-bottom-color: var(--pp-line); }
+.pd-railnav__site { background: rgb(212 175 55 / 12%); color: #fff; box-shadow: inset 0 0 0 1px var(--pp-ring-soft); }
+.pd-railnav__site svg { color: var(--pp-gold); }
+.pd-railnav__areas { border-bottom-color: var(--pp-line); }
+.pd-railnav__areas .pd-area { color: var(--pp-white-2); }
+.pd-railnav__areas .pd-area svg { color: var(--pp-white-3); }
+.pd-railnav__areas .pd-area.is-current { background: var(--pp-gold-metal); color: #1a1407; }
+.pd-railnav__areas .pd-area.is-current svg { color: #1a1407; }
+
+/* ── THE FIELD'S COLUMN ── Mr Fox's view, then the racecard. */
+body.pd .pd-race { min-width: 0; background: transparent; border-left: 0; color: var(--pp-white); }
+.pd-race__scroll { height: auto; overflow: visible; padding: 0; gap: 20px; }
+.pd-race section { border-radius: 18px; background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-ring-soft), 0 0 0 1px rgb(212 175 55 / 5%), var(--pp-rest); overflow: clip; color: var(--pp-white); }
+.pp-fox {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 0 20px;
+  align-items: center;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--pp-navy) radial-gradient(60% 120% at 0% 50%, rgb(212 175 55 / 10%), transparent 60%);
+  box-shadow: inset 0 0 0 1px var(--pp-ring), 0 0 0 1px rgb(212 175 55 / 6%), var(--pp-rest);
+}
+.pp-fox img { width: 56px; height: 56px; border-radius: 50%; background: var(--pp-black); box-shadow: 0 0 0 2px var(--pp-gold); }
+.pp-fox__kicker { margin: 0 0 6px; font: 700 11px/1 var(--pd-cond); letter-spacing: .2em; text-transform: uppercase; color: var(--pp-gold); }
+.pp-fox__text { margin: 0; font: italic 500 17.5px/1.5 var(--pd-serif); color: var(--pp-white); text-wrap: pretty; }
+.pp-fox__text b { font-style: normal; color: var(--pp-gold); }
+.pp-fox__pick { display: grid; justify-items: end; padding-left: 20px; border-left: 1px solid var(--pp-ring-soft); text-align: right; }
+.pp-fox__pick b { font: 700 36px/1 var(--pd-cond); color: var(--pp-gold); }
+.pp-fox__pick span { margin-top: 4px; font: 700 15px/1.2 var(--pd-sans); color: #fff; }
+.pp-fox__pick small { margin-top: 2px; font-size: 12px; color: var(--pp-white-3); }
+
+/* The racecard: its head with the order, its column heads, each runner
+   a row with its number cloth, its silks, its name in Playfair with its
+   country, its rider and trainer, its odds in a gold box (the favourite
+   filled), the Paddock's tips as a bar, and a way to tip it. */
+.pd-field { padding: 0 0 6px; }
+.pd-field__head {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--pp-line);
+}
+.pd-field__head h2 { display: flex; align-items: baseline; gap: 14px; font: 700 22px/1 var(--pd-serif); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.pd-field__head h2 .pp-star::before { margin-right: 0; font-size: 16px; }
+.pp-field__count { font: 500 14px/1 var(--pd-sans); letter-spacing: 0; text-transform: none; color: var(--pp-white-2); }
+.pp-sort { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--pp-black); box-shadow: inset 0 0 0 1px var(--pp-line); }
+.pp-sort button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--pp-white-2);
+  font: 700 13px/1 var(--pd-sans);
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.pp-sort button:hover { color: #fff; }
+.pp-sort button[aria-pressed="true"] { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+.pp-sort button:focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 1px; }
+.pp-cols, .pd-runner { display: grid; grid-template-columns: 34px 44px minmax(0, 1fr) 92px 84px 150px; column-gap: 14px; align-items: center; }
+.pp-cols { padding: 10px 22px 8px; background: var(--pp-black); font: 700 10.5px/1 var(--pd-cond); letter-spacing: .18em; text-transform: uppercase; color: var(--pp-white-3); }
+.pp-cols span:nth-child(2) { grid-column: 2 / 4; }
+.pp-cols span:nth-child(n + 3) { text-align: center; }
+.pp-cols span:nth-child(4), .pp-or { display: none; }
+.pd-runners { padding: 0; }
+.pd-runner {
+  position: relative;
+  grid-template-areas: "no silk name form odds tips";
+  padding: 14px 22px;
+  border-top: 1px solid var(--pp-line);
+  transition: background .2s ease;
+}
+/* With the room, the official rating takes a column of its own. */
+@media (min-width: 1500px) {
+  .pp-cols, .pd-runner { grid-template-columns: 34px 44px minmax(0, 1fr) 104px 52px 92px 168px; }
+  .pd-runner { grid-template-areas: "no silk name form or odds tips"; }
+  .pp-cols span:nth-child(4), .pp-or { display: block; }
+}
+/* Form and the official rating, in racing figures. */
+.pp-form { grid-area: form; justify-self: center; font: 700 14px/1 var(--pd-cond); letter-spacing: .14em; color: var(--pp-white); white-space: nowrap; }
+.pp-form i { font-style: normal; }
+.pp-form .is-win { color: #3DD68C; }
+.pp-form .is-fall { color: #F0634F; }
+.pp-form .is-gap { color: var(--pp-white-3); }
+.pp-or { grid-area: or; justify-self: center; font: 700 14px/1 var(--pd-cond); letter-spacing: .06em; color: var(--pp-white); }
+/* The odds, and where they came from. */
+.pp-odds { grid-area: odds; justify-self: center; display: grid; justify-items: center; gap: 5px; }
+.pp-odds .pd-runner__price { grid-area: auto; }
+.pp-was { font: 600 11.5px/1 var(--pd-sans); white-space: nowrap; }
+.pp-was.is-in { color: #F0634F; }
+.pp-was.is-out { color: #3DD68C; }
+/* Badges beside the name: the Fox's pick in gold, a country, a note. */
+.pp-badge { display: inline-block; margin-left: 7px; padding: 3px 6px; border-radius: 4px; background: var(--pp-glass-2); box-shadow: inset 0 0 0 1px var(--pp-line); font: 800 9.5px/1 var(--pd-sans); letter-spacing: .1em; color: var(--pp-white-2); vertical-align: 3px; }
+.pp-badge--quiet { padding: 3px 5px; font-weight: 700; letter-spacing: .04em; }
+.pp-badge--fox { padding: 4px 8px 4px 6px; background: var(--pp-gold-metal); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); color: #1a1407; font: 800 10px/1 var(--pd-sans); letter-spacing: .02em; }
+.pp-badge--fox::before { content: "\1F98A\00a0"; }
+.pp-chips li.is-sample { opacity: .92; }
+.pd-runner:hover { background: var(--pp-glass); }
+.pd-runner.is-fav { background: linear-gradient(90deg, rgb(212 175 55 / 9%), rgb(212 175 55 / 0%) 70%); box-shadow: inset 3px 0 0 var(--pp-gold); }
+.pd-runner__no { grid-area: no; font: 700 16px/1 var(--pd-cond); color: var(--pp-white-3); text-align: center; }
+.pd-runner.is-fav .pd-runner__no { color: var(--pp-gold); }
+.pd-runner__silk { grid-area: silk; width: 44px; height: 44px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 20%), 0 6px 14px -8px rgb(0 0 0 / 80%); }
+.pd-runner > span:nth-of-type(2) { grid-area: name; min-width: 0; }
+.pd-runner__name { display: inline; font: 700 18px/1.25 var(--pd-serif); color: #fff; }
+.pd-runner__name:hover { color: var(--pp-gold); text-decoration: none; }
+.pd-runner__jt { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--pp-white-2); white-space: normal; overflow: visible; text-overflow: clip; }
+.pd-runner__price {
+  grid-area: odds;
+  justify-self: center;
+  min-width: 74px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--pp-gold);
+  font: 700 17px/1 var(--pd-cond);
+  letter-spacing: .04em;
+  text-align: center;
+  color: var(--pp-gold);
+  font-variant-numeric: tabular-nums;
+}
+.pd-runner.is-fav .pd-runner__price { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 8px 18px -10px rgb(212 175 55 / 70%); }
+.pd-runner.is-nr .pd-runner__price { box-shadow: inset 0 0 0 1.5px var(--pp-red); color: #F3B3AA; }
+.pd-runner__bar { grid-area: tips; display: block; margin: 0; padding-right: 92px; }
+.pd-runner__track { display: block; height: 6px; border-radius: 999px; background: var(--pp-line); }
+.pd-runner__fill { background: var(--pp-gold-metal); }
+.pd-runner__pct { display: none; }
+.pp-tips { grid-area: tips; justify-self: end; margin-right: 42px; font: 500 13px/1 var(--pd-sans); color: var(--pp-white-2); white-space: nowrap; }
+.pp-tips b { font: 700 16px/1 var(--pd-cond); color: #fff; }
+.pp-tipbtn {
+  grid-area: tips;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--pp-ring);
+  color: var(--pp-gold);
+  font: 500 20px/1 var(--pd-sans);
+  text-decoration: none;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.pp-tipbtn:hover, .pp-tipbtn:focus-visible { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+.pd-runner.is-mine .pd-runner__name::after { background: var(--pp-gold-metal); color: #1a1407; }
+.pp-notes { display: flex; flex-wrap: wrap; gap: 6px 32px; margin: 0; padding: 14px 22px 10px; border-top: 1px solid var(--pp-line); font-size: 12.5px; line-height: 1.45; color: var(--pp-white-3); }
+.pp-notes span { flex: 1 1 200px; }
+.pp-notes .pp-notes__preview { flex-basis: 100%; margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--pp-line); color: var(--pp-gold); opacity: .8; }
+/* On the paper: the site paints its big cards cream in the night (the
+   day's card on the home page), so the racecard is cream too, its rows
+   white and ruled in stone, the Fox's pick row washed gold. */
+.pd-race section.pd-field { background: var(--pp-paper); box-shadow: inset 0 0 0 1px var(--pp-gold-line), 0 0 0 1px rgb(212 175 55 / 22%), var(--pp-rest); color: var(--pp-ink); }
+.pd-field__head { border-bottom-color: var(--pp-rule); }
+.pd-field__head h2 { color: var(--pp-ink); }
+.pp-field__count { color: var(--pp-ink-3); }
+.pp-sort { background: #ECE9DF; box-shadow: inset 0 0 0 1px var(--pp-rule-2); }
+.pp-sort button { color: var(--pp-ink-2); }
+.pp-sort button:hover { color: var(--pp-ink); }
+.pp-cols { background: transparent; color: var(--pp-ink-3); }
+.pd-runners { background: var(--pp-card); border-top: 1px solid var(--pp-rule); }
+.pd-runner { border-top-color: var(--pp-rule); }
+.pd-runner:hover { background: #FBF9F3; }
+.pd-runner.is-fav { background: linear-gradient(90deg, var(--pp-gold-wash), #fff 72%); box-shadow: inset 3px 0 0 var(--pp-gold); }
+.pd-runner__no { color: var(--pp-ink-3); }
+.pd-runner.is-fav .pd-runner__no { color: var(--pp-gold-ink); }
+.pd-runner__silk { box-shadow: 0 0 0 1px var(--pp-rule-2), 0 6px 14px -8px rgb(17 21 31 / 30%); }
+.pd-runner__name { color: var(--pp-ink); }
+.pd-runner__name:hover { color: var(--pp-gold-ink); }
+.pd-runner__jt { color: var(--pp-ink-2); }
+.pp-form, .pp-or { color: var(--pp-ink); }
+.pp-form .is-win { color: var(--pp-green); }
+.pp-form .is-fall { color: var(--pp-red); }
+.pp-form .is-gap { color: var(--pp-ink-3); }
+.pp-was.is-in { color: var(--pp-red); }
+.pp-was.is-out { color: var(--pp-green); }
+.pp-badge { background: #F1EEE5; box-shadow: inset 0 0 0 1px var(--pp-rule-2); color: var(--pp-ink-2); }
+.pp-badge--fox { background: var(--pp-gold-metal); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); color: #1a1407; }
+.pd-runner__price { background: var(--pp-ink); box-shadow: none; color: var(--pp-gold-hi); }
+.pd-runner.is-fav .pd-runner__price { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 8px 18px -10px rgb(212 175 55 / 80%); }
+.pd-runner.is-nr .pd-runner__price { background: #FBEEEC; box-shadow: inset 0 0 0 1.5px var(--pp-red); color: var(--pp-red); }
+.pd-runner__track { background: var(--pp-rule); }
+.pp-tips { color: var(--pp-ink-2); }
+.pp-tips b { color: var(--pp-ink); }
+.pp-tipbtn { background: #fff; box-shadow: inset 0 0 0 1.5px var(--pp-gold); color: var(--pp-gold-ink); }
+.pp-form::before { color: var(--pp-ink-3); }
+.pp-notes { border-top-color: var(--pp-rule); color: var(--pp-ink-3); }
+.pp-notes .pp-notes__preview { border-top-color: var(--pp-rule-2); color: var(--pp-gold-ink); opacity: 1; }
+
+/* The tip card, "Sharpest" and the rules, quiet below the field. */
+.pd-race section.pd-mytip { padding: 18px 22px; background: var(--pp-gold-metal); box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 0 0 1px rgb(212 175 55 / 40%), var(--pp-rest); color: #1a1407; }
+.pd-mytip__title { display: flex; justify-content: flex-start; color: #6b4f08; font-family: var(--pd-cond); letter-spacing: .2em; }
+.pd-mytip__text { color: rgb(26 20 7 / 78%); }
+.pd-mytip__text::before { content: "Think you know the winner?"; display: block; margin-bottom: 4px; font: 700 22px/1.15 var(--pd-serif); color: #1a1407; }
+.pd-mytip .pd-btn--gold { width: auto; background: var(--pp-ink); color: var(--pp-gold-hi); box-shadow: 0 10px 24px -12px rgb(17 21 31 / 70%); font-family: var(--pd-cond); letter-spacing: .08em; text-transform: uppercase; font-size: 15px; }
+.pd-mytip__horse b { color: #1a1407; }
+.pd-mytip__horse small, .pd-mytip__stamp { color: rgb(26 20 7 / 72%); }
+.pd-who h2, .pd-panel-card h2 { color: #fff; }
+.pd-who__sub, .pd-panel-card p, .pd-panel-card ul { color: var(--pp-white-2); }
+.pd-race .pd-link { color: var(--pp-gold); }
+
+/* ── RACE CHAT ── the room on a navy card: its head with the live
+   light, its counts, the talking points, the threads, the messages, and
+   the way in at the foot. It stays in view as the field scrolls. */
+body.pd .pd-chat {
+  position: sticky;
+  top: calc(var(--pd-top-h) + 16px);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--pd-top-h) - 48px);
+  border-radius: 18px;
+  background: var(--pp-navy);
+  box-shadow: inset 0 0 0 1px var(--pp-ring-soft), 0 0 0 1px rgb(212 175 55 / 5%), var(--pp-rest);
+  overflow: clip;
+  color: var(--pp-white);
+}
+.pp-chat__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+.pp-chat__head h2 { font: 700 22px/1 var(--pd-serif); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.pp-live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--pp-white-2); }
+.pp-chat__tabs { display: flex; gap: 22px; margin: 14px 20px 0; border-bottom: 1px solid var(--pp-line); }
+.pp-chat__tabs span { padding: 0 0 10px; font: 500 14px/1 var(--pd-sans); color: var(--pp-white-2); }
+.pp-chat__tabs span b { margin-left: 2px; font-weight: 700; color: var(--pp-white-3); }
+.pp-chat__tabs span.is-on { position: relative; color: #fff; font-weight: 700; }
+.pp-chat__tabs span.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--pp-gold); }
+.pp-chat__tabs span.is-on b { color: var(--pp-gold); }
+.pp-points { padding: 16px 20px 4px; }
+.pp-point {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 32px;
+  gap: 0 12px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 14px;
+  background: var(--pp-black);
+  box-shadow: inset 0 0 0 1px var(--pp-ring-soft);
+  color: var(--pp-white);
+  text-decoration: none;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.pp-point:hover { box-shadow: inset 0 0 0 1px var(--pp-gold); transform: translateY(-1px); }
+.pp-point__silk { width: 36px; height: 36px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: #fff; object-fit: contain; }
+.pp-point__silk--yard { background: var(--pp-gold-metal); }
+.pp-point__kicker { display: block; font: 700 10.5px/1 var(--pd-cond); letter-spacing: .18em; text-transform: uppercase; color: var(--pp-gold); }
+.pp-point b { display: block; margin-top: 4px; font: 700 16px/1.2 var(--pd-serif); color: #fff; }
+.pp-point p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--pp-white-2); }
+.pp-point__go { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--pp-ring); color: var(--pp-gold); font-size: 16px; }
+body.pd .pd-threads { flex: none; margin: 12px 20px 0; padding: 0 0 10px; background: none; border-bottom: 1px solid var(--pp-line); color: var(--pp-white); }
+.pd-threads__title { color: var(--pp-white-2); font-family: var(--pd-cond); letter-spacing: .18em; }
+.pd-threads__title svg { color: var(--pp-gold); }
+.pd-threads__n { background: rgb(212 175 55 / 16%); color: var(--pp-gold); }
+.pd-threads__all { color: var(--pp-gold); }
+.pd-threads__row { margin-top: 8px; }
+.pd-threads__empty { font-size: 12.5px; font-style: italic; color: var(--pp-white-3); }
+.pd-threaditem { background: var(--pp-black); box-shadow: inset 0 0 0 1px var(--pp-ring-soft); color: #fff; }
+.pd-threaditem:hover { background: var(--pp-black); box-shadow: inset 0 0 0 1px var(--pp-gold); }
+.pd-threaditem__title { color: #fff; }
+.pd-threaditem__meta { color: var(--pp-white-3); }
+.pd-threads .pd-btn--ghost { min-height: 32px; padding: 0 12px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--pp-ring); color: #fff; font-size: 12.5px; }
+.pd-threads .pd-btn--ghost:hover { background: rgb(212 175 55 / 14%); }
+body.pd .pd-stream { flex: 1; min-height: 160px; background: transparent; }
+body.pd .pd-msgs { padding: 14px 0 10px; }
+.pd-msg { padding-left: 20px; padding-right: 20px; }
+.pd-msg:hover, .pd-msg:focus-within { background: var(--pp-glass); }
+.pd-msg__name { color: #fff; }
+.pd-msg__text { color: var(--pp-white); }
+.pd-msg__did, .pd-msg time { color: var(--pp-white-3); }
+.pd-day span { color: var(--pp-white-3); }
+.pd-day::before, .pd-day::after { background: var(--pp-line); }
+.pd-empty { display: none; }
+/* The preview's conversation, under its marker. */
+.pp-day { margin: 4px 20px 10px; }
+.pp-day span { font: 700 10px/1 var(--pd-cond); letter-spacing: .2em; color: var(--pp-gold); opacity: .75; }
+.pp-msg { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; padding: 10px 20px; }
+.pp-msg__av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font: 700 15px/1 var(--pd-sans); color: #fff; }
+.pp-msg__av--navy { background: #1b2140; box-shadow: inset 0 0 0 1px var(--pp-line); }
+.pp-msg__av--gold { background: var(--pp-gold-metal); color: #1a1407; }
+.pp-msg__meta { display: flex; align-items: baseline; gap: 9px; margin: 0 0 3px; }
+.pp-msg__meta b { font-size: 14.5px; color: #fff; }
+.pp-msg__meta time { font: 600 12.5px/1 var(--pd-cond); letter-spacing: .04em; color: var(--pp-white-3); }
+.pp-msg__text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--pp-white); }
+.pp-tipped { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 9px; border-radius: 6px; background: rgb(26 125 74 / 22%); box-shadow: inset 0 0 0 1px rgb(61 214 140 / 35%); color: #3DD68C; font: 700 10.5px/1 var(--pd-cond); letter-spacing: .14em; text-transform: uppercase; }
+.pp-tipped::before { content: "\2713"; font-size: 11px; }
+.pp-welcome { margin: 4px 20px 10px; padding: 16px 16px 18px; border-radius: 14px; background: var(--pp-black); box-shadow: inset 0 0 0 1px var(--pp-ring-soft); }
+.pp-welcome .pp-label { color: var(--pp-gold); }
+.pp-welcome h3 { margin: 0; font: 700 19px/1.2 var(--pd-serif); color: #fff; text-wrap: balance; }
+.pp-welcome p:not(.pp-label) { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--pp-white-2); }
+.pp-welcome__hint { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pp-welcome__hint button { min-height: 30px; padding: 0 11px; border: 0; border-radius: 999px; background: var(--pp-glass-2); color: var(--pp-white); font: 600 12.5px/1 var(--pd-sans); cursor: pointer; }
+.pp-welcome__hint button:hover { background: rgb(212 175 55 / 18%); color: var(--pp-gold); }
+body.pd .pd-compose { padding: 10px 20px 18px; background: linear-gradient(180deg, rgb(13 16 32 / 0%), var(--pp-navy) 18px); }
+.pp-compose {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: var(--pp-black);
+  box-shadow: inset 0 0 0 1px var(--pp-line);
+}
+.pp-compose__box { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--pp-white-3); }
+.pp-compose .pp-btn { min-height: 40px; padding: 0 18px; font-size: 13.5px; }
+.pp-compose__note { margin: 10px 0 0; font-size: 12px; line-height: 1.45; text-align: center; color: var(--pp-white-3); }
+.pp-compose__note a { color: var(--pp-gold); font-weight: 700; }
+.pd-newpill { bottom: 96px; }
+.pd-typing { color: var(--pp-white-3); }
+.pd-gate[hidden] { display: none; }
+
+/* ── TABS (tablet and phone) ── Field and Chat as a pill switch. */
+body.pd .pd-tabs { padding: 0; background: transparent; border-bottom: 0; }
+body.pd .pd-tab { flex: 1; height: 44px; border-radius: 999px; background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); color: var(--pp-white-2); font: 700 15px/1 var(--pd-sans); }
+body.pd .pd-tab[aria-selected="true"] { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+body.pd .pd-tab__n { opacity: 1; margin-left: 6px; }
+
+@media (min-width: 1500px) {
+  body.pd .pd-shell { grid-template-columns: 276px minmax(0, 1fr) 420px; }
+}
+
+/* ── NARROWER ── one column beside the rail: the field or the chat,
+   whichever tab is pressed; the chat no longer sticky. */
+@media (max-width: 1099px) {
+  body.pd .pd-shell {
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-areas:
+      "hero hero"
+      "tabs tabs"
+      "off  off"
+      "rail main";
+  }
+  body.pd .pd-tabs { display: flex; gap: 8px; }
+  body.pd .pd-race, body.pd .pd-chat { grid-area: main; }
+  body.pd .pd-shell:not([data-view="runners"]) .pd-race { display: none; }
+  body.pd .pd-shell[data-view="runners"] .pd-race { display: block; position: static; }
+  body.pd .pd-shell[data-view="runners"] .pd-chat { display: none; }
+  body.pd .pd-shell[data-view="runners"] :is(.pd-stream, .pd-compose, .pd-newpill) { visibility: visible; }
+  body.pd .pd-chat { position: static; max-height: none; }
+  body.pd .pd-stream { max-height: 60dvh; }
+  .pd-race__scroll { max-width: none; }
+  .pp-hero { padding: 26px 28px 22px; }
+}
+
+/* ── PHONE ── the rail a drawer (the site's own), the areas a row under
+   the top bar, the hero stacked: the words, the dusk, the off, the two
+   ways in, the day's races in a row that scrolls. */
+@media (max-width: 859px) {
+  body.pd .pd-top { flex-wrap: wrap; height: auto; min-height: var(--pd-top-h); padding: 0 12px; gap: 8px 10px; }
+  body.pd .pd-areas { display: flex; flex-basis: 100%; order: 10; margin: 0 -12px 8px; padding: 0 12px; background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+  body.pd .pd-areas::-webkit-scrollbar { display: none; }
+  body.pd .pd-area { flex: none; min-height: 40px; padding: 0 16px; background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); font-size: 14px; }
+  body.pd .pd-area.is-current { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+  body.pd .pd-area svg { display: none; }
+  body.pd .pd-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "hero"
+      "tabs"
+      "off"
+      "main";
+    gap: 14px;
+    padding: 12px 12px 24px;
+  }
+  body.pd .pd-rail {
+    position: fixed;
+    top: 0;
+    max-height: none;
+    padding: 0 12px;
+    background: var(--pp-deep);
+    box-shadow: 0 0 0 1px var(--pp-ring-soft), var(--pd-shadow-3);
+  }
+  .pd-rail__head { padding: 14px 0 8px; }
+  .pd-scrim { background: rgb(3 11 22 / 60%); }
+  .pp-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "main"
+      "art"
+      "side"
+      "foot";
+    gap: 0;
+    min-height: 0;
+    padding: 20px 16px 16px;
+    border-radius: 18px;
+  }
+  .pp-hero__art { position: relative; inset: auto; z-index: 0; grid-area: art; height: 160px; margin: 12px -16px 0; background-position: 60% 56%; background-size: cover; }
+  .pp-hero__art::after { content: ""; position: absolute; inset: auto 0 0; height: 70px; background: linear-gradient(180deg, rgb(5 7 12 / 0%), rgb(5 7 12 / 85%)); }
+  .pp-hero .pd-kicker { justify-content: center; font-size: 11px; letter-spacing: .2em; text-align: center; }
+  .pp-hero .pd-kicker::before, .pp-hero .pd-kicker::after { width: 28px; }
+  .pp-hero .pd-chanhead__title { margin-top: 12px; font-size: clamp(34px, 10vw, 42px); line-height: 1; }
+  .pp-hero .pd-chanhead__title span { margin-left: 10px; }
+  .pp-hero__sub { margin-top: 8px; font-size: 15.5px; }
+  .pp-chips { flex-wrap: nowrap; gap: 6px; width: calc(100% + 32px); margin: 12px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+  .pp-chips::-webkit-scrollbar { display: none; }
+  .pp-chips li { flex: none; min-height: 28px; padding: 0 10px; font-size: 11.5px; }
+  .pp-hero__side { grid-area: side; justify-items: stretch; gap: 10px; margin-top: -54px; position: relative; z-index: 1; }
+  .pp-off { justify-content: space-between; }
+  .pp-off__race { flex: 1; padding: 0 14px; font-size: 14px; }
+  .pp-off .pd-off { padding: 8px 14px 9px; }
+  .pp-off .pd-off__clock { font-size: 26px; }
+  .pp-hero .pd-chanhead__acts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .pp-hero .pd-chanhead__acts .pp-btn { width: auto; min-height: 44px; padding: 0 12px; }
+  .pp-hero__foot { grid-area: foot; margin-top: 12px; }
+  .pp-times { flex-wrap: nowrap; width: calc(100% + 32px); margin: 0 -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  .pp-times::-webkit-scrollbar { display: none; }
+  .pp-times li { flex: none; }
+  .pp-also { display: none; }
+  .pp-fox { grid-template-columns: 44px minmax(0, 1fr); gap: 10px 14px; padding: 16px; }
+  .pp-fox img { width: 44px; height: 44px; }
+  .pp-fox__text { font-size: 16px; }
+  .pp-fox__pick { grid-column: 1 / -1; justify-items: start; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--pp-ring-soft); text-align: left; }
+  .pp-fox__pick b { font-size: 30px; }
+  .pd-field__head { padding: 16px 14px 12px; }
+  .pd-field__head h2 { flex-wrap: wrap; gap: 4px 12px; font-size: 19px; white-space: nowrap; }
+  .pp-field__count { flex-basis: 100%; white-space: normal; }
+  .pp-sort { width: 100%; }
+  .pp-sort button { flex: 1; padding: 0 8px; font-size: 12.5px; }
+  .pp-cols { display: none; }
+  .pd-runner {
+    grid-template-columns: 30px 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "no silk name odds"
+      "no silk form form"
+      "no silk tips tips";
+    column-gap: 10px;
+    padding: 12px 14px;
+  }
+  .pd-runner__no { font-size: 14px; }
+  .pd-runner__silk { width: 40px; height: 40px; }
+  .pd-runner__name { font-size: 16px; }
+  .pd-runner__jt { font-size: 12.5px; white-space: normal; }
+  .pd-runner__price { min-width: 64px; padding: 6px 8px; font-size: 15px; }
+  .pp-form { justify-self: start; margin-top: 8px; font-size: 13px; }
+  .pp-form::before { content: "Form "; letter-spacing: .1em; color: var(--pp-white-3); }
+  .pp-or { display: none; }
+  .pp-odds { justify-self: end; }
+  .pd-runner__bar { margin-top: 10px; padding-right: 96px; }
+  .pp-tips { align-self: end; margin-right: 42px; margin-bottom: -2px; }
+  .pp-tipbtn { align-self: end; width: 30px; height: 30px; }
+  .pp-notes { padding: 12px 14px 8px; }
+  body.pd .pd-chat { border-radius: 16px; }
+  .pp-chat__head { padding: 16px 14px 0; }
+  .pp-chat__tabs { margin: 12px 14px 0; }
+  .pp-points { padding: 14px 14px 4px; }
+  body.pd .pd-threads { margin: 10px 14px 0; }
+  .pp-welcome { margin: 4px 14px 10px; }
+  body.pd .pd-compose { padding: 10px 14px 14px; }
+  .pp-compose { padding: 5px 5px 5px 14px; }
+  .pp-compose .pp-btn { padding: 0 14px; font-size: 12.5px; }
+  .pd-msg { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ── MOTION ── for readers who have not asked for less: the dusk lights
+   up as the page opens (html.pp-motion, set by the script), the hero's
+   words rise in one after another, the runners follow. The site's own
+   reduced-motion rule turns every animation and transition off. */
+@media (prefers-reduced-motion: no-preference) {
+  .pp-motion .pp-hero__art { filter: brightness(.3) saturate(.6); transition: filter 1.6s var(--pp-ease); }
+  .pp-motion .pp-hero :is(.pd-kicker, .pd-chanhead__title, .pp-hero__sub, .pp-chips, .pp-off, .pd-chanhead__acts, .pp-hero__foot) { opacity: 0; translate: 0 12px; transition: opacity .6s ease, translate .8s var(--pp-ease); }
+  .pp-motion.is-lit .pp-hero__art { filter: none; }
+  .pp-motion.is-lit .pp-hero :is(.pd-kicker, .pd-chanhead__title, .pp-hero__sub, .pp-chips, .pp-off, .pd-chanhead__acts, .pp-hero__foot) { opacity: 1; translate: 0 0; }
+  .pp-motion.is-lit .pp-hero .pd-kicker { transition-delay: .1s; }
+  .pp-motion.is-lit .pp-hero .pd-chanhead__title { transition-delay: .18s; }
+  .pp-motion.is-lit .pp-hero .pp-hero__sub { transition-delay: .26s; }
+  .pp-motion.is-lit .pp-hero .pp-chips { transition-delay: .32s; }
+  .pp-motion.is-lit .pp-hero .pp-off { transition-delay: .3s; }
+  .pp-motion.is-lit .pp-hero .pd-chanhead__acts { transition-delay: .4s; }
+  .pp-motion.is-lit .pp-hero .pp-hero__foot { transition-delay: .48s; }
+  .pp-motion .pd-runner { opacity: 0; translate: 0 8px; transition: opacity .5s ease calc(var(--pp-i, 0) * 45ms + .35s), translate .6s var(--pp-ease) calc(var(--pp-i, 0) * 45ms + .35s), background .2s ease; }
+  .pp-motion.is-lit .pd-runner { opacity: 1; translate: 0 0; }
+  .pp-motion .pp-fox, .pp-motion .pd-chat { animation: pp-rise .7s var(--pp-ease) .3s both; }
+  .pp-motion .pd-runner__fill { transition: width 1s var(--pp-ease) .6s; }
+}
+@keyframes pp-rise { from { opacity: 0; translate: 0 14px; } }
