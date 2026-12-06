@@ -5,8 +5,9 @@ the two Paddock designs in this sandbox to work on saturday-racing.com.
 Everything here is checked by the sandbox's tests (`tests/parade-ring.spec.js`,
 `tests/tipping-ring.spec.js`, and both pages in `tests/a11y.spec.js`).
 
-The members in the sandbox (GalwayGer, RaceReader, PaddockTeam) are made
-up. No real member's name, words or picture is in this repository.
+The members in the sandbox (GalwayGer, RaceReader, PaddockTeam, SligoSue,
+FormFinder) are made up. No real member's name, words or picture is in
+this repository, and the pages' CSRF tokens are placeholders.
 
 ## The Tipping Ring race channel (premium)
 
@@ -61,6 +62,40 @@ Behaviour to keep: `body[data-race="open"]` is set until the advertised
 off. After that, the Tip buttons (`.pp-btn--tip`, `.pp-tipbtn`) are hidden,
 matching `Race.picks_open`.
 
+The talking points come from the card. When Mr Fox's pick is the
+favourite, his view already covers it, so the points show the second
+favourite instead of repeating the favourite.
+
+A signed-in member who hasn't tipped gets the tip sheet (`#pd-tipsheet`,
+from `panels/_mytip.html`) instead of sign-in links. "Tip this race" and
+each runner's "+" become `button[data-act="tip"]`, which `paddock.js`
+already opens. The "+" also chooses that runner in the sheet. Once the
+tip is posted, `paddock.js` disables those buttons and the premium CSS
+hides them. The runner is marked "Your tip". The template needs nothing
+extra: the script looks for `#pd-tipsheet`. Below 1100px the premium CSS
+hides the race panel while Chat shows, so the script moves the sheet to
+`<body>`. Otherwise it would open unseen and block the page.
+
+Two fixes the live channel needs as well (the member preview found them):
+
+- `channel.html`: the message box's Tip button,
+  `<button class="pd-compose__tip" …>`, needs `aria-label="Post a tip"`.
+  On phones `paddock.css` hides its "Tip" text, which leaves the button
+  with no name.
+- `paddock.css`: `.pd-compose__hint` is `#9A9EA6` on white, 2.7:1. The
+  premium CSS uses `#686d76`, which passes AA.
+
+To preview the signed-in page, open
+`paddock/c/thurles-2026-12-03-1130/member/`. It shows FormFinder, who
+hasn't tipped yet. `tools/build-race-member.mjs` builds it from the
+channel page with the member markup from `channel.html` and
+`panels/_mytip.html`. `tools/serve.mjs` answers its messages, tip and
+likes under `/sr/member/` the way the live API does. The race was on
+3 December, so open it with `?at=2026-12-03T11:05:00Z` to see it before
+the off. The sandbox server adds the clock for that one visit; the page
+files don't contain it. Run `node tools/build-race-member.mjs` after
+changing the channel page; a test fails if you forget.
+
 Not shown, because the site doesn't store it: price moves and trainer
 strike rates.
 
@@ -103,6 +138,14 @@ does), and Unanswered is open to everyone. The "Include older" row reads
 Edit appears only while `can_edit` is true, and links to the
 conversation's `#edit`. A report is made from inside the conversation,
 on the message.
+
+The address follows the view. Picking a topic, area, sort, search or
+view updates the address (`?topic=tips&show=unanswered&sort=replies`) and
+the tab title. Opening that address shows the same view, and Back and
+Forward step through the views. In Django the view should read the same
+parameters, so a shared link opens the same list without JavaScript.
+Opening a member's own view signed out (`?show=saved`) offers sign in and
+drops `show` from the address.
 
 To preview the signed-in states: `paddock/parade-ring/member/` is the
 same page with RaceReader in `#pr-data`. `tools/build-parade-member.mjs`

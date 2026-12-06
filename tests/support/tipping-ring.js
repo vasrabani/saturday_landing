@@ -20,3 +20,19 @@ export async function openChannel(page, { at = BEFORE_THE_OFF, rest = false } = 
   await page.goto(CHANNEL);
   await page.locator('.pp-hero').waitFor();
 }
+
+// The same channel signed in as FormFinder, a made-up member who hasn't
+// tipped yet (paddock/c/thurles-2026-12-03-1130/member/, built by
+// tools/build-race-member.mjs). tools/serve.mjs answers its messages and
+// its tip as the live API does; each test's tip is its own.
+export const CHANNEL_MEMBER = `${CHANNEL}member/`;
+
+export async function openChannelMember(page, { at = BEFORE_THE_OFF, rest = false } = {}) {
+  if (rest) await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(at);
+  await page.goto(CHANNEL_MEMBER);
+  await page.locator('.pp-hero').waitFor();
+  // The hero is the page's own script; the tip and message buttons work
+  // once the chat client (deferred) has drawn the room's messages.
+  await page.locator('.pd-msg').first().waitFor({ state: 'attached' });
+}

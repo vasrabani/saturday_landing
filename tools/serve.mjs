@@ -5,6 +5,7 @@ import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as member from './parade-member.mjs';
+import * as raceMember from './race-member.mjs';
 
 const DEFAULT_PORT = 8080;
 const MIME_TYPES = {
@@ -225,9 +226,73 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     });
   }
 
+  // The Tipping Ring race channel signed in as FormFinder
+  // (paddock/c/<race>/member/, tools/race-member.mjs): the messages a
+  // member posts, their one tip, and likes, answered as the live API
+  // answers them. The field comes from the channel page itself, so a tip
+  // carries the runner's real silk and odds. Each viewer's tip is their
+  // own, by the same cookie, so every test starts untipped.
+  // A page opened with ?at= (below) keeps that clock here too, so what the
+  // member posts is stamped at the page's time.
+  const raceViewers = new Map();
+  const clocks = new Map();
+  async function serveRaceMember(rest, req, res) {
+    const id = viewerId(req, res);
+    if (!raceViewers.has(id)) raceViewers.set(id, { tip: null, likes: new Map() });
+    const me = raceViewers.get(id);
+    const now = new Date(Date.now() + (clocks.get(id) ?? 0));
+    const channel = raceMember.CHANNEL_DIR.split('/').pop();
+    if (req.method === 'GET') {
+      if (rest === `c/${channel}/messages/`) { sendJson(res, 200, { messages: [], has_more: false }); return true; }
+      if (rest === 'notifications/') { sendJson(res, 200, { items: [], unread: 0 }); return true; }
+      if (rest.startsWith('members/') || rest.startsWith('search/')) { sendJson(res, 200, { members: [], results: [] }); return true; }
+      return false;
+    }
+    if (!['POST', 'DELETE'].includes(req.method)) return false;
+    // Only the race page's own addresses: anything else (the Parade Ring
+    // member's) is left unread for serveParadeRingMember.
+    const ours = [`c/${channel}/messages/`, `c/${channel}/follow/`, 'notifications/read/'].includes(rest)
+      || /^(race\/\d+\/tip|messages\/\d+\/(like|report))\/$/.test(rest);
+    if (!ours) return false;
+    if (!req.headers['x-csrftoken']) { sendJson(res, 403, { error: 'Refresh the page and try again.' }); return true; }
+    const body = await readJson(req);
+    if (body === null) { sendJson(res, 400, { error: 'That request could not be read.' }); return true; }
+    if (rest === `c/${channel}/messages/` && req.method === 'POST') {
+      if (!String(body.body || '').trim()) { sendJson(res, 400, { error: 'Write something first.' }); return true; }
+      sendJson(res, 201, { ok: true, created: true, message: raceMember.messageFor(body.body, now) });
+      return true;
+    }
+    let found = /^race\/(\d+)\/tip\/$/.exec(rest);
+    if (found && req.method === 'POST') {
+      const page = readFileSync(join(siteRoot, raceMember.CHANNEL_DIR, 'index.html'), 'utf8');
+      if (Number(found[1]) !== raceMember.readRaceId(page)) { sendJson(res, 404, { error: 'That race has gone.' }); return true; }
+      if (me.tip) { sendJson(res, 409, { error: "You've tipped this race. Tips can't be changed." }); return true; }
+      const field = raceMember.readField(page);
+      const runner = field.find((r) => r.id === Number(body.runner));
+      if (!runner || runner.nr) { sendJson(res, 400, { error: 'Pick a runner in this race.' }); return true; }
+      const answer = raceMember.tipFor(runner, { bet: body.bet, why: body.why, at: now });
+      me.tip = answer.tip;
+      const counts = Object.fromEntries(field.map((r) => [r.id, r.tips + (r.id === runner.id ? 1 : 0)]));
+      sendJson(res, 201, { ok: true, ...answer, counts });
+      return true;
+    }
+    found = /^messages\/(\d+)\/like\/$/.exec(rest);
+    if (found) {
+      const boot = raceMember.readBoot(readFileSync(join(siteRoot, raceMember.CHANNEL_DIR, 'index.html'), 'utf8'));
+      const base = boot.messages.find((m) => m.id === Number(found[1]))?.likes ?? 0;
+      if (req.method === 'POST') me.likes.set(found[1], true); else me.likes.delete(found[1]);
+      sendJson(res, 200, { ok: true, likes: base + (me.likes.has(found[1]) ? 1 : 0), liked: me.likes.has(found[1]) });
+      return true;
+    }
+    // Follow, mark read, report: taken, as the live API takes them.
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
+
   async function serveParadeRingMember(urlPath, url, req, res) {
-    const me = memberOf(req, res);
     const rest = urlPath.slice(member.MEMBER_API.length);
+    if (await serveRaceMember(rest, req, res)) return;
+    const me = memberOf(req, res);
     if (rest === 'parade-ring/') {
       const recording = paradeRingRecording(res);
       if (!recording) return;
@@ -353,6 +418,21 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
       statSync(filePath);
     } catch {
       res.writeHead(404).end('Not found');
+      return;
+    }
+    // ?at=<ISO time> sets the page's clock, so a race page recorded on a
+    // past day can be seen before its off (tips open). The server adds a
+    // small script to the page it sends; the page files never carry it.
+    const at = Date.parse(url.searchParams.get('at') ?? '');
+    if (extname(filePath).toLowerCase() === '.html' && !Number.isFinite(at) && /(?:^|;\s*)trail_sim=/.test(req.headers.cookie ?? '')) {
+      clocks.delete(viewerId(req, res));
+    }
+    if (extname(filePath).toLowerCase() === '.html' && Number.isFinite(at)) {
+      clocks.set(viewerId(req, res), at - Date.now());
+      const shim = `<script>(function(){var d=${at}-Date.now(),N=Date.now,R=Date;function D(){var a=[].slice.call(arguments);return a.length?new (Function.prototype.bind.apply(R,[null].concat(a)))():new R(N()+d);}D.prototype=R.prototype;D.now=function(){return N()+d;};D.parse=R.parse;D.UTC=R.UTC;window.Date=D;})();</script>`;
+      const html = readFileSync(filePath, 'utf8').replace(/<head[^>]*>/i, (open) => open + shim);
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'], 'Cache-Control': 'no-store' });
+      res.end(html);
       return;
     }
     res.writeHead(200, {

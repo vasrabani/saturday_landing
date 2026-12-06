@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PARADE_RING, openParadeRing, openParadeRingMember, openView } from './support/parade-ring.js';
+import { PARADE_RING, PARADE_RING_TIME, openParadeRing, openParadeRingMember, openView } from './support/parade-ring.js';
 
 // The Paddock's Parade Ring, as on its Vercel prototype
 // (https://saturday-racing-parade-ring.vercel.app/), fed by the recording
@@ -120,6 +120,32 @@ test.describe('The Parade Ring', () => {
     await openView(page, 'saved');
     await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Sign in to see your saved conversations.');
     await expect(page.locator('.pr-view[data-show=""]')).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('the address follows the view: a view’s address opens it, and Back goes to the view before', async ({ page }) => {
+    await openParadeRing(page);
+    await page.locator('.pr-chip[data-topic="tips"]').click();
+    await expect(page).toHaveURL(/\?topic=tips$/);
+    await expect(page).toHaveTitle(/^Tips · /);
+    await page.locator('[data-sort]').selectOption('replies');
+    await expect(page).toHaveURL(/\?topic=tips&sort=replies$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\?topic=tips$/);
+    await expect(page.locator('[data-sort]')).toHaveValue('active');
+    await expect.poll(() => shownIds(page)).toEqual(recordedIds('topic=tips'));
+    await page.goBack();
+    await expect(page.locator('.pr-chip[data-topic="tips"]')).not.toHaveAttribute('aria-pressed', 'true');
+    // Opened from its address, the view is there from the start.
+    await page.goto(`${PARADE_RING}?topic=tips`);
+    await expect(page.locator('.pr-chip[data-topic="tips"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => shownIds(page)).toEqual(recordedIds('topic=tips'));
+  });
+
+  test('a member’s view in the address offers sign in, and the address drops it', async ({ page }) => {
+    await page.clock.setFixedTime(PARADE_RING_TIME);
+    await page.goto(`${PARADE_RING}?show=saved`);
+    await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Sign in to see your saved conversations.');
+    await expect(page).toHaveURL(new RegExp(`${PARADE_RING}$`));
   });
 
   test('the quieter conversations the list leaves out are counted, and Include older brings them in', async ({ page }) => {
