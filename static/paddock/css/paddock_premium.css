@@ -145,7 +145,7 @@ body.pd .pp-hero {
    chat; the page scrolls, the rail and the chat stay in view. */
 body.pd .pd-shell {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr) 360px;
+  grid-template-columns: 248px minmax(0, 1fr) 392px;
   grid-template-areas:
     "hero hero hero"
     "tabs tabs tabs"
@@ -742,7 +742,29 @@ body.pd .pd-tab[aria-selected="true"] { background: var(--pp-gold-metal); color:
 body.pd .pd-tab__n { opacity: 1; margin-left: 6px; }
 
 @media (min-width: 1500px) {
-  body.pd .pd-shell { grid-template-columns: 276px minmax(0, 1fr) 420px; }
+  body.pd .pd-shell { grid-template-columns: 248px minmax(0, 1fr) 440px; }
+}
+
+/* ── CALM ── three columns side by side ask a lot of the eye, so each
+   says a thing once, quietly:
+   - the other meetings are the rail's, so the hero drops "Also today";
+   - the rail is a plain list on the paper: hairlines, not boxes, and
+     each meeting's race count a quiet figure, not a gold coin;
+   - the cards share one neutral edge, and gold is kept for what you
+     press, Mr Fox and the leader;
+   - the chat is wider, and its tip cards leave the jockey and trainer
+     to the field beside them. */
+.pp-also { display: none; }
+.pd-race section, .pd-race section.pd-field, body.pd .pd-chat { box-shadow: inset 0 0 0 1px var(--pp-line), var(--pp-rest); }
+.pd-nextoff { margin: 0 0 20px; padding: 4px 0 0; border-radius: 0; background: none; box-shadow: none; }
+.pd-nextoff__title { padding: 0 2px 8px; }
+.pd-nextoff .pd-chan-link { padding: 6px 8px; }
+.pd-meeting { margin-top: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--pp-line); }
+.pd-meeting[data-current] { box-shadow: inset 0 -1px 0 var(--pp-line), inset 3px 0 0 var(--pp-gold); }
+.pd-meeting__head { min-height: 44px; padding: 8px 4px 8px 12px; border-radius: 0; }
+.pp-count { width: auto; height: auto; border-radius: 0; background: none; color: var(--pp-white-3); font: 600 13px/1 var(--pd-sans); font-variant-numeric: tabular-nums; }
+@media (min-width: 1440px) {
+  body.pd .pd-chat .pd-tipcard__sub { display: none; }
 }
 
 /* The four areas, the way home and Sign in fit one row only on a wide
@@ -763,8 +785,9 @@ body.pd .pd-tab__n { opacity: 1; margin-left: 6px; }
 }
 
 /* ── NARROWER ── one column beside the rail: the field or the chat,
-   whichever tab is pressed; the chat no longer sticky. */
-@media (max-width: 1099px) {
+   whichever tab is pressed; the chat no longer sticky. Up to 1439px:
+   three columns there squeezed the field to 550-650px, every name wrapping. */
+@media (max-width: 1439px) {
   body.pd .pd-shell {
     grid-template-columns: 248px minmax(0, 1fr);
     grid-template-areas:

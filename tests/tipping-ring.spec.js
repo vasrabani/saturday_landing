@@ -142,6 +142,20 @@ test.describe('The Tipping Ring channel, premium', () => {
     await expect(kickers.filter({ hasText: 'Second favourite' })).toHaveCount(1);
   });
 
+  test('three columns only where the field has room; under 1440px the field and chat are tabs', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openChannel(page);
+    await expect(page.locator('.pd-tabs')).toBeHidden();
+    await expect(page.locator('.pd-race')).toBeVisible();
+    await expect(page.locator('.pd-chat')).toBeVisible();
+    expect((await page.locator('.pd-race').boundingBox()).width).toBeGreaterThanOrEqual(680);
+    // The other meetings are the rail's: the hero doesn't list them again.
+    await expect(page.locator('.pp-also')).toBeHidden();
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await expect(page.locator('.pd-tabs')).toBeVisible();
+    await expect(page.locator('.pd-race')).toBeHidden();
+  });
+
   test('nothing runs off the side of the window', async ({ page }) => {
     await openChannel(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
