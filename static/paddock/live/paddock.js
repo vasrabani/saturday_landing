@@ -103,7 +103,9 @@
     if (diff === 1) return 'Yesterday';
     return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   };
-  const dayHTML = iso => `<li class="pd-day" role="separator" data-day="${esc(iso)}"><span>${esc(dayLabel(iso))}</span></li>`;
+  /* A day's heading in the list: a plain list item (an <ol> may hold only
+     list items, so not role="separator"). */
+  const dayHTML = iso => `<li class="pd-day" data-day="${esc(iso)}"><span>${esc(dayLabel(iso))}</span></li>`;
 
   function avatarHTML(a) {
     if (a && a.fox) return `<img class="pd-av pd-av--fox" src="${esc(FOX_IMG)}" alt="" width="40" height="40">`;
