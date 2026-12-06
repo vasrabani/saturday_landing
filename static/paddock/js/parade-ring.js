@@ -102,7 +102,8 @@
   let lastLive = 0;
   const plain = s => !s.filter && !s.q && !s.show && !s.older && s.sort === 'active';
 
-  function query(s, page) {
+  /* the query for a view: the same words the live page's address and API use */
+  function paramsOf(s) {
     const p = new URLSearchParams();
     if (['today', 'tips', 'results'].includes(s.filter)) p.set('topic', s.filter);
     if (['form', 'commons'].includes(s.filter)) p.set('area', s.filter);
@@ -110,9 +111,39 @@
     if (s.older) p.set('older', '1');
     if (s.sort !== 'active') p.set('sort', s.sort);
     if (s.q) p.set('q', s.q);
+    return p;
+  }
+  function query(s, page) {
+    const p = paramsOf(s);
     if (page > 1) p.set('page', String(page));
     const qs = p.toString();
     return `${DATA.api}${qs ? `?${qs}` : ''}`;
+  }
+
+  /* …and back again: the view an address asks for. A member's own views
+     open only for a member; anything the page doesn't know is left out. */
+  const MEMBER_SHOWS = ['mine', 'mentions', 'following', 'saved'];
+  function stateFrom(search) {
+    const p = new URLSearchParams(search);
+    const topic = p.get('topic') || p.get('area') || '';
+    const show = p.get('show') || '';
+    return {
+      filter: Object.prototype.hasOwnProperty.call(FILTER_NAME, topic) ? topic : '',
+      sort: ['active', 'new', 'replies'].includes(p.get('sort')) ? p.get('sort') : 'active',
+      q: (p.get('q') || '').trim().replace(/\s+/g, ' ').slice(0, 80),
+      show: SHOW_NAME[show] && (ME || !MEMBER_SHOWS.includes(show)) ? show : '',
+      older: p.get('older') === '1',
+    };
+  }
+
+  /* the address bar follows the view, so it can be shared, and Back steps through views */
+  const BASE_TITLE = document.title;
+  function syncAddress(push) {
+    const qs = paramsOf(state).toString();
+    const url = `${location.pathname}${qs ? `?${qs}` : ''}`;
+    if (url !== `${location.pathname}${location.search}`) history[push ? 'pushState' : 'replaceState'](null, '', url);
+    const named = [state.q && `“${state.q}”`, SHOW_NAME[state.show], state.filter && FILTER_NAME[state.filter]].filter(Boolean);
+    document.title = named.length ? `${named.join(' · ')} · ${BASE_TITLE}` : BASE_TITLE;
   }
 
   function fromCapture(s) {
@@ -431,8 +462,9 @@
   /* the newest request paints; the minute's refresh never overtakes a click */
   let asked = 0;
   let clicked = 0;
-  async function show(quiet = false) {
+  async function show(quiet = false, push = true) {
     if (quiet && clicked) return;
+    if (!quiet) syncAddress(push);
     const mine = ++asked;
     if (!quiet) { clicked += 1; feed.setAttribute('aria-busy', 'true'); }
     const wantAll = plain(state);
@@ -848,7 +880,18 @@
     todayBox.innerHTML = '<p class="pr-today__none">Checking today’s racing…</p>';
   }
   /* a member's page is drawn for them at once: their saves, their own posts, what's new */
-  if (ME) paintFeed(fromCapture(state), true);
+  /* an address with a view in it opens that view; Back and Forward step through them */
+  const fromAddress = stateFrom(location.search);
+  if (!plain(fromAddress)) { Object.assign(state, fromAddress); input.value = state.q; }
+  /* a member's link opened signed out: everything, and the way to sign in to see theirs */
+  const askedFor = new URLSearchParams(location.search).get('show');
+  if (!ME && MEMBER_SHOWS.includes(askedFor)) {
+    syncAddress(false);
+    signIn(($(`.pr-view[data-show="${askedFor}"]`) || {}).dataset?.member || 'see your conversations');
+  }
+  addEventListener('popstate', () => { Object.assign(state, stateFrom(location.search)); input.value = state.q; show(false, false); });
+  if (ME || !plain(state)) paintFeed(fromCapture(state), true);
+  if (!plain(state)) show(false, false);
   paintOff();
   animT = setTimeout(() => feed.removeAttribute('data-anim'), 1400);
   tick();

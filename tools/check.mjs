@@ -140,8 +140,11 @@ const RULES = {
     run: () =>
       countBy(
         ENTRY_PAGES.flatMap((page) =>
-          [...read(page).matchAll(/\s(?:src|href|srcset|poster)="([^"]+)"/g)]
-            .flatMap((match) => match[1].split(',').map((candidate) => candidate.trim().split(/\s+/)[0]))
+          [...read(page).matchAll(/\s(src|href|srcset|poster)="([^"]+)"/g)]
+            // Only a srcset lists several images, split by commas; a src or
+            // href is one address, commas and all (a silk's colours).
+            .flatMap(([, attribute, value]) => (attribute === 'srcset' ? value.split(',') : [value])
+              .map((candidate) => candidate.trim().split(/\s+/)[0]))
             .filter((reference) => reference && !isExternal(reference) && !reference.startsWith('data:'))
             // A relative reference is read from the page's own folder,
             // as the browser reads it; a rooted one from the sandbox root.

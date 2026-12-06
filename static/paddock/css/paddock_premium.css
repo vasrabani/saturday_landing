@@ -727,6 +727,11 @@ body.pd .pd-compose { padding: 10px 20px 18px; background: linear-gradient(180de
 
 /* Once the race is off, tips are locked: the ways to tip go. */
 body.pd:not([data-race="open"]) :is(.pp-btn--tip, .pp-tipbtn) { display: none; }
+/* A member's one tip is in: theirs is marked "Your tip", the rest go. */
+body.pd :is(.pp-btn--tip, .pp-tipbtn, .pd-compose__tip):disabled { display: none; }
+button.pp-tipbtn { border: 0; cursor: pointer; padding: 0; }
+/* The live hint's grey (#9A9EA6) is 2.7:1 on white: darker, to pass AA. */
+body.pd .pd-compose__hint { color: #686d76; }
 .pp-chips:focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 4px; border-radius: 8px; }
 body.pd .pd-stream:focus-visible { outline: 2px solid var(--pp-gold-ink); outline-offset: -2px; }
 

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { AFTER_THE_OFF, CHANNEL, openChannel } from './support/tipping-ring.js';
+import { readFileSync } from 'node:fs';
+import { AFTER_THE_OFF, CHANNEL, openChannel, openChannelMember } from './support/tipping-ring.js';
 
 // Under 1100px the field and the chat are two tabs, the chat first: press
 // Field to see the runners.
@@ -133,8 +134,81 @@ test.describe('The Tipping Ring channel, premium', () => {
     await expect(page.getByRole('button', { name: /Talking points/ })).toHaveAttribute('aria-expanded', 'true');
   });
 
+  test('when Mr Fox’s pick is the favourite, the talking points don’t say it again', async ({ page }) => {
+    await openChannel(page);
+    await expect(page.locator('.pp-fox')).toContainText('Poniros');
+    const kickers = page.locator('.pp-point__kicker');
+    await expect(kickers.filter({ hasText: /^Favourite$/ })).toHaveCount(0);
+    await expect(kickers.filter({ hasText: 'Second favourite' })).toHaveCount(1);
+  });
+
   test('nothing runs off the side of the window', async ({ page }) => {
     await openChannel(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+});
+
+// Signed in, as the made-up member FormFinder, who hasn't tipped yet.
+test.describe('The Tipping Ring channel, signed in', () => {
+  test('the member page is built from the channel page as it stands', async () => {
+    const { buildRaceMember, SOURCE, TARGET } = await import('../tools/build-race-member.mjs');
+    const lf = (s) => s.replace(/\r\n/g, '\n');
+    expect(lf(readFileSync(TARGET, 'utf8')), 'run node tools/build-race-member.mjs')
+      .toBe(lf(buildRaceMember(readFileSync(SOURCE, 'utf8'))));
+  });
+
+  test('the member’s initials take Sign in’s place, and the message box the sign-in panel’s', async ({ page }) => {
+    await openChannelMember(page);
+    await expect(page.locator('.pd-me')).toHaveAttribute('title', 'Signed in as FormFinder');
+    await expect(page.locator('.pd-gate')).toHaveCount(0);
+    await expect(page.locator('.pp-compose a[href*="login"]')).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'Message Thurles 11:30' })).toBeVisible();
+  });
+
+  test('a message the member sends joins the race chat as theirs', async ({ page }) => {
+    await openChannelMember(page);
+    const box = page.getByRole('textbox', { name: 'Message Thurles 11:30' });
+    await box.fill('Ground looks soft after the rain');
+    await page.getByRole('button', { name: 'Send' }).click();
+    const mine = page.locator('.pd-msg').filter({ hasText: 'Ground looks soft after the rain' });
+    await expect(mine).toHaveCount(1);
+    await expect(mine).toContainText('FormFinder');
+    await expect(box).toHaveValue('');
+  });
+
+  test('a runner’s + opens the tip sheet on that runner, and the tip lands everywhere', async ({ page }) => {
+    await openChannelMember(page);
+    await showField(page);
+    const poniros = page.locator('.pd-runner[data-runner="83960"]');
+    await expect(poniros.locator('.pp-tips')).toHaveText('2 tips');
+    await poniros.getByRole('button', { name: 'Tip Poniros' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Post your tip' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('#pick-83960')).toBeChecked();
+    await sheet.getByRole('radio', { name: 'Each-way' }).check();
+    await sheet.getByRole('button', { name: /Post tip · Poniros 11\/10/ }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(poniros).toHaveClass(/is-mine/);
+    await expect(poniros.locator('.pp-tips')).toHaveText('3 tips');
+    await expect(page.locator('[data-mytip="done"]')).toContainText('Poniros');
+    await expect(page.locator('[data-mytip="done"]')).toContainText('Each way · 11/10');
+    // One tip a race: every way to tip goes.
+    for (const button of await page.locator('[data-act="tip"]').all()) await expect(button).toBeHidden();
+    await expect(page.locator('.pp-chat__tabs')).toContainText('Tips 4');
+  });
+
+  test('Tip this race opens the sheet with no runner chosen, and after the off it’s gone', async ({ page }) => {
+    await openChannelMember(page);
+    await page.locator('.pp-btn--tip').click();
+    const sheet = page.getByRole('dialog', { name: 'Post your tip' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('[data-tip-submit]')).toBeDisabled();
+    await expect(sheet.locator('[data-tip-submit]')).toHaveText('Choose a runner');
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await page.clock.setFixedTime(AFTER_THE_OFF);
+    await page.reload();
+    await page.locator('.pp-hero').waitFor();
+    await expect(page.locator('.pp-btn--tip')).toBeHidden();
+    await expect(page.locator('.pd-compose__tip')).toBeHidden();
   });
 });

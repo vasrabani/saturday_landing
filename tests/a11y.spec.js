@@ -9,7 +9,7 @@ import { ARTICLES, LETTERS, SIGNAL_BOARD, WATCHLIST, openNews } from './support/
 import { openParadeRing, openParadeRingMember } from './support/parade-ring.js';
 import { openRaces } from './support/races.js';
 import { openRaceResult } from './support/race-result.js';
-import { openChannel } from './support/tipping-ring.js';
+import { openChannel, openChannelMember } from './support/tipping-ring.js';
 import { openTrail } from './support/trail.js';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -73,6 +73,8 @@ const PAGES = [
   { file: 'paddock/parade-ring/member/index.html', open: (page) => openParadeRingMember(page) },
   // The Tipping Ring's race channel in its premium dress, at rest.
   { file: 'paddock/c/thurles-2026-12-03-1130/index.html', open: (page) => openChannel(page, { rest: true }) },
+  // The same signed in, as a made-up member: the message box and Your tip.
+  { file: 'paddock/c/thurles-2026-12-03-1130/member/index.html', open: (page) => openChannelMember(page, { rest: true }) },
 ];
 
 // Ratchet: a rule not on the known list fails the run, and a known rule
