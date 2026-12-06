@@ -9,10 +9,12 @@ concurrency:
   group: quality-${{ github.ref }}
   cancel-in-progress: true
 
+# The runner is pinned: Playwright's --with-deps installs the system
+# packages of a named Ubuntu, and a new "latest" can leave it without them.
 jobs:
   checks:
     name: Static checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +24,7 @@ jobs:
 
   features:
     name: Features and accessibility (375 / 768 / 1024 / 1440)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,7 +46,7 @@ jobs:
     # blended art layers do not rasterise identically twice, so a red run
     # here is a prompt to look at the diff images, not a blocked merge.
     name: Visual comparison with the design reference (advisory)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4

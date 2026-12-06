@@ -83,7 +83,7 @@
   line-height: 1.05;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #f7dc8a 0%, #d4af37 55%, #a8801f 100%);
+  background: linear-gradient(180deg, #f7dc8a 0%, var(--c-gold) 55%, #a8801f 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -132,7 +132,7 @@
 }
 
 .land-shelf-card {
-  --shelf-accent: #d4af37;
+  --shelf-accent: var(--c-gold);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -355,7 +355,7 @@
 
 /* ── Persona accents ── */
 .land-shelf-card--fox {
-  --shelf-accent: #d4af37;
+  --shelf-accent: var(--c-gold);
 }
 .land-shelf-card--sly {
   --shelf-accent: #d29a3e;
@@ -364,29 +364,8 @@
   --shelf-accent: #87a07f;
 }
 
-/* ── Narrower desktops: smaller type so four still fit ── */
+/* ── Narrower desktops and tablets: two by two (four in a row only fit from 1280px) ── */
 @media (max-width: 1279px) {
-  .land-shelf-card {
-    padding: 20px 16px 16px;
-  }
-  .land-shelf-card__avatar {
-    width: 56px;
-    height: 56px;
-  }
-  .land-shelf-card__title {
-    font-size: 21px;
-  }
-  .land-shelf-card__line {
-    font-size: 17px;
-  }
-  .land-shelf-card__arrow {
-    width: 32px;
-    height: 32px;
-  }
-}
-
-/* ── Tablets: two by two ── */
-@media (max-width: 1099px) {
   .land-shelf__cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
