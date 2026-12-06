@@ -50,6 +50,13 @@ Changes to the site's own files:
   and axe reports it. The sandbox copy (`static/paddock/live/paddock.js`)
   already has this fix.
 
+The chat's Chat / Threads / Tips buttons are built by the page script.
+They read what `paddock.js` already draws: every `.pd-msg` for Chat,
+`.pd-msg--tip` for Tips, and the threads bar (`data-threads-bar`,
+`data-thread-count`) for Threads. The template needs nothing extra. The
+counts follow the room as messages arrive. On the live site every tip is
+a tip message in the room, so Tips matches the field's "Paddock tips".
+
 Behaviour to keep: `body[data-race="open"]` is set until the advertised
 off. After that, the Tip buttons (`.pp-btn--tip`, `.pp-tipbtn`) are hidden,
 matching `Race.picks_open`.

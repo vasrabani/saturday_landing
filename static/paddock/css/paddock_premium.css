@@ -622,11 +622,22 @@ body.pd .pd-chat {
 .pp-chat__head h2 { font: 700 22px/1 var(--pd-serif); letter-spacing: .06em; text-transform: uppercase; color: var(--pp-strong); }
 .pp-live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--pp-white-2); }
 .pp-chat__tabs { display: flex; gap: 22px; margin: 14px 20px 0; border-bottom: 1px solid var(--pp-line); }
-.pp-chat__tabs span { padding: 0 0 10px; font: 500 14px/1 var(--pd-sans); color: var(--pp-white-2); }
-.pp-chat__tabs span b { margin-left: 2px; font-weight: 700; color: var(--pp-white-3); }
-.pp-chat__tabs span.is-on { position: relative; color: var(--pp-strong); font-weight: 700; }
-.pp-chat__tabs span.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--pp-gold); }
-.pp-chat__tabs span.is-on b { color: var(--pp-gold-text); }
+/* Chat, Threads, Tips: what the room shows (a group of pressed buttons) */
+.pp-chat__tabs button { position: relative; min-height: 34px; padding: 0 0 10px; border: 0; background: none; cursor: pointer;
+  font: 500 14px/1 var(--pd-sans); color: var(--pp-white-2); transition: color .15s ease; }
+.pp-chat__tabs button b { margin-left: 2px; font-weight: 700; color: var(--pp-white-3); }
+.pp-chat__tabs button:hover { color: var(--pp-strong); }
+.pp-chat__tabs button[aria-pressed="true"] { color: var(--pp-strong); font-weight: 700; }
+.pp-chat__tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--pp-gold); }
+.pp-chat__tabs button[aria-pressed="true"] b { color: var(--pp-gold-text); }
+.pp-chat__tabs button:focus-visible { outline: 2px solid var(--pp-gold-ink); outline-offset: 2px; border-radius: 4px; }
+/* Chat is the messages; Threads is the room's threads, with the room to list them; Tips is the tip messages only */
+body.pd .pd-chat:is([data-show="chat"], [data-show="tips"]) .pd-threads { display: none; }
+body.pd .pd-chat[data-show="threads"] :is(.pd-stream, .pd-newpill, .pp-points) { display: none; }
+body.pd .pd-chat[data-show="threads"] .pd-threads { flex: 1 1 auto; overflow: auto; border-bottom: 0; }
+body.pd .pd-chat[data-show="tips"] :is(.pd-msg:not(.pd-msg--tip), .pd-day) { display: none; }
+.pp-tips-none { margin: 0; padding: 18px 20px; font-size: 13.5px; font-style: italic; text-align: center; color: var(--pp-white-3); }
+.pp-tips-none[hidden] { display: none; }
 .pp-points { flex: none; padding: 12px 20px 4px; }
 /* the heading folds the points away (folded on screens under 1000px tall) */
 .pp-points__toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }

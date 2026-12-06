@@ -70,9 +70,33 @@ test.describe('The Tipping Ring channel, premium', () => {
   test('the race chat holds the room’s own messages, through the site’s chat client', async ({ page }) => {
     await openChannel(page);
     await expect(page.locator('.pp-chat__head')).toContainText(/race chat/i);
-    await expect(page.locator('#pd-msgs .pd-msg')).toHaveCount(2);
-    await expect(page.locator('.pp-chat__tabs')).toContainText('Chat 2');
+    await expect(page.locator('#pd-msgs .pd-msg')).toHaveCount(4);
+    await expect(page.locator('.pp-chat__tabs')).toContainText('Chat 4');
     await expect(page.locator('.pp-live')).toHaveText('Live room');
+  });
+
+  test('Chat, Threads and Tips each show what they say, and the room’s tips match the field’s', async ({ page }) => {
+    await openChannel(page);
+    const tabs = page.getByRole('group', { name: 'Show in the race chat' });
+    const tab = (name) => tabs.getByRole('button', { name: new RegExp(`^${name}`) });
+    const shown = page.locator('#pd-msgs .pd-msg:visible');
+    await expect(tab('Chat')).toHaveAttribute('aria-pressed', 'true');
+    await expect(tabs.getByRole('button')).toHaveText(['Chat 4', 'Threads 0', 'Tips 3']);
+    await expect(shown).toHaveCount(4);
+    await expect(page.locator('.pd-threads')).toBeHidden();
+    // Tips: only the tip messages, as many as the field counts (Poniros 2, Le Divin Enfant 1).
+    await tab('Tips').click();
+    await expect(tab('Tips')).toHaveAttribute('aria-pressed', 'true');
+    await expect(tab('Chat')).toHaveAttribute('aria-pressed', 'false');
+    await expect(shown).toHaveCount(3);
+    await expect(page.locator('[data-tipcount]')).toHaveText('3');
+    // Threads: the room's threads, and the way to start one, in place of the messages.
+    await tab('Threads').click();
+    await expect(page.locator('.pd-threads')).toBeVisible();
+    await expect(page.locator('#pd-stream')).toBeHidden();
+    await expect(page.locator('.pd-threads')).toContainText('Give it a thread of its own.');
+    await tab('Chat').click();
+    await expect(shown).toHaveCount(4);
   });
 
   test('the ways to tip are there until the off, and gone once tips lock', async ({ page }) => {
