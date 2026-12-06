@@ -627,7 +627,19 @@ body.pd .pd-chat {
 .pp-chat__tabs span.is-on { position: relative; color: var(--pp-strong); font-weight: 700; }
 .pp-chat__tabs span.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--pp-gold); }
 .pp-chat__tabs span.is-on b { color: var(--pp-gold-text); }
-.pp-points { padding: 16px 20px 4px; }
+.pp-points { flex: none; padding: 12px 20px 4px; }
+/* the heading folds the points away (folded on screens under 1000px tall) */
+.pp-points__toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.pp-points__toggle .pp-label { margin: 0; }
+.pp-points__n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: rgb(212 175 55 / 16%); font: 700 11.5px/1 var(--pd-sans); color: var(--pp-gold-text); }
+.pp-points__chev { width: 8px; height: 8px; margin-left: auto; margin-right: 4px; border-right: 2px solid var(--pp-gold-text); border-bottom: 2px solid var(--pp-gold-text);
+  transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
+.pp-points__toggle[aria-expanded="true"] .pp-points__chev { transform: translateY(2px) rotate(-135deg); }
+.pp-points__toggle:hover .pp-label, .pp-points__toggle:focus-visible .pp-label { color: var(--pp-gold-text); }
+.pp-points__toggle:focus-visible { outline: 2px solid var(--pp-gold-ink); outline-offset: 2px; border-radius: 6px; }
+.pp-points__list[hidden] { display: none; }
+.pp-points__list > .pp-point:first-child { margin-top: 4px; }
 .pp-point {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) 32px;
@@ -662,7 +674,12 @@ body.pd .pd-threads { flex: none; margin: 12px 20px 0; padding: 0 0 10px; backgr
 .pd-threaditem__meta { color: var(--pp-white-3); }
 .pd-threads .pd-btn--ghost { min-height: 32px; padding: 0 12px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--pp-ring); color: var(--pp-strong); font-size: 12.5px; }
 .pd-threads .pd-btn--ghost:hover { background: rgb(212 175 55 / 14%); }
-body.pd .pd-stream { flex: 1; min-height: 160px; background: transparent; }
+body.pd .pd-stream { flex: 1; min-height: min(260px, 34dvh); background: transparent; }
+/* a tip in the chat column: the site's own phone sizes, as the column is narrow at every width */
+body.pd .pd-chat .pd-tipcard { grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; padding: 12px; }
+body.pd .pd-chat .pd-tipcard__silk { width: 38px; height: 38px; font-size: 18px; }
+body.pd .pd-chat .pd-tipcard__horse { font-size: 16.5px; }
+body.pd .pd-chat .pd-tipcard__price { font-size: 22px; }
 body.pd .pd-msgs { padding: 14px 0 10px; }
 .pd-msg { padding-left: 20px; padding-right: 20px; }
 .pd-msg:hover, .pd-msg:focus-within { background: var(--pp-glass); }

@@ -1017,18 +1017,30 @@
     var ctabs = el('div', 'pp-chat__tabs');
     [['Chat', msgs], ['Threads', threadsN], ['Tips', tipsN]].forEach(function (t, i) { var s = el('span', i === 0 ? 'is-on' : null, t[0] + ' '); s.appendChild(el('b', null, String(t[1]))); ctabs.appendChild(s); });
     chat.insertBefore(chatHead, chat.firstChild); chat.insertBefore(ctabs, chatHead.nextSibling);
-    var points = el('section', 'pp-points'); points.setAttribute('aria-label', 'Talking points'); points.appendChild(el('p', 'pp-label', 'Talking points'));
+    /* The talking points fold away under their heading, so the messages
+       keep their room: open on a tall screen, folded on a shorter one. */
+    var points = el('section', 'pp-points'); points.setAttribute('aria-label', 'Talking points');
+    var pointsBtn = el('button', 'pp-points__toggle'); pointsBtn.type = 'button'; pointsBtn.setAttribute('aria-controls', 'pp-points-list');
+    pointsBtn.appendChild(el('span', 'pp-label', 'Talking points')); var pointsN = el('b', 'pp-points__n'); pointsBtn.appendChild(pointsN); pointsBtn.appendChild(el('i', 'pp-points__chev'));
+    var pointsList = el('div', 'pp-points__list'); pointsList.id = 'pp-points-list';
+    points.appendChild(pointsBtn); points.appendChild(pointsList);
+    function foldPoints(open) { pointsBtn.setAttribute('aria-expanded', String(open)); pointsList.hidden = !open; }
+    pointsBtn.addEventListener('click', function () { foldPoints(pointsList.hidden); });
     function point(k, t, b, href, silk) {
       var a = el('a', 'pp-point'); a.href = href || '#pd-runners';
       if (silk) { var im = silk.cloneNode(); im.alt = ''; im.className = 'pp-point__silk'; a.appendChild(im); } else { a.appendChild(el('span', 'pp-point__silk pp-point__silk--yard')); }
       var d = el('div'); d.appendChild(el('span', 'pp-point__kicker', k)); d.appendChild(el('b', null, t)); d.appendChild(el('p', null, b)); a.appendChild(d);
-      a.appendChild(el('span', 'pp-point__go', '→')); points.appendChild(a);
+      a.appendChild(el('span', 'pp-point__go', '→')); pointsList.appendChild(a);
     }
     /* Talking points, from the card's own facts. */
     if (fav) point('Favourite', nameOf(fav) + ' · ' + priceOf(fav), (jockeyOf(fav) ? jockeyOf(fav) + ' for ' + trainerOf(fav) + '. ' : '') + 'Price or no price?', (fav.querySelector('.pd-runner__name') || {}).href, fav.querySelector('.pd-runner__silk'));
     if (topYard && yards[topYard].length > 1) point('Same yard', topYard + ' saddles ' + yards[topYard].length, yards[topYard].join(', ') + '. Which is the first string?', null, null);
     else if (second) point('Second favourite', nameOf(second) + ' · ' + priceOf(second), 'The each-way angle, or the danger to the favourite?', (second.querySelector('.pd-runner__name') || {}).href, second.querySelector('.pd-runner__silk'));
-    if (points.children.length > 1) chat.insertBefore(points, ctabs.nextSibling);
+    if (pointsList.children.length) {
+      pointsN.textContent = String(pointsList.children.length);
+      foldPoints(matchMedia('(min-height: 1000px)').matches);
+      chat.insertBefore(points, ctabs.nextSibling);
+    }
     var gate = $('.pd-gate', chat);
     if (gate) {
       gate.hidden = true;

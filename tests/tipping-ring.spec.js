@@ -90,6 +90,25 @@ test.describe('The Tipping Ring channel, premium', () => {
     for (const button of await page.locator('.pp-tipbtn').all()) await expect(button).toBeHidden();
   });
 
+  test('the messages keep their room: the talking points fold away on a shorter screen', async ({ page }) => {
+    const { width } = page.viewportSize();
+    await page.setViewportSize({ width, height: 900 });
+    await openChannel(page);
+    const toggle = page.getByRole('button', { name: /Talking points/ });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.pp-point')).toHaveCount(2);
+    await expect(page.locator('.pp-point').first()).toBeHidden();
+    expect((await page.locator('.pd-stream').boundingBox()).height).toBeGreaterThanOrEqual(260);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.pp-point').first()).toBeVisible();
+    // On a tall screen they start open.
+    await page.setViewportSize({ width, height: 1080 });
+    await page.reload();
+    await page.locator('.pp-hero').waitFor();
+    await expect(page.getByRole('button', { name: /Talking points/ })).toHaveAttribute('aria-expanded', 'true');
+  });
+
   test('nothing runs off the side of the window', async ({ page }) => {
     await openChannel(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
