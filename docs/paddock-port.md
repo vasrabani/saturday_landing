@@ -1,0 +1,104 @@
+# Porting the Paddock designs to the Django site
+
+What the Django templates and views in the `paddock` app must print for
+the two Paddock designs in this sandbox to work on saturday-racing.com.
+Everything here is checked by the sandbox's tests (`tests/parade-ring.spec.js`,
+`tests/tipping-ring.spec.js`, and both pages in `tests/a11y.spec.js`).
+
+The members in the sandbox (GalwayGer, RaceReader, PaddockTeam) are made
+up. No real member's name, words or picture is in this repository.
+
+## The Tipping Ring race channel (premium)
+
+Files: `static/paddock/css/paddock_premium.css`, loaded after `paddock.css`
+(with `static/paddock/img/hero-dusk.webp`), and the script at the foot of
+`paddock/c/thurles-2026-12-03-1130/index.html`. The script only reads what
+the page prints. It never makes up a figure.
+
+`panels/_race.html` (or the channel template) must print:
+
+1. **Each runner row**, `<li class="pd-runner" data-runner="{{ r.id }}" …>`, with:
+   - `data-tips`: how many Paddock tips the runner has
+   - `data-age`: from `Runner.age`
+   - `data-weight`: from `Runner.weight`, as `11-12`
+   - `data-form`: from `Runner.form`
+   - `data-or`: from `Runner.or_rating`, empty if there is none
+   - `data-headgear`: from `Runner.headgear`, empty if there is none
+
+   The tip bar inside the row, `.pd-runner__bar`, has `role="img"` and
+   `aria-label="N% of Paddock tips"`.
+2. **The race line**, `<p class="pd-chanhead__race" data-fences="{{ race.num_hurdles }}" data-prize="{{ first prize }}">`.
+   Leave either one empty when it isn't known. The chip is then left out.
+3. **Mr Fox's view**, only when the race has `ai_winner`:
+   ```html
+   <section class="pd-foxview" data-pick="{{ ai_winner runner id }}" aria-label="Mr Fox’s view">
+     <p class="pd-foxview__kicker">Mr Fox’s view</p>
+     <p class="pd-foxview__text">{{ ai_winner_reasoning }}</p>
+   </section>
+   ```
+   With no pick, leave the section out. The box then shows "The market"
+   (the favourite and the second favourite, from the runners' odds), with
+   no Fox picture and no Fox badge.
+4. **The message stream**, `id="pd-stream"`, gets `tabindex="0"`, so it can
+   be scrolled from the keyboard.
+5. **The chat messages** come from the `#pd-boot` JSON `messages`, as now.
+
+Changes to the site's own files:
+
+- `paddock/static/paddock/js/paddock.js`: in `dayHTML`, take
+  `role="separator"` off the day `<li>`. A list may only hold list items,
+  and axe reports it. The sandbox copy (`static/paddock/live/paddock.js`)
+  already has this fix.
+
+Behaviour to keep: `body[data-race="open"]` is set until the advertised
+off. After that, the Tip buttons (`.pp-btn--tip`, `.pp-tipbtn`) are hidden,
+matching `Race.picks_open`.
+
+Not shown, because the site doesn't store it: price moves and trainer
+strike rates.
+
+## The Parade Ring
+
+Files: `static/paddock/css/parade-ring.css` and
+`static/paddock/js/parade-ring.js`. They replace `parade.js` on
+`paddock/templates/paddock/parade_ring.html`.
+
+`#pr-data` (print it with `json_script`) carries:
+
+| key | value on the site |
+|---|---|
+| `api` | `{% url 'paddock:api_parade_ring' %}` |
+| `page` | the Parade Ring page itself (Racing today is read from it) |
+| `login`, `register`, `live` | the sign-in and register URLs, and the site origin |
+| `me` | `null` when signed out; when signed in, `{id, name, initials, colour, url, shown}`, where `shown` is the member's `show_online` |
+| `csrf` | `{{ csrf_token }}` |
+| `urls.prefs` | `{% url 'paddock:api_notification_prefs' %}` |
+| `urls.here` | `{% url 'paddock:api_here' %}` |
+| `badges` | `parade_ring.view_badges(viewer)`: `{mine, mentions}` |
+| `threads`, `filters`, `sorts`, `captured`, `today`, `avatars` | the first page's list, as `serialize()` gives it, so the page reads before the first refresh |
+
+The script reads the list from the API with `credentials: 'same-origin'`.
+It posts as `parade.js` does (JSON, `X-CSRFToken`):
+
+- Save: `POST save_url {on}` → `{ok, saved}`.
+- Delete own thread: `POST delete_url {}` → `{ok, outcome: 'thread'|'opening'}`.
+  The warning is the one `parade.js` shows.
+- Hide me / Show me: `POST urls.prefs {show_online}` → `{show_online}`.
+- Still here: `POST urls.here` every two minutes while the page is in view.
+
+The views carry `data-show` (`''`, `mine`, `mentions`, `following`,
+`saved`, `unanswered`), and the script sends `show=` and `older=1` to the
+API. For a member, the template should print the member views as
+`?show=…` links. Signed out, they link to sign in (as the sandbox page
+does), and Unanswered is open to everyone. The "Include older" row reads
+`hidden_older`. The "30 days" in its text is `STALE_DAYS`.
+
+Edit appears only while `can_edit` is true, and links to the
+conversation's `#edit`. A report is made from inside the conversation,
+on the message.
+
+To preview the signed-in states: `paddock/parade-ring/member/` is the
+same page with RaceReader in `#pr-data`. `tools/build-parade-member.mjs`
+builds it, and `tools/serve.mjs` answers its API under `/sr/member/`.
+Run `node tools/build-parade-member.mjs` after changing the page; a test
+fails if you forget.
