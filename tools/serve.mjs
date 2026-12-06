@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as member from './parade-member.mjs';
 
 const DEFAULT_PORT = 8080;
 const MIME_TYPES = {
@@ -163,13 +164,23 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     }
   }
 
-  function serveParadeRingConversations(url, res) {
-    const recording = paradeRingRecording(res);
-    if (!recording) return;
+  function sendJson(res, status, body) {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(body));
+  }
+
+  // The list for a query, held or worked out. show=unanswered is the
+  // threads nobody has replied to (parade_ring.browse); a member's view
+  // (keep) narrows it further. older=1 changes nothing: the recording has
+  // no conversation quiet for 30 days.
+  function paradeRingAnswer(recording, searchParams, keep = null) {
     const answers = recording.conversations;
-    const params = url.searchParams;
+    const params = new URLSearchParams(searchParams);
+    const show = params.get('show') ?? '';
+    params.delete('show');
+    params.delete('older');
     let answer = answers[[...params].map(([key, value]) => `${key}=${value}`).join('&')];
-    if (!answer) {
+    if (!answer || show || keep) {
       const topic = params.get('topic') ? `topic=${params.get('topic')}` : params.get('area') ? `area=${params.get('area')}` : '';
       const order = (answers[`sort=${params.get('sort')}`] ?? answers['']).threads.map((thread) => thread.id);
       const words = (params.get('q') ?? '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -179,11 +190,83 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
           const text = [thread.title, thread.excerpt, thread.author?.name, thread.chip, thread.where?.label].join(' ').toLowerCase();
           return words.every((word) => text.includes(word));
         })
+        .filter((thread) => show !== 'unanswered' || (!thread.room && !thread.replies))
+        .filter((thread) => !keep || keep(show, thread))
         .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-      answer = { ...answers[''], threads, total: threads.length, has_more: false, page, pages: 1, query: Object.fromEntries(params) };
+      answer = { ...answers[''], threads, total: threads.length, has_more: false, page, pages: 1, query: Object.fromEntries(searchParams) };
     }
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify(answer));
+    return answer;
+  }
+
+  function serveParadeRingConversations(url, res) {
+    const recording = paradeRingRecording(res);
+    if (!recording) return;
+    sendJson(res, 200, paradeRingAnswer(recording, url.searchParams));
+  }
+
+  // The same page signed in as RaceReader (paddock/parade-ring/member/,
+  // tools/parade-member.mjs): the list decorated as the live API decorates
+  // it for a member, and what a member posts (save, delete their own
+  // thread, show or hide themselves, the still-here beat) answered as the
+  // live API answers. Each viewer's saves and deletions are their own,
+  // tracked by the same cookie as the trail, so tests don't share them.
+  const members = new Map();
+  function memberOf(req, res) {
+    const id = viewerId(req, res);
+    if (!members.has(id)) members.set(id, { saved: new Set(member.SAVED), deleted: new Set(), shown: member.MEMBER.shown });
+    return members.get(id);
+  }
+
+  function readJson(req) {
+    return new Promise((done) => {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; if (body.length > 10000) req.destroy(); });
+      req.on('end', () => { try { done(JSON.parse(body || '{}')); } catch { done(null); } });
+    });
+  }
+
+  async function serveParadeRingMember(urlPath, url, req, res) {
+    const me = memberOf(req, res);
+    const rest = urlPath.slice(member.MEMBER_API.length);
+    if (rest === 'parade-ring/') {
+      const recording = paradeRingRecording(res);
+      if (!recording) return;
+      const keep = (show, thread) => !me.deleted.has(thread.slug) && member.inView(show, thread, me.saved);
+      const answer = paradeRingAnswer(recording, url.searchParams, keep);
+      sendJson(res, 200, { ...answer, threads: answer.threads.map((thread) => member.decorate(thread, me.saved)) });
+      return;
+    }
+    if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }).end(); return; }
+    if (!req.headers['x-csrftoken']) { sendJson(res, 403, { error: 'Refresh the page and try again.' }); return; }
+    const body = await readJson(req);
+    if (body === null) { sendJson(res, 400, { error: 'That request could not be read.' }); return; }
+    let found = /^c\/([a-z0-9-]+)\/save\/$/.exec(rest);
+    if (found) {
+      const recording = paradeRingRecording(res);
+      if (!recording) return;
+      const thread = recording.conversations[''].threads.find((t) => t.slug === found[1]);
+      if (!thread) { sendJson(res, 404, { error: 'That conversation has gone.' }); return; }
+      if (body.on) me.saved.add(thread.id); else me.saved.delete(thread.id);
+      sendJson(res, 200, { ok: true, saved: me.saved.has(thread.id) });
+      return;
+    }
+    found = /^threads\/([a-z0-9-]+)\/delete\/$/.exec(rest);
+    if (found) {
+      const recording = paradeRingRecording(res);
+      if (!recording) return;
+      const thread = recording.conversations[''].threads.find((t) => t.slug === found[1]);
+      if (!thread || thread.room || thread.author?.id !== member.MEMBER.id) { sendJson(res, 403, { error: 'You can only delete your own thread.' }); return; }
+      me.deleted.add(thread.slug);
+      sendJson(res, 200, { ok: true, outcome: thread.replies ? 'opening' : 'thread', redirect: '/paddock/parade-ring/' });
+      return;
+    }
+    if (rest === 'notifications/prefs/') {
+      if (typeof body.show_online === 'boolean') me.shown = body.show_online;
+      sendJson(res, 200, { ok: true, show_online: me.shown });
+      return;
+    }
+    if (rest === 'here/') { sendJson(res, 200, { ok: true }); return; }
+    sendJson(res, 404, { error: 'Not found' });
   }
 
   function serveParadeRingPage(res) {
@@ -254,6 +337,10 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     }
     if (urlPath === '/sr/paddock/parade-ring/') {
       serveParadeRingPage(res);
+      return;
+    }
+    if (urlPath.startsWith(member.MEMBER_API)) {
+      serveParadeRingMember(urlPath, url, req, res);
       return;
     }
     let filePath = normalize(join(siteRoot, urlPath));

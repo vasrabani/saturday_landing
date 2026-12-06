@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PARADE_RING, openParadeRing } from './support/parade-ring.js';
+import { PARADE_RING, openParadeRing, openParadeRingMember, openView } from './support/parade-ring.js';
 
 // The Paddock's Parade Ring, as on its Vercel prototype
 // (https://saturday-racing-parade-ring.vercel.app/), fed by the recording
@@ -103,6 +103,121 @@ test.describe('The Parade Ring', () => {
 
   test('nothing runs off the side of the window', async ({ page }) => {
     await openParadeRing(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('Unanswered is for everyone: the threads nobody has replied to', async ({ page }) => {
+    await openParadeRing(page);
+    const asked = asks(page, '?show=unanswered');
+    await openView(page, 'unanswered');
+    await asked;
+    await expect.poll(() => shownIds(page)).toEqual(['t9']);
+    await expect(page.locator('.pr-view[data-show="unanswered"]')).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('a member’s own views offer the site’s sign in', async ({ page }) => {
+    await openParadeRing(page);
+    await openView(page, 'saved');
+    await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Sign in to see your saved conversations.');
+    await expect(page.locator('.pr-view[data-show=""]')).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('the quieter conversations the list leaves out are counted, and Include older brings them in', async ({ page }) => {
+    // The live API says how many it left out (hidden_older); the recording has none, so this answer adds two.
+    await page.route(`**${API}*`, async (route) => {
+      const older = new URL(route.request().url()).searchParams.has('older');
+      await route.fulfill({ json: { ...RECORDING.conversations[''], hidden_older: older ? 0 : 2 } });
+    });
+    await openParadeRing(page);
+    const row = page.locator('[data-older]');
+    await expect(row).toBeVisible();
+    await expect(row).toContainText('2 quieter conversations with nothing new in 30 days.');
+    const asked = asks(page, '?older=1');
+    await row.getByRole('button', { name: 'Include older' }).click();
+    await asked;
+    await expect(row).toBeHidden();
+    await expect(page.locator('[data-count]')).toContainText('older included');
+  });
+
+  test('How tips settle is a Paddock channel link, as on the live site', async ({ page }) => {
+    await page.goto(PARADE_RING);
+    await expect(page.locator('.pr-channels a', { hasText: 'How tips settle' })).toHaveAttribute('href', 'https://saturday-racing.com/paddock/how-tips-settle/');
+  });
+});
+
+// Signed in, as the made-up member RaceReader: the same page with the
+// member in its boot data, and the API's answers decorated for them.
+test.describe('The Parade Ring, signed in', () => {
+  const MEMBER_API = '/sr/member/paddock/api/';
+
+  test('the member page is built from the Parade Ring page as it stands', async () => {
+    const { buildMemberPage } = await import('../tools/build-parade-member.mjs');
+    const root = join(__dirname, '..', 'paddock', 'parade-ring');
+    const built = buildMemberPage(readFileSync(join(root, 'index.html'), 'utf8'));
+    expect(readFileSync(join(root, 'member', 'index.html'), 'utf8').replace(/\r\n/g, '\n'),
+      'run node tools/build-parade-member.mjs').toBe(built.replace(/\r\n/g, '\n'));
+  });
+
+  test('the member’s initials take Sign in’s place, and their views show what’s new', async ({ page }) => {
+    await openParadeRingMember(page);
+    await expect(page.locator('.pr-signin')).toHaveText(/RaceReader, your profile/);
+    await expect(page.locator('.pr-signin')).toHaveAttribute('href', 'https://saturday-racing.com/cubs/racereader/');
+    await expect(page.locator('.pr-view[data-show="mentions"] .pr-n--new')).toHaveText('1 with something new');
+    await expect(page.locator('.pr-view[data-show="mine"]')).toHaveAttribute('href', '?show=mine');
+    await expect(page.locator('#t639 .pr-newn')).toHaveText('2 new since you last looked');
+    await expect(page.locator('#t639 [data-act="save"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('Save posts to the conversation, with the site’s token, and says what happened', async ({ page }) => {
+    await openParadeRingMember(page);
+    const sent = page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith(`${MEMBER_API}c/wolverhampton-aw-2026-11-24-1800/save/`));
+    await page.locator('#t639 [data-act="save"]').click();
+    const request = await sent;
+    expect(request.postDataJSON()).toEqual({ on: false });
+    expect(request.headers()['x-csrftoken']).toBe('sandbox-member-preview');
+    await expect(page.locator('#t639 [data-act="save"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Removed from Saved.');
+    await openView(page, 'saved');
+    await expect(page.locator('[data-empty-title]')).toHaveText('Nothing saved yet');
+  });
+
+  test('My Messages holds their own thread; Delete warns as the live site does, then it goes', async ({ page }) => {
+    await openParadeRingMember(page);
+    await openView(page, 'mine');
+    await expect.poll(() => shownIds(page)).toEqual(['t9']);
+    await page.locator('#t9 [data-act="more"]').click();
+    const menu = page.locator('#t9 .pr-menu');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Open the conversation', 'Copy link', 'Delete']);
+    page.once('dialog', async (dialog) => {
+      expect(dialog.message()).toBe('Delete your thread? It goes for everyone and can\'t be undone.');
+      await dialog.accept();
+    });
+    await menu.getByRole('menuitem', { name: 'Delete' }).click();
+    await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Thread deleted.');
+    await expect(page.locator('[data-feed] .pr-post')).toHaveCount(0);
+    await expect(page.locator('[data-empty-title]')).toHaveText('Nothing from you yet');
+  });
+
+  test('anyone else’s conversation offers Report, made from inside the conversation', async ({ page }) => {
+    await openParadeRingMember(page);
+    await page.locator('#t7 [data-act="more"]').click();
+    await page.locator('#t7 .pr-menu').getByRole('menuitem', { name: 'Report' }).click();
+    await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Open the conversation and report the message from there.');
+    await expect(page.locator('.pr-toast [data-toast-link]')).toHaveAttribute('href', /\/paddock\/c\//);
+  });
+
+  test('Hide me takes the member out of Active Members, and Show me puts them back', async ({ page }) => {
+    await openParadeRingMember(page);
+    const line = page.locator('[data-me]');
+    await expect(line).toContainText('You’re shown here while you’re in the Paddock.');
+    await line.getByRole('button', { name: 'Hide me' }).click();
+    await expect(line).toContainText('You’re hidden from this list.');
+    await line.getByRole('button', { name: 'Show me' }).click();
+    await expect(line).toContainText('You’re shown here while you’re in the Paddock.');
+  });
+
+  test('nothing runs off the side of the window', async ({ page }) => {
+    await openParadeRingMember(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });

@@ -6,7 +6,7 @@ import { openLanding } from './support/landing.js';
 import { openIndex } from './support/llama.js';
 import { openMeeting } from './support/meeting.js';
 import { ARTICLES, LETTERS, SIGNAL_BOARD, WATCHLIST, openNews } from './support/news.js';
-import { openParadeRing } from './support/parade-ring.js';
+import { openParadeRing, openParadeRingMember } from './support/parade-ring.js';
 import { openRaces } from './support/races.js';
 import { openRaceResult } from './support/race-result.js';
 import { openChannel } from './support/tipping-ring.js';
@@ -69,6 +69,8 @@ const PAGES = [
   { file: `${SIGNAL_BOARD.slice(1)}index.html`, open: (page) => openNewsAtRest(page, SIGNAL_BOARD) },
   // The Paddock's Parade Ring, with the recorded live data painted.
   { file: 'paddock/parade-ring/index.html', open: (page) => openParadeRing(page) },
+  // The same signed in, as a made-up member: their saves, own thread, badges.
+  { file: 'paddock/parade-ring/member/index.html', open: (page) => openParadeRingMember(page) },
   // The Tipping Ring's race channel in its premium dress, at rest.
   { file: 'paddock/c/thurles-2026-12-03-1130/index.html', open: (page) => openChannel(page, { rest: true }) },
 ];

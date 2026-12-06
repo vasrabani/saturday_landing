@@ -142,6 +142,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font: 700 calc(16 * var(--u))/1 var(--sans); color: var(--ink); text-decoration: none; white-space: nowrap;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(212 175 55 / 28%); transition: filter .2s; }
 .pr-signin:hover { filter: brightness(1.05); }
+/* signed in: the member's initials, a round face in the bar */
+.pr-signin.pr-signin--me { flex: none; width: 40px; height: 40px; padding: 0; overflow: visible; justify-content: center; background: none; box-shadow: none; }
+.pr-signin--me::after { content: none; }
+.pr-signin--me .pr-av { flex: none; width: 40px; height: 40px; font-size: 15px; box-shadow: 0 0 0 2px var(--gold); }
 .pr-areastrip { display: none; }
 
 /* search, under the bar, and staying there while it's open */
@@ -224,6 +228,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pr-n { display: inline-grid; place-items: center; min-width: calc(26 * var(--u)); height: calc(25 * var(--u)); padding: 0 calc(8 * var(--u)); border-radius: 999px;
   background: var(--pill); color: var(--ink); font: 700 calc(14.5 * var(--u))/1 var(--sans); font-variant-numeric: tabular-nums; }
 .pr-view.is-on .pr-n--soft { background: rgb(212 175 55 / 22%); color: var(--gold-lt); }
+/* a member's view with something new on it */
+.pr-n--new { background: var(--gold-fill); color: var(--ink); }
 .pr-side__head { display: flex; align-items: center; gap: calc(10 * var(--u)); margin: calc(8 * var(--u)) 0 0 calc(13 * var(--u));
   font: 800 calc(12.5 * var(--u))/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-ink); }
 .pr-side__head::before { content: ""; width: calc(18 * var(--u)); height: 1px; background: var(--gold); }
@@ -342,6 +348,21 @@ a.pr-post__name:hover { color: var(--gold-ink); text-decoration: underline; text
   font: 500 15px/1 var(--sans); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
 .pr-menu > *:hover, .pr-menu > *:focus-visible { background: var(--gold-wash); outline: none; }
 .pr-menu svg { width: 18px; height: 18px; color: var(--gold-mid); }
+.pr-menu > .is-danger, .pr-menu > .is-danger svg { color: #A3271F; }
+.pr-menu > .is-danger:hover, .pr-menu > .is-danger:focus-visible { background: rgb(163 39 31 / 8%); }
+
+/* a member's: what's new since they last looked, and what they've saved */
+.pr-newn { display: inline-flex; align-items: center; height: calc(23 * var(--u)); margin-left: calc(10 * var(--u)); padding: 0 calc(9 * var(--u)); border-radius: 999px;
+  background: var(--gold-fill); font: 700 calc(13 * var(--u))/1 var(--sans); color: var(--ink); white-space: nowrap; }
+.pr-save.is-on, .pr-save.is-on svg { color: var(--gold-ink); }
+.pr-act[aria-busy="true"] { opacity: .6; cursor: progress; }
+
+/* the quieter conversations the list leaves out, and the way to bring them in */
+.pr-older { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(6 * var(--u)) calc(12 * var(--u)); margin-top: calc(14 * var(--u));
+  font: 400 calc(15 * var(--u))/1.4 var(--sans); color: var(--ink-3); text-align: center; }
+.pr-older b { color: var(--ink); }
+.pr-older button { border: 0; padding: calc(6 * var(--u)) 0; background: none; font: 700 calc(15 * var(--u))/1 var(--sans); color: var(--gold-ink);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .pr-loadmore { display: flex; justify-content: center; margin-top: calc(14 * var(--u)); }
 .pr-loadmore button { height: calc(40 * var(--u)); padding: 0 calc(20 * var(--u)); border: 0; border-radius: 999px; background: var(--card);
@@ -480,6 +501,16 @@ a.pr-post__name:hover { color: var(--gold-ink); text-decoration: underline; text
 .pr-member a:hover .pr-face--photo { box-shadow: 0 0 0 calc(2 * var(--u)) var(--gold-lt), 0 0 0 calc(3.5 * var(--u)) #fff, 0 calc(6 * var(--u)) calc(14 * var(--u)) rgb(17 21 31 / 22%); }
 .pr-faces__more { display: grid; place-items: center; min-width: calc(54 * var(--u)); height: calc(50 * var(--u)); padding: 0 calc(10 * var(--u)); border-radius: 999px;
   background: var(--pill); font: 700 calc(16 * var(--u))/1 var(--sans); color: var(--ink); }
+/* a member's say in whether they're shown in this list */
+.pr-me { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(6 * var(--u)) calc(12 * var(--u));
+  margin-top: calc(14 * var(--u)); padding-top: calc(12 * var(--u)); border-top: 1px solid var(--rule-2);
+  font: 400 calc(14 * var(--u))/1.4 var(--sans); color: var(--ink-3); }
+.pr-me[hidden] { display: none; }
+.pr-me button { flex: none; height: calc(32 * var(--u)); padding: 0 calc(14 * var(--u)); border: 0; border-radius: 999px; background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--gold-line-2); font: 700 calc(14 * var(--u))/1 var(--sans); color: var(--gold-ink); cursor: pointer; }
+.pr-me button:hover { background: var(--gold-wash); }
+.pr-me button[aria-busy="true"] { opacity: .6; cursor: progress; }
+.pr-older[hidden] { display: none; }
 .pr-trend { padding: calc(14 * var(--u)) calc(21 * var(--u)) calc(14 * var(--u)) calc(20 * var(--u)); }
 .pr-fire { width: calc(26 * var(--u)) !important; height: calc(26 * var(--u)) !important; }
 .pr-trend__list { margin-top: calc(6 * var(--u)); }

@@ -14,3 +14,22 @@ export async function openParadeRing(page, { live = true } = {}) {
   await page.goto(PARADE_RING);
   if (live) await page.locator('[data-fresh].is-live').waitFor({ state: 'attached' });
 }
+
+// The same page signed in as RaceReader, a made-up member
+// (paddock/parade-ring/member/, built by tools/build-parade-member.mjs).
+// Its API under /sr/member/ answers as the live API answers a member, and
+// each test's browser has its own saves and deletions.
+export const PARADE_RING_MEMBER = '/paddock/parade-ring/member/';
+
+export async function openParadeRingMember(page) {
+  await page.clock.setFixedTime(PARADE_RING_TIME);
+  await page.goto(PARADE_RING_MEMBER);
+  await page.locator('[data-fresh].is-live').waitFor({ state: 'attached' });
+}
+
+// The views are in the left column, or in the menu drawer below 1200px.
+export async function openView(page, show) {
+  const view = page.locator(`.pr-view[data-show="${show}"]`);
+  if (!(await view.isVisible())) await page.locator('button[data-act="side"]').click();
+  await view.click();
+}

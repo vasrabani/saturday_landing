@@ -17,6 +17,10 @@
   window.prReady = true; /* the head script's guard: the cards may wait to rise into view */
   const DATA = JSON.parse($('#pr-data').textContent);
   const LIVE = DATA.live;
+  /* the signed-in member, as the Django view prints them ({id, name, initials,
+     colour, url, shown}); null for a reader who isn't signed in */
+  const ME = DATA.me || null;
+  const URLS = DATA.urls || {};
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const icon = (name, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true" focusable="false"><use href="#${name}"/></svg>`;
   /* every address the live site gives is a path on it; anything else is dropped */
@@ -26,6 +30,8 @@
     if (p.startsWith(`${LIVE}/`)) return p;
     return '#';
   };
+  /* what members do (save, delete) is posted to a path on this site, never elsewhere */
+  const here = path => (/^\/(?!\/)/.test(String(path || '')) ? String(path) : '');
 
   /* ── time, the UK way ──────────────────────────────────────────────── */
   const UK_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
@@ -64,22 +70,44 @@
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), ms);
     try {
-      const r = await fetch(url, { signal: ctrl.signal, credentials: 'omit', headers: { Accept: as === 'json' ? 'application/json' : 'text/html' } });
+      /* same-origin: on the Django site the member's session comes with it */
+      const r = await fetch(url, { signal: ctrl.signal, credentials: 'same-origin', headers: { Accept: as === 'json' ? 'application/json' : 'text/html' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return as === 'json' ? await r.json() : await r.text();
     } finally { clearTimeout(t); }
   }
 
+  /* a member's change, posted as the live parade.js does (JSON, the CSRF token) */
+  async function post(url, body) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRFToken': DATA.csrf || '' },
+        body: JSON.stringify(body || {}),
+      });
+      let data = {};
+      try { data = await res.json(); } catch (err) { /* an answer with no body */ }
+      return { res, data };
+    } catch (err) {
+      return { res: null, data: { error: 'Couldn’t reach the Paddock. Check your connection.' } };
+    }
+  }
+  const failed = data => toast(data.error || 'Something went wrong. Try again.');
+
   const FILTER_NAME = { today: 'Races Today', tips: 'Tips', form: 'Analysis', results: 'Results', commons: 'General' };
-  const state = { filter: '', sort: 'active', q: '' };
+  const SHOW_NAME = { mine: 'My Messages', mentions: 'Mentions', following: 'Following', saved: 'Saved', unanswered: 'Unanswered' };
+  const state = { filter: '', sort: 'active', q: '', show: '', older: false };
+  const EVERYTHING = { filter: '', sort: 'active', q: '', show: '', older: false };
   let mode = 'snapshot';
   let lastLive = 0;
-  const plain = s => !s.filter && !s.q && s.sort === 'active';
+  const plain = s => !s.filter && !s.q && !s.show && !s.older && s.sort === 'active';
 
   function query(s, page) {
     const p = new URLSearchParams();
     if (['today', 'tips', 'results'].includes(s.filter)) p.set('topic', s.filter);
     if (['form', 'commons'].includes(s.filter)) p.set('area', s.filter);
+    if (s.show) p.set('show', s.show);
+    if (s.older) p.set('older', '1');
     if (s.sort !== 'active') p.set('sort', s.sort);
     if (s.q) p.set('q', s.q);
     if (page > 1) p.set('page', String(page));
@@ -90,6 +118,11 @@
   function fromCapture(s) {
     let list = DATA.threads.slice();
     if (s.filter) { const ids = DATA.filters[s.filter] || []; list = list.filter(t => ids.includes(t.id)); }
+    /* the views the capture can answer; mentions and following need the live site */
+    if (s.show === 'unanswered') { const ids = DATA.filters.unanswered || []; list = list.filter(t => ids.includes(t.id)); }
+    else if (s.show === 'mine') list = list.filter(t => t.mine);
+    else if (s.show === 'saved') list = list.filter(t => t.saved);
+    else if (s.show) list = [];
     if (s.q) {
       const words = s.q.toLowerCase().split(/\s+/);
       list = list.filter(t => {
@@ -100,7 +133,7 @@
     const order = DATA.sorts[s.sort] || DATA.sorts.active;
     const at = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
     list.sort((a, b) => at(a.id) - at(b.id));
-    return { threads: list, total: list.length, page: 1, more: false, live: false };
+    return { threads: list, total: list.length, page: 1, more: false, older: 0, live: false };
   }
 
   /* keep: on a missed refresh, null (keep the live list on screen) rather than the capture */
@@ -110,7 +143,7 @@
       if (!j || !Array.isArray(j.threads)) throw new Error('not the conversation list');
       mode = 'live';
       lastLive = Date.now();
-      return { threads: j.threads, total: typeof j.total === 'number' ? j.total : j.threads.length, page, more: Boolean(j.has_more), live: true };
+      return { threads: j.threads, total: typeof j.total === 'number' ? j.total : j.threads.length, page, more: Boolean(j.has_more), older: Number(j.hidden_older) || 0, live: true };
     } catch (err) {
       if (page > 1) throw err;
       if (keep && lastLive) return null;
@@ -147,30 +180,48 @@
     const n = Number(t.replies) || 0;
     const likes = Number(t.likes) || 0;
     const pic = avatarOf(a);
+    /* what's new since the member last opened it (the live site's t.new) */
+    const fresh = Number(t.new) || 0;
+    const newPill = fresh ? `<span class="pr-newn">${fresh} new<span class="pr-sr"> since you last looked</span></span>` : '';
+    const saveUrl = ME ? here(t.save_url) : '';
+    const save = saveUrl ? saveHTML(saveUrl, Boolean(t.saved))
+      : `<button class="pr-act" type="button" data-act="save">${icon('m-bookmark')}<span>Save</span></button>`;
+    /* a member's own conversation: Edit (while the site allows it) and Delete; anyone else's: Report */
+    const mine = Boolean(ME && t.mine);
+    const delUrl = mine ? here(t.delete_url) : '';
+    const own = mine ? `${t.can_edit ? `<a role="menuitem" href="${url}#edit">${icon('m-edit')}Edit</a>` : ''}`
+      + `${delUrl ? `<button role="menuitem" class="is-danger" type="button" data-act="delete" data-url="${delUrl}" data-replies="${n}">${icon('m-trash')}Delete</button>` : ''}`
+      : `<button role="menuitem" type="button" data-act="report" data-url="${url}">${icon('m-alert')}Report</button>`;
     return `
-      <li class="pr-post${selected ? ' is-selected' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}">
+      <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}">
         <article class="pr-post__in" aria-labelledby="t${id}-name">
           ${pic ? `<img class="pr-av pr-av--photo" src="${pic}" alt="" width="54" height="54" decoding="async">` : `<span class="pr-av"${colourOf(a)} aria-hidden="true">${esc(a.initials || '?')}</span>`}
           <div class="pr-post__main">
-            <p class="pr-post__head" id="t${id}-name"><a class="pr-post__name" href="${live(a.url)}">${esc(name)}</a>${staff}<span class="pr-post__when"><span aria-hidden="true">·</span> ${esc(when)}</span>${tag}</p>
+            <p class="pr-post__head" id="t${id}-name"><a class="pr-post__name" href="${live(a.url)}">${esc(name)}</a>${staff}<span class="pr-post__when"><span aria-hidden="true">·</span> ${esc(when)}</span>${tag}${newPill}</p>
             <p class="pr-post__text">${text}</p>
             <div class="pr-post__acts">
-              <button class="pr-like" type="button" data-act="like" aria-label="Like. ${likes} like${likes === 1 ? '' : 's'}">${icon('m-thumb')}<span class="pr-like__n">${likes}</span></button>
+              <button class="pr-like" type="button" data-act="like" data-url="${url}" aria-label="Like. ${likes} like${likes === 1 ? '' : 's'}">${icon('m-thumb')}<span class="pr-like__n">${likes}</span></button>
               <a class="pr-act" href="${url}">${icon('m-comment')}<span>${esc(n ? t.replies_label : 'Reply')}</span></a>
-              <button class="pr-act" type="button" data-act="save">${icon('m-bookmark')}<span>Save</span></button>
+              ${save}
               <button class="pr-act pr-act--share" type="button" data-act="share" data-url="${url}" data-title="${esc(t.title)}">${icon('m-share')}<span>Share</span></button>
             </div>
           </div>
           <div class="pr-more">
-            <button class="pr-more__btn" type="button" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="More for ${esc(name)}’s conversation">${icon('m-dots')}</button>
+            <button class="pr-more__btn" type="button" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="More for ${mine ? 'your' : `${esc(name)}’s`} conversation">${icon('m-dots')}</button>
             <div class="pr-menu" role="menu" hidden>
               <a role="menuitem" href="${url}">${icon('m-message')}Open the conversation</a>
               <button role="menuitem" type="button" data-act="copy" data-url="${url}">${icon('m-copy')}Copy link</button>
-              <button role="menuitem" type="button" data-act="report">${icon('m-alert')}Report</button>
+              ${own}
             </div>
           </div>
         </article>
       </li>`;
+  }
+
+  /* the bookmark, pressed or not: the live site's labels (parade.js) */
+  function saveHTML(url, saved) {
+    return `<button class="pr-act pr-save${saved ? ' is-on' : ''}" type="button" data-act="save" data-save="${url}" aria-pressed="${saved}" `
+      + `aria-label="${saved ? 'Saved. Remove from Saved' : 'Save for later'}">${icon(saved ? 'm-bookmark-f' : 'm-bookmark')}<span>${saved ? 'Saved' : 'Save'}</span></button>`;
   }
 
   function facesHTML(people) {
@@ -298,18 +349,29 @@
       });
     }
     shown = { threads: res.threads.slice(), page: res.page, more: res.more, sig };
-    paintCountAndEmpty(res.total);
+    paintCountAndEmpty(res);
   }
 
-  function paintCountAndEmpty(total) {
+  const olderEl = $('[data-older]');
+  function paintCountAndEmpty({ total, older: hidden = 0 }) {
     $$('.pr-chip').forEach(c => {
       const on = (c.dataset.topic || c.dataset.area) === state.filter;
       c.classList.toggle('is-on', on);
       c.setAttribute('aria-pressed', String(on));
     });
+    $$('.pr-view[data-show]').forEach(v => {
+      const on = v.dataset.show === state.show;
+      v.classList.toggle('is-on', on);
+      if (on) v.setAttribute('aria-current', 'true'); else v.removeAttribute('aria-current');
+    });
+    /* the live site leaves out conversations with nothing new in 30 days, and says how many */
+    olderEl.hidden = !hidden || state.older;
+    $('[data-older-n]', olderEl).textContent = hidden;
+    $('[data-older-s]', olderEl).textContent = hidden === 1 ? '' : 's';
     sortSel.value = state.sort;
     sortLabel.textContent = sortSel.options[sortSel.selectedIndex].text;
-    const bits = [state.filter && FILTER_NAME[state.filter], state.q && `matching “${state.q}”`].filter(Boolean);
+    const bits = [SHOW_NAME[state.show], state.filter && FILTER_NAME[state.filter], state.q && `matching “${state.q}”`,
+      state.older && 'older included'].filter(Boolean);
     countEl.hidden = !bits.length;
     countEl.innerHTML = bits.length
       ? `<b>${total}</b> conversation${total === 1 ? '' : 's'} · ${esc(bits.join(' · '))}<button type="button" data-act="clear">Show everything</button>` : '';
@@ -318,8 +380,15 @@
     empty.hidden = !none;
     caught.hidden = none || shown.more;
     if (none) {
+      /* a member's views first, in the live site's words */
       const [title, text] = state.q ? [`Nothing matches “${state.q}”`, 'Try a horse, a jockey or a course.']
         : ({
+          mine: ['Nothing from you yet', 'You haven’t posted yet. Start a thread or post a tip and it shows up here.'],
+          mentions: ['No mentions yet', 'Nobody has mentioned you yet. When a Cub writes @ and your name, it shows up here.'],
+          following: ['Nothing followed yet', 'You don’t follow any conversations yet. Follow one from its page and it shows up here.'],
+          saved: ['Nothing saved yet', 'Tap Save on any conversation to keep it here.'],
+          unanswered: ['Every thread has a reply', 'Nice work, Cubs.'],
+        })[state.show] || ({
           today: ['No race talk today yet', 'Conversations about today’s races show here. Open a race in Racing Today to start one.'],
           tips: ['No tips yet', 'Tips posted in the Tipping Ring show here.'],
           form: ['Nothing in the Form Room yet', 'Talk about a horse, a jockey or a course and it shows here.'],
@@ -369,7 +438,7 @@
     const wantAll = plain(state);
     let all; let res;
     try {
-      [all, res] = await Promise.all([load({ filter: '', sort: 'active', q: '' }, 1, quiet), wantAll ? null : load({ ...state }, 1, quiet)]);
+      [all, res] = await Promise.all([load({ ...EVERYTHING }, 1, quiet), wantAll ? null : load({ ...state }, 1, quiet)]);
     } finally { if (!quiet) clicked -= 1; }
     if (mine !== asked) return;
     feed.setAttribute('aria-busy', 'false');
@@ -541,6 +610,71 @@
      a home (a thread, a race's tip or a Form Room channel), so it opens
      the New conversation picker, like the other New buttons (data-act="new"). */
 
+  /* ── a signed-in member's own doings (the live parade.js's contracts) ─ */
+  const threadOf = el => shown.threads.find(t => String(t.id) === el.closest('.pr-post')?.dataset.id);
+
+  /* Save: POST {on} to the conversation's save_url; the answer says if it's saved */
+  async function saveIt(btn) {
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-busy', 'true');
+    const { res, data } = await post(btn.dataset.save, { on });
+    btn.removeAttribute('aria-busy');
+    if (res && res.status === 401) { window.location.href = DATA.login; return; }
+    if (!res || !res.ok) { failed(data); return; }
+    const t = threadOf(btn);
+    if (t) t.saved = Boolean(data.saved);
+    btn.outerHTML = saveHTML(btn.dataset.save, Boolean(data.saved));
+    $(`#t${Number(t && t.id)} [data-act="save"]`)?.focus();
+    toast(data.saved ? 'Saved. Find it under Saved.' : 'Removed from Saved.');
+    if (!data.saved && state.show === 'saved') show();
+  }
+
+  /* Delete your own thread: the live site's warning, then POST to its delete_url */
+  async function deleteIt(btn) {
+    const ask = btn.dataset.replies === '0'
+      ? 'Delete your thread? It goes for everyone and can\'t be undone.'
+      : 'Delete your thread? If nobody else has replied, it goes completely. If others have, your opening post is deleted and their replies stay.';
+    if (!window.confirm(ask)) return;
+    const { res, data } = await post(btn.dataset.url, {});
+    if (!res || !res.ok) { failed(data); return; }
+    toast(data.outcome === 'thread' ? 'Thread deleted.' : 'Your opening post is deleted. The replies stay.');
+    show();
+  }
+
+  /* Active Members: show or hide yourself (POST {show_online} to the prefs) */
+  const meLine = $('[data-me]');
+  function paintMe(on) {
+    meLine.dataset.shown = on ? '1' : '0';
+    $('[data-me-text]', meLine).textContent = on ? 'You’re shown here while you’re in the Paddock.' : 'You’re hidden from this list.';
+    $('[data-act="online-toggle"]', meLine).textContent = on ? 'Hide me' : 'Show me';
+  }
+  async function showMe(btn) {
+    const on = meLine.dataset.shown !== '1';
+    btn.setAttribute('aria-busy', 'true');
+    const { res, data } = await post(URLS.prefs, { show_online: on });
+    btn.removeAttribute('aria-busy');
+    if (!res || !res.ok) { failed(data); return; }
+    paintMe(Boolean(data.show_online));
+  }
+
+  if (ME) {
+    /* the member's views are theirs to open: plain addresses, with what's new on them */
+    $$('.pr-view[data-member]').forEach(v => { v.removeAttribute('data-member'); v.href = `?show=${encodeURIComponent(v.dataset.show)}`; });
+    const badges = DATA.badges || {};
+    $$('.pr-view[data-show]').forEach(v => {
+      const n = Math.min(99, Number(badges[v.dataset.show]) || 0);
+      if (n) v.insertAdjacentHTML('beforeend', `<span class="pr-n pr-n--new" title="${n} with something new">${n}<span class="pr-sr"> with something new</span></span>`);
+    });
+    /* in the bar, the member's own initials in place of Sign in */
+    $$('.pr-signin').forEach(a => {
+      a.outerHTML = `<a class="pr-signin pr-signin--me" href="${live(ME.url)}" title="${esc(ME.name)}"><span class="pr-av"${colourOf(ME)} aria-hidden="true">${esc(ME.initials || '?')}</span><span class="pr-sr">${esc(ME.name)}, your profile</span></a>`;
+    });
+    meLine.hidden = false;
+    paintMe(ME.shown !== false);
+    /* still here: keeps the member in Active Members, every two minutes the page is in view */
+    if (here(URLS.here)) setInterval(() => { if (!document.hidden) post(URLS.here); }, 120000);
+  }
+
   /* ── one listener for every click ──────────────────────────────────── */
   document.addEventListener('click', e => {
     if (openMenu && !e.target.closest('.pr-more')) closeMenu(false);
@@ -555,9 +689,10 @@
     const view = e.target.closest('.pr-view');
     if (view) {
       e.preventDefault();
-      if (view.dataset.member) { signIn(view.dataset.member); return; }
-      Object.assign(state, { filter: '', sort: 'active', q: '' });
-      input.value = '';
+      if (view.dataset.member && !ME) { signIn(view.dataset.member); return; }
+      /* All Conversations starts afresh; a member's view keeps the topic and the search */
+      if (view.dataset.show) Object.assign(state, { show: view.dataset.show, older: false });
+      else { Object.assign(state, EVERYTHING); input.value = ''; }
       show();
       if (side.classList.contains('is-open')) setSide(false);
       return;
@@ -570,9 +705,13 @@
         act.classList.remove('is-pop');
         void act.offsetWidth;
         act.classList.add('is-pop');
-        signIn('like messages');
+        if (ME) toast('Likes are given to messages, inside the conversation.', { href: act.dataset.url, label: 'Open it' });
+        else signIn('like messages');
         break;
-      case 'save': signIn('save conversations'); break;
+      case 'save': if (ME && act.dataset.save) saveIt(act); else signIn('save conversations'); break;
+      case 'delete': closeMenu(true); deleteIt(act); break;
+      case 'include-older': state.older = true; show(); break;
+      case 'online-toggle': showMe(act); break;
       case 'share': {
         const { url, title } = act.dataset;
         if (navigator.share) navigator.share({ title: `${title} · The Parade Ring`, url }).catch(() => {});
@@ -588,9 +727,14 @@
         break;
       }
       case 'copy': closeMenu(true); copy(act.dataset.url); break;
-      case 'report': closeMenu(true); signIn('report a message'); break;
+      case 'report':
+        closeMenu(true);
+        /* a report is about one message, so it's made from the conversation */
+        if (ME) toast('Open the conversation and report the message from there.', { href: act.dataset.url, label: 'Open it' });
+        else signIn('report a message');
+        break;
       case 'older': older(); break;
-      case 'clear': Object.assign(state, { filter: '', sort: 'active', q: '' }); input.value = ''; show(); break;
+      case 'clear': Object.assign(state, EVERYTHING); input.value = ''; show(); break;
       case 'new': openSheet('pr-new', act); break;
       case 'rules': openSheet('pr-rules', act); break;
       case 'search': setSearch(searchbar.hidden); break;
@@ -703,6 +847,8 @@
   if (UK_DATE.format(new Date(DATA.captured)) !== UK_DATE.format(new Date())) {
     todayBox.innerHTML = '<p class="pr-today__none">Checking today’s racing…</p>';
   }
+  /* a member's page is drawn for them at once: their saves, their own posts, what's new */
+  if (ME) paintFeed(fromCapture(state), true);
   paintOff();
   animT = setTimeout(() => feed.removeAttribute('data-anim'), 1400);
   tick();
