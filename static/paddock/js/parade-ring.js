@@ -122,15 +122,12 @@
   /* ── writing it (the same markup tools/build.py writes) ─────────────── */
   const messagesIn = t => (t.room ? t.replies : t.replies + 1) || 0;
 
-  /* members' pictures, by the same rule as tools/build.py (avatar_of) */
+  /* A member is shown by their initials on their own colour, as the live
+     site does; only the Fox has a picture. No member is given a picture
+     they didn't choose. */
   const AV = DATA.avatars;
-  function avatarOf(a) {
-    const name = String(a.name || '').toLowerCase();
-    if (AV.initials.includes(name)) return '';
-    if (AV.byName[name]) return AV.dir + AV.byName[name];
-    if (a.staff) return AV.dir + AV.staff;
-    return AV.dir + AV.pool[(parseInt(a.id, 10) || 0) % AV.pool.length];
-  }
+  const avatarOf = a => (a.fox ? AV.dir + AV.fox : '');
+  const colourOf = a => (/^#[0-9a-f]{3,8}$/i.test(a.colour || '') ? ` style="--av: ${a.colour}"` : '');
 
   function postHTML(t, selected) {
     const a = t.author || {};
@@ -153,7 +150,7 @@
     return `
       <li class="pr-post${selected ? ' is-selected' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}">
         <article class="pr-post__in" aria-labelledby="t${id}-name">
-          ${pic ? `<img class="pr-av pr-av--photo" src="${pic}" alt="" width="54" height="54" decoding="async">` : `<span class="pr-av" aria-hidden="true">${esc(a.initials || '?')}</span>`}
+          ${pic ? `<img class="pr-av pr-av--photo" src="${pic}" alt="" width="54" height="54" decoding="async">` : `<span class="pr-av"${colourOf(a)} aria-hidden="true">${esc(a.initials || '?')}</span>`}
           <div class="pr-post__main">
             <p class="pr-post__head" id="t${id}-name"><a class="pr-post__name" href="${live(a.url)}">${esc(name)}</a>${staff}<span class="pr-post__when"><span aria-hidden="true">·</span> ${esc(when)}</span>${tag}</p>
             <p class="pr-post__text">${text}</p>
@@ -181,7 +178,7 @@
     return shown.map(a => {
       const pic = avatarOf(a);
       const face = pic ? `<img src="${pic}" alt="" width="46" height="46" decoding="async">` : `<span aria-hidden="true">${esc(a.initials || '?')}</span>`;
-      return `<li class="pr-member"><a href="${live(a.url)}" title="${esc(a.name)}"><span class="pr-face${pic ? ' pr-face--photo' : ''}">${face}</span>`
+      return `<li class="pr-member"><a href="${live(a.url)}" title="${esc(a.name)}"><span class="pr-face${pic ? ' pr-face--photo' : ''}"${pic ? '' : colourOf(a)}>${face}</span>`
         + `<span class="pr-member__name">${esc(a.name)}</span></a></li>`;
     }).join('')
       + (people.length > shown.length ? `<li class="pr-faces__more">+${people.length - shown.length}<span class="pr-sr"> more</span></li>` : '');
@@ -509,9 +506,6 @@
     if (open) document.documentElement.classList.remove('is-bar-away');
     if (open) { input.focus(); input.select(); } else searchBtn.focus();
   }
-  const emojiBox = $('#pr-emoji');
-  const emojiBtn = $('[data-act="emoji"]');
-  const setEmoji = open => { emojiBox.hidden = !open; emojiBtn.setAttribute('aria-expanded', String(open)); };
 
   /* the drawer (narrow windows) */
   const side = $('#pr-side');
@@ -543,28 +537,13 @@
     try { await navigator.clipboard.writeText(url); toast(done); } catch (err) { toast(url); }
   }
 
-  /* ── the composer ──────────────────────────────────────────────────── */
-  const compose = $('[data-compose]');
-  const say = $('#pr-say');
-  const grow = () => { say.style.height = 'auto'; say.style.height = `${Math.min(say.scrollHeight, 140)}px`; };
-  /* on a phone the full prompt would wrap onto a half-hidden second line */
-  const phone = matchMedia('(max-width: 599px)');
-  const longPrompt = say.placeholder;
-  const prompt = () => { say.placeholder = phone.matches ? 'Join the conversation…' : longPrompt; };
-  phone.addEventListener?.('change', prompt);
-  prompt();
-  say.addEventListener('input', grow);
-  say.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); compose.requestSubmit(); } });
-  compose.addEventListener('submit', e => {
-    e.preventDefault();
-    if (!say.value.trim()) { say.focus(); toast('Write something first.'); return; }
-    signIn('post in The Parade Ring');
-  });
+  /* The bar at the foot of the feed isn't a message box: every post needs
+     a home (a thread, a race's tip or a Form Room channel), so it opens
+     the New conversation picker, like the other New buttons (data-act="new"). */
 
   /* ── one listener for every click ──────────────────────────────────── */
   document.addEventListener('click', e => {
     if (openMenu && !e.target.closest('.pr-more')) closeMenu(false);
-    if (!emojiBox.hidden && !e.target.closest('.pr-compose__box')) setEmoji(false);
 
     const chip = e.target.closest('.pr-chip');
     if (chip) {
@@ -581,16 +560,6 @@
       input.value = '';
       show();
       if (side.classList.contains('is-open')) setSide(false);
-      return;
-    }
-    const emoji = e.target.closest('[data-emoji]');
-    if (emoji) {
-      const at = say.selectionStart ?? say.value.length;
-      say.value = `${say.value.slice(0, at)}${emoji.dataset.emoji}${say.value.slice(say.selectionEnd ?? at)}`;
-      setEmoji(false);
-      say.focus();
-      say.setSelectionRange(at + emoji.dataset.emoji.length, at + emoji.dataset.emoji.length);
-      grow();
       return;
     }
     const act = e.target.closest('[data-act]');
@@ -628,9 +597,6 @@
       case 'search-close': if (state.q) { state.q = ''; show(); } input.value = ''; setSearch(false); break;
       case 'side': setSide(!side.classList.contains('is-open')); break;
       case 'side-close': setSide(false); break;
-      case 'emoji': setEmoji(emojiBox.hidden); if (!emojiBox.hidden) emojiBox.querySelector('button').focus(); break;
-      case 'photo': signIn('add a photo'); break;
-      case 'link': toast('Links wait for a moderator before they go up. That’s a house rule.'); break;
       default: break;
     }
   });
@@ -649,7 +615,6 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (openMenu) { closeMenu(true); return; }
-      if (!emojiBox.hidden) { setEmoji(false); emojiBtn.focus(); return; }
       if (side.classList.contains('is-open')) { setSide(false); return; }
       if (!searchbar.hidden && searchbar.contains(document.activeElement)) { setSearch(false); return; }
       if (!toastEl.hidden) { toastEl.hidden = true; return; }

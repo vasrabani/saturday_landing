@@ -80,6 +80,27 @@ test.describe('The Parade Ring', () => {
     await expect(fab).toHaveText(/New/);
   });
 
+  test('members are shown by their initials on their own colour; no member is given a picture', async ({ page }) => {
+    await openParadeRing(page);
+    await expect(page.locator('img.pr-av, .pr-face--photo')).toHaveCount(0);
+    const first = page.locator('#t639 .pr-av');
+    await expect(first).toHaveText('GA');
+    await expect(first).toHaveAttribute('style', '--av: #1a3a6b');
+  });
+
+  test('the bar at the foot of the feed opens the New conversation picker: every post needs a home', async ({ page }) => {
+    await openParadeRing(page);
+    await expect(page.locator('textarea')).toHaveCount(0);
+    await page.locator('.pr-compose').click();
+    await expect(page.locator('#pr-new')).toBeVisible();
+    await expect(page.locator('#pr-new .pr-choice')).toHaveCount(3);
+  });
+
+  test('Horses & Trainers goes to the Form Room, not a staff-only page', async ({ page }) => {
+    await page.goto(PARADE_RING);
+    await expect(page.locator('.pr-channels a', { hasText: 'Horses & Trainers' })).toHaveAttribute('href', 'https://saturday-racing.com/paddock/form-room/');
+  });
+
   test('nothing runs off the side of the window', async ({ page }) => {
     await openParadeRing(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
