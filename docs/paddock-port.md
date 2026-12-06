@@ -58,6 +58,15 @@ They read what `paddock.js` already draws: every `.pd-msg` for Chat,
 counts follow the room as messages arrive. On the live site every tip is
 a tip message in the room, so Tips matches the field's "Paddock tips".
 
+The desktop is calm by design. The field, chat and rail sit side by
+side only from 1440px, where the field gets about 700px; narrower,
+the rail sits beside one column with Field and Chat tabs. The other
+meetings are listed once, in the rail (the hero's "Also today" is
+hidden). The rail is a plain list, the cards share one neutral edge,
+and gold is kept for buttons, Mr Fox and the leader. In the chat column
+a tip card leaves out the jockey and trainer, which the field shows.
+None of this needs anything from the template.
+
 Behaviour to keep: `body[data-race="open"]` is set until the advertised
 off. After that, the Tip buttons (`.pp-btn--tip`, `.pp-tipbtn`) are hidden,
 matching `Race.picks_open`.
