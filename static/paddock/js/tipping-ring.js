@@ -198,7 +198,7 @@
       var body = el('div', 'pp-fox__body'), text = el('p', 'pp-fox__text');
       if (foxRow) {
         fox.setAttribute('aria-label', 'Mr Fox’s view');
-        var img = el('img'); img.src = ($('.pd-brand img') || {}).src || ''; img.alt = ''; img.width = 56; img.height = 56; fox.appendChild(img);
+        var img = el('img'); img.src = ($('.pd-brand img') || {}).src || ($('[data-fox-img]') || { dataset: {} }).dataset.foxImg || ''; img.alt = ''; img.width = 56; img.height = 56; fox.appendChild(img);
         body.appendChild(el('p', 'pp-fox__kicker', 'Mr Fox’s view'));
         var said = $('.pd-foxview__text', foxView);
         if (said) [].slice.call(said.childNodes).forEach(function (n) { text.appendChild(n.cloneNode(true)); });
