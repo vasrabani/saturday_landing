@@ -105,7 +105,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 /* 4 ── top bar (the site's nav: blurred near-black, gold hairline, gold active tab; it stays at the top) */
-.pr-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: var(--bar-h);
+.pr-top { position: sticky; top: 0; z-index: 7; display: flex; align-items: center; height: var(--bar-h);
   padding: 0 calc(18 * var(--u)) 0 calc(16 * var(--u)); background: rgb(8 8 12 / 94%); color: var(--bar-ink);
   -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
   box-shadow: inset 0 -1px 0 rgb(212 175 55 / 16%); transition: background .3s, box-shadow .3s, transform .35s var(--ease); }
@@ -165,7 +165,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pr-searchbar__result:empty { display: none; }
 .pr-searchbar__result b { color: var(--gold-lt); }
 
-/* 5 ── banner (the photo's top rises into the bar: the jockey's cap) ───── */
+/* 5 ── banner (the photo's top runs on under the bar, which always stays on top) ─ */
 .pr-hero { position: relative; z-index: 6; height: calc(167 * var(--u)); background: #1A2224; color: #fff; }
 .pr-hero__img { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% + 40 * var(--u)); object-fit: cover; object-position: 50% 100%;
   pointer-events: none; user-select: none; animation: pr-fade .9s ease both; }
