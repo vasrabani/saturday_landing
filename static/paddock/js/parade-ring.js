@@ -240,7 +240,7 @@
       + `${delUrl ? `<button role="menuitem" class="is-danger" type="button" data-act="delete" data-url="${delUrl}" data-replies="${n}">${icon('m-trash')}Delete</button>` : ''}`
       : `<button role="menuitem" type="button" data-act="report" data-url="${url}">${icon('m-alert')}Report</button>`;
     return `
-      <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}">
+      <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}" data-url="${url}">
         <article class="pr-post__in" aria-labelledby="t${id}-name">
           ${pic ? `<img class="pr-av pr-av--photo" src="${pic}" alt="" width="54" height="54" decoding="async">` : `<span class="pr-av"${colourOf(a)} aria-hidden="true">${esc(a.initials || '?')}</span>`}
           <div class="pr-post__main">
@@ -794,6 +794,14 @@
       else { Object.assign(state, EVERYTHING); input.value = ''; }
       show();
       if (side.classList.contains('is-open')) setSide(false);
+      return;
+    }
+    /* a conversation's card opens the conversation, wherever it's clicked
+       but on its own links and buttons (and not when text is being picked) */
+    const card = e.target.closest('.pr-post[data-url]');
+    if (card && !e.target.closest('a, button, input, label, [role="menu"]') && !String(window.getSelection?.() || '').trim()) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(card.dataset.url, '_blank', 'noopener');
+      else window.location.href = card.dataset.url;
       return;
     }
     const act = e.target.closest('[data-act]');

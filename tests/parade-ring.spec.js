@@ -35,6 +35,19 @@ test.describe('The Parade Ring', () => {
     expect(await shownIds(page)).toEqual(recordedIds(''));
   });
 
+  test('a click anywhere on a conversation’s card opens the conversation; its buttons stay its own', async ({ page }) => {
+    await openParadeRing(page);
+    const card = page.locator('[data-feed] .pr-post').first();
+    const url = new URL(await card.getAttribute('data-url'), page.url()).href;
+    expect(url).toMatch(/\/paddock\//);
+    await card.locator('.pr-like').click();                 // a button does its own thing
+    await expect(page.locator('.pr-toast')).toBeVisible();
+    expect(page.url()).toContain('/paddock/parade-ring/');
+    const opened = page.waitForRequest((request) => request.url() === url && request.isNavigationRequest());
+    await card.locator('.pr-post__text').click();
+    await opened;
+  });
+
   test('a topic asks for its conversations and shows what comes back', async ({ page }) => {
     await openParadeRing(page);
     const asked = asks(page, '?topic=tips');
