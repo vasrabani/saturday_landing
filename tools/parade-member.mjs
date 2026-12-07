@@ -42,6 +42,8 @@ export function decorate(thread, saved = new Set(SAVED)) {
     like_url: thread.excerpt ? `${MEMBER_API}parade-ring/likes/${thread.id}/` : '',
     liked: false,
     like_own: Boolean(thread.author && thread.author.id === MEMBER.id),
+    // Report opens the conversation at that message (the sandbox has no message ids: 1 a card)
+    report_url: thread.excerpt && !(thread.author && thread.author.id === MEMBER.id) ? `${thread.url}#report-1` : '',
     new: mine ? 0 : (NEW[thread.id] ?? 0),
     can_edit: false,
     delete_url: mine ? `${MEMBER_API}threads/${thread.slug}/delete/` : '',
