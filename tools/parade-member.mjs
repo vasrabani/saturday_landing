@@ -38,6 +38,10 @@ export function decorate(thread, saved = new Set(SAVED)) {
     mine,
     saved: saved.has(thread.id),
     save_url: `${MEMBER_API}c/${thread.slug}/save/`,
+    // the card's message, as parade_ring._likes gives it (the sandbox keys it by conversation)
+    like_url: thread.excerpt ? `${MEMBER_API}parade-ring/likes/${thread.id}/` : '',
+    liked: false,
+    like_own: Boolean(thread.author && thread.author.id === MEMBER.id),
     new: mine ? 0 : (NEW[thread.id] ?? 0),
     can_edit: false,
     delete_url: mine ? `${MEMBER_API}threads/${thread.slug}/delete/` : '',

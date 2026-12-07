@@ -220,6 +220,31 @@ test.describe('The Parade Ring, signed in', () => {
     await expect(page.locator('[data-empty-title]')).toHaveText('Nothing saved yet');
   });
 
+  test('the thumb likes the card’s message at once, and a second press takes it back', async ({ page }) => {
+    await openParadeRingMember(page);
+    const thumb = page.locator('#t7 .pr-like');
+    const before = Number(await thumb.locator('.pr-like__n').textContent());
+    const liked = page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith(`${MEMBER_API}parade-ring/likes/7/`));
+    await thumb.click();
+    expect((await liked).headers()['x-csrftoken']).toBe('sandbox-member-preview');
+    await expect(thumb).toHaveAttribute('aria-pressed', 'true');
+    await expect(thumb).toHaveClass(/is-on/);
+    await expect(thumb.locator('.pr-like__n')).toHaveText(String(before + 1));
+    await expect(thumb).toHaveAttribute('aria-label', `Liked. ${before + 1} like${before + 1 === 1 ? '' : 's'}`);
+    const unliked = page.waitForRequest((request) => request.method() === 'DELETE' && request.url().endsWith(`${MEMBER_API}parade-ring/likes/7/`));
+    await thumb.click();
+    await unliked;
+    await expect(thumb).toHaveAttribute('aria-pressed', 'false');
+    await expect(thumb.locator('.pr-like__n')).toHaveText(String(before));
+  });
+
+  test('their own conversation’s thumb says it’s theirs', async ({ page }) => {
+    await openParadeRingMember(page);
+    await openView(page, 'mine');
+    await page.locator('[data-feed] .pr-post .pr-like[data-own]').first().click();
+    await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('That’s your own message.');
+  });
+
   test('My Messages holds their own thread; Delete warns as the live site does, then it goes', async ({ page }) => {
     await openParadeRingMember(page);
     await openView(page, 'mine');

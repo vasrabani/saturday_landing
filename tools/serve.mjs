@@ -214,7 +214,7 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
   const members = new Map();
   function memberOf(req, res) {
     const id = viewerId(req, res);
-    if (!members.has(id)) members.set(id, { saved: new Set(member.SAVED), deleted: new Set(), shown: member.MEMBER.shown });
+    if (!members.has(id)) members.set(id, { saved: new Set(member.SAVED), deleted: new Set(), shown: member.MEMBER.shown, likes: new Set() });
     return members.get(id);
   }
 
@@ -299,6 +299,19 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
       const keep = (show, thread) => !me.deleted.has(thread.slug) && member.inView(show, thread, me.saved);
       const answer = paradeRingAnswer(recording, url.searchParams, keep);
       sendJson(res, 200, { ...answer, threads: answer.threads.map((thread) => member.decorate(thread, me.saved)) });
+      return;
+    }
+    // A card's Like, as the live API's messages/<id>/like/ answers it:
+    // POST likes, DELETE takes it back.
+    let liking = /^parade-ring\/likes\/(\d+)\/$/.exec(rest);
+    if (liking && ['POST', 'DELETE'].includes(req.method)) {
+      if (!req.headers['x-csrftoken']) { sendJson(res, 403, { error: 'Refresh the page and try again.' }); return; }
+      const recording = paradeRingRecording(res);
+      if (!recording) return;
+      const thread = recording.conversations[''].threads.find((t) => String(t.id) === liking[1]);
+      if (!thread) { sendJson(res, 404, { error: 'That message is no longer up.' }); return; }
+      if (req.method === 'POST') me.likes.add(thread.id); else me.likes.delete(thread.id);
+      sendJson(res, 200, { ok: true, likes: (thread.likes || 0) + (me.likes.has(thread.id) ? 1 : 0), liked: me.likes.has(thread.id) });
       return;
     }
     if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }).end(); return; }
