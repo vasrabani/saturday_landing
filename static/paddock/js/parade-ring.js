@@ -221,11 +221,14 @@
     const when = (mode === 'live' && t.last) || ago(t.at) || t.last || '';
     let tag = '';
     if (t.chip) {
+      const done = t.result && t.result.label;
       tag = w.area === 'ring'
-        ? `<a class="pr-tag" href="${url}">${icon('m-horse')}${esc(t.chip)}</a>`
+        ? `<a class="pr-tag${done ? ' pr-tag--done' : ''}" href="${url}">${icon(done ? 'm-flag' : 'm-horse')}${esc(t.chip)}${done ? `<span class="pr-tag__state"> · ${esc(t.result.label)}</span>` : ''}</a>`
         : `<a class="pr-tag pr-tag--chan" href="${live(w.url || t.url)}">${esc(t.chip)}</a>`;
     }
     const text = t.room ? esc(t.excerpt) : `<b>${esc(t.title)}</b> ${esc(t.excerpt)}`;
+    const outcome = resultHTML(t);
+    const won = Boolean(t.tip_result && t.tip_result.key === 'won');
     const n = Number(t.replies) || 0;
     const likes = Number(t.likes) || 0;
     const pic = avatarOf(a);
@@ -244,12 +247,12 @@
         ? `<a role="menuitem" href="${live(t.report_url)}">${icon('m-alert')}Report</a>`
         : `<button role="menuitem" type="button" data-act="report" data-url="${url}">${icon('m-alert')}Report</button>`;
     return `
-      <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}" data-url="${open}">
+      <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}${won ? ' is-won' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}" data-url="${open}">
         <article class="pr-post__in" aria-labelledby="t${id}-name">
           ${pic ? `<img class="pr-av pr-av--photo" src="${pic}" alt="" width="54" height="54" decoding="async">` : `<span class="pr-av"${colourOf(a)} aria-hidden="true">${esc(a.initials || '?')}</span>`}
           <div class="pr-post__main">
             <p class="pr-post__head" id="t${id}-name"><a class="pr-post__name" href="${live(a.url)}">${esc(name)}</a>${staff}<span class="pr-post__when"><span aria-hidden="true">·</span> ${esc(when)}</span>${tag}${newPill}</p>
-            <p class="pr-post__text">${text}</p>
+            <p class="pr-post__text">${text}</p>${outcome}
             <div class="pr-post__acts">
               ${likeHTML(t, url, likes)}
               <a class="pr-act" href="${open}">${icon('m-comment')}<span>${esc(n ? t.replies_label : 'Reply')}</span></a>
@@ -267,6 +270,24 @@
           </div>
         </article>
       </li>`;
+  }
+
+  /* A race that's been run: the shown tip's outcome (its finishing place,
+     how it came out, the points), or, for any other post, the first three
+     home and how many tips were on the winner. */
+  function resultHTML(t) {
+    const tr = t.tip_result;
+    if (tr && tr.key) {
+      const key = ['won', 'placed', 'lost', 'void'].includes(tr.key) ? tr.key : 'void';
+      return `<p class="pr-result is-${key}">${tr.pos ? `<span class="pr-result__pos">${esc(tr.pos)}</span>` : ''}`
+        + `<span class="pr-result__text">${esc(tr.text)}</span>${tr.points ? `<span class="pr-result__pts">${esc(tr.points)}</span>` : ''}</p>`;
+    }
+    const r = t.result;
+    if (!r) return '';
+    if (r.state === 'abandoned') return '<p class="pr-placings">Abandoned. Every tip on it is void.</p>';
+    if (!(r.placings || []).length) return '';
+    return `<p class="pr-placings">${r.placings.map(p => `<span class="pr-placings__run"><b>${esc(p.pos)}</b> ${esc(p.name)}${p.sp ? ` <i>${esc(p.sp)}</i>` : ''}</span>`).join('')}`
+      + `${r.tips_line ? `<span class="pr-placings__tips">${esc(r.tips_line)}</span>` : ''}</p>`;
   }
 
   /* the thumb: the card's message (a thread's opening post, a room's latest),
