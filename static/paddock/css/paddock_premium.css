@@ -510,7 +510,8 @@ body.pd .pd-race { min-width: 0; background: transparent; border-left: 0; color:
 .pd-runner__no { grid-area: no; font: 700 16px/1 var(--pd-cond); color: var(--pp-white-3); text-align: center; }
 .pd-runner.is-fav .pd-runner__no { color: var(--pp-gold-text); }
 .pd-runner__silk { grid-area: silk; width: 44px; height: 44px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 20%), 0 6px 14px -8px rgb(0 0 0 / 80%); }
-.pd-runner > span:nth-of-type(2) { grid-area: name; min-width: 0; }
+/* the name cell: the row's one span without a class (a runner with no silk has a span in its place) */
+.pd-runner > span:not([class]) { grid-area: name; min-width: 0; }
 .pd-runner__name { display: inline; font: 700 18px/1.25 var(--pd-serif); color: var(--pp-strong); }
 .pd-runner__name:hover { color: var(--pp-gold-text); text-decoration: none; }
 .pd-runner__jt { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--pp-white-2); white-space: normal; overflow: visible; text-overflow: clip; }

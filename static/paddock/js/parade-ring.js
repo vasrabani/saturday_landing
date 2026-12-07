@@ -146,11 +146,21 @@
     document.title = named.length ? `${named.join(' · ')} · ${BASE_TITLE}` : BASE_TITLE;
   }
 
+  /* On the Django site the page is drawn for its own address (DATA.query):
+     for that view the page's list is the answer as it stands. */
   function fromCapture(s) {
+    if (DATA.query != null) {
+      const at = stateFrom(DATA.query);
+      if (['filter', 'sort', 'q', 'show', 'older'].every(k => at[k] === s[k])) {
+        return { threads: DATA.threads.slice(), total: Number(DATA.total) || DATA.threads.length, page: 1,
+          more: Boolean(DATA.more), older: Number(DATA.older) || 0, live: false };
+      }
+    }
+    const filters = DATA.filters || {};
     let list = DATA.threads.slice();
-    if (s.filter) { const ids = DATA.filters[s.filter] || []; list = list.filter(t => ids.includes(t.id)); }
+    if (s.filter) { const ids = filters[s.filter] || []; list = list.filter(t => ids.includes(t.id)); }
     /* the views the capture can answer; mentions and following need the live site */
-    if (s.show === 'unanswered') { const ids = DATA.filters.unanswered || []; list = list.filter(t => ids.includes(t.id)); }
+    if (s.show === 'unanswered') { const ids = filters.unanswered || []; list = list.filter(t => ids.includes(t.id)); }
     else if (s.show === 'mine') list = list.filter(t => t.mine);
     else if (s.show === 'saved') list = list.filter(t => t.saved);
     else if (s.show) list = [];
@@ -161,7 +171,8 @@
         return words.every(w => hay.includes(w));
       });
     }
-    const order = DATA.sorts[s.sort] || DATA.sorts.active;
+    const sorts = DATA.sorts || {};
+    const order = sorts[s.sort] || sorts.active || [];
     const at = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
     list.sort((a, b) => at(a.id) - at(b.id));
     return { threads: list, total: list.length, page: 1, more: false, older: 0, live: false };
@@ -446,15 +457,18 @@
     $('[data-trend]').innerHTML = trendHTML(list);
   }
 
+  /* LIVE is empty on the Django site itself: the page is the live site */
   function paintFresh() {
     $('[data-live-pill]').classList.toggle('is-saved', mode !== 'live');
     if (mode === 'live') {
       freshEl.classList.add('is-live');
-      freshEl.textContent = `Live from saturday-racing.com · updated ${UK_TIME.format(new Date(lastLive))}`;
+      freshEl.textContent = LIVE ? `Live from saturday-racing.com · updated ${UK_TIME.format(new Date(lastLive))}`
+        : `Updated ${UK_TIME.format(new Date(lastLive))}`;
     } else {
       const at = new Date(DATA.captured);
       freshEl.classList.remove('is-live');
-      freshEl.textContent = `Saved from saturday-racing.com at ${UK_TIME.format(at)}, ${UK_DAY.format(at)}. The live site can’t be reached just now.`;
+      freshEl.textContent = LIVE ? `Saved from saturday-racing.com at ${UK_TIME.format(at)}, ${UK_DAY.format(at)}. The live site can’t be reached just now.`
+        : `Couldn’t refresh just now. Showing the conversations from ${UK_TIME.format(at)}.`;
     }
   }
 
@@ -673,6 +687,54 @@
     show();
   }
 
+  /* Start a thread: a member who may post gets #pr-thread (the Django page
+     prints it with the channels they can start one in). The title, the
+     opening post and a one-off key go to the channel's threads address, as
+     the live parade.js sends them; the new thread opens once it's made. */
+  const threadSheet = $('#pr-thread');
+  const newKey = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+  let threadKey = newKey();
+  function startThread(from) {
+    if (!threadSheet) return;
+    const picker = $('#pr-new');
+    if (picker && picker.open) picker.close();
+    $('[data-thread-error]', threadSheet).hidden = true;
+    openSheet('pr-thread', (picker && picker.opener) || from);
+    $('input[name="title"]', threadSheet).focus();
+  }
+  if (threadSheet) {
+    const form = $('form', threadSheet);
+    const title = $('input[name="title"]', form);
+    const body = $('textarea[name="body"]', form);
+    const where = $('select[name="channel"]', form);
+    const submit = $('[data-thread-submit]', form);
+    const counter = $('[data-title-count]', form);
+    const errEl = $('[data-thread-error]', form);
+    const sync = () => {
+      const t = title.value.trim().replace(/\s+/g, ' ');
+      counter.textContent = `${t.length} / 100`;
+      submit.disabled = t.length < 8 || !body.value.trim() || Boolean(submit.dataset.busy);
+    };
+    form.addEventListener('input', sync);
+    sync();
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      const url = here(where.value);
+      if (!url) return;
+      submit.dataset.busy = '1';
+      sync();
+      const { res, data } = await post(url, { title: title.value.trim(), body: body.value.trim(), key: threadKey });
+      delete submit.dataset.busy;
+      sync();
+      if (res && res.status === 401) { window.location.href = DATA.login; return; }
+      if (!res || !res.ok) { errEl.textContent = data.error || 'Something went wrong. Try again.'; errEl.hidden = false; return; }
+      threadKey = newKey();
+      window.location.href = here(data.url) || window.location.href;
+    });
+  }
+
   /* Active Members: show or hide yourself (POST {show_online} to the prefs) */
   const meLine = $('[data-me]');
   function paintMe(on) {
@@ -768,6 +830,8 @@
       case 'older': older(); break;
       case 'clear': Object.assign(state, EVERYTHING); input.value = ''; show(); break;
       case 'new': openSheet('pr-new', act); break;
+      case 'thread-new': startThread(act); break;
+      case 'sheet-close': act.closest('dialog')?.close(); break;
       case 'rules': openSheet('pr-rules', act); break;
       case 'search': setSearch(searchbar.hidden); break;
       case 'search-close': if (state.q) { state.q = ''; show(); } input.value = ''; setSearch(false); break;
