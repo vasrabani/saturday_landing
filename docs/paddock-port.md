@@ -9,12 +9,27 @@ The members in the sandbox (GalwayGer, RaceReader, PaddockTeam, SligoSue,
 FormFinder) are made up. No real member's name, words or picture is in
 this repository, and the pages' CSRF tokens are placeholders.
 
+**Ported 2026-12-06** to the Django repo (`racing/saturday`, app `paddock`).
+Both are the default there: `TIPPING_RING_DESIGN` and `PARADE_RING_DESIGN`
+are `v2`, `=v1` rolls either back, and staff can open either with
+`?design=v1|v2` (`paddock/design.py`). The CSS, the two scripts and the
+images are copied byte for byte. Change them here, then copy them across,
+so the two repos stay the same:
+
+- `static/paddock/css/paddock_premium.css`, `static/paddock/css/parade-ring.css`
+- `static/paddock/js/tipping-ring.js`, `static/paddock/js/parade-ring.js`
+- `static/paddock/img/hero-dusk.webp`, `static/paddock/img/parade-ring/*`
+
+What each template prints is set out below. The Django tests are
+`paddock/tests/test_designs.py`.
+
 ## The Tipping Ring race channel (premium)
 
 Files: `static/paddock/css/paddock_premium.css`, loaded after `paddock.css`
-(with `static/paddock/img/hero-dusk.webp`), and the script at the foot of
-`paddock/c/thurles-2026-12-03-1130/index.html`. The script only reads what
-the page prints. It never makes up a figure.
+(with `static/paddock/img/hero-dusk.webp`), and `static/paddock/js/tipping-ring.js`,
+loaded with `paddock.js` (it waits for the page to load, so the order of the
+two tags doesn't matter). The script only reads what the page prints. It
+never makes up a figure.
 
 `panels/_race.html` (or the channel template) must print:
 
@@ -43,6 +58,10 @@ the page prints. It never makes up a figure.
 4. **The message stream**, `id="pd-stream"`, gets `tabindex="0"`, so it can
    be scrolled from the keyboard.
 5. **The chat messages** come from the `#pd-boot` JSON `messages`, as now.
+
+The name cell is the row's one `<span>` without a class. A runner with no
+silk has a `<span class="pd-runner__silk">` in place of the image, so the
+CSS can't count spans to find the name.
 
 Changes to the site's own files:
 
@@ -111,22 +130,28 @@ strike rates.
 ## The Parade Ring
 
 Files: `static/paddock/css/parade-ring.css` and
-`static/paddock/js/parade-ring.js`. They replace `parade.js` on
-`paddock/templates/paddock/parade_ring.html`.
+`static/paddock/js/parade-ring.js`. On the site they're
+`paddock/templates/paddock/parade_ring_v2.html`, drawn by
+`paddock/parade_ring_v2.py`; the previous `parade_ring.html` and
+`parade.js` stay as v1.
 
 `#pr-data` (print it with `json_script`) carries:
 
 | key | value on the site |
 |---|---|
 | `api` | `{% url 'paddock:api_parade_ring' %}` |
-| `page` | the Parade Ring page itself (Racing today is read from it) |
-| `login`, `register`, `live` | the sign-in and register URLs, and the site origin |
+| `page` | `{% url 'paddock:parade_ring_today' %}`: the Racing today card on its own (`.pd-pcard.pd-racetoday`), read every minute |
+| `login`, `live` | the sign-in URL, and the site origin: `''` on the site itself, so every path stays on it and the footer says "Updated 14:48" |
+| `query`, `total`, `more`, `older` | on the site: the view the page was drawn for (`area=commons&q=…`), its total, whether there's a next page and how many older conversations are left out. For that view the script keeps the page's list as it stands |
 | `me` | `null` when signed out; when signed in, `{id, name, initials, colour, url, shown}`, where `shown` is the member's `show_online` |
 | `csrf` | `{{ csrf_token }}` |
 | `urls.prefs` | `{% url 'paddock:api_notification_prefs' %}` |
 | `urls.here` | `{% url 'paddock:api_here' %}` |
 | `badges` | `parade_ring.view_badges(viewer)`: `{mine, mentions}` |
 | `threads`, `filters`, `sorts`, `captured`, `today`, `avatars` | the first page's list, as `serialize()` gives it, so the page reads before the first refresh |
+
+On the site, `filters` is `{}` and `sorts` is `{active: [ids]}`: the page
+is already drawn for its own address, so the script doesn't filter it again.
 
 The script reads the list from the API with `credentials: 'same-origin'`.
 It posts as `parade.js` does (JSON, `X-CSRFToken`):
@@ -136,6 +161,12 @@ It posts as `parade.js` does (JSON, `X-CSRFToken`):
   The warning is the one `parade.js` shows.
 - Hide me / Show me: `POST urls.prefs {show_online}` → `{show_online}`.
 - Still here: `POST urls.here` every two minutes while the page is in view.
+- Start a thread: a member who may post gets `#pr-thread` (only the Django
+  page prints it) with a channel `<select>` of the threads URLs
+  (`startable_channels`), a title and an opening post. The script posts
+  `{title, body, key}` to the chosen channel, as `parade.js` does, and opens
+  the new thread. "Start a thread" in New conversation is then a
+  `button[data-act="thread-new"]`.
 
 The views carry `data-show` (`''`, `mine`, `mentions`, `following`,
 `saved`, `unanswered`), and the script sends `show=` and `older=1` to the
