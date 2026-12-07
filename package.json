@@ -8,7 +8,9 @@
     "test": "playwright test --project=features-*",
     "baseline": "node tools/baseline.mjs",
     "test:visual": "playwright test --project=visual-*",
-    "verify": "npm run check && npm test && npm run baseline && npm run test:visual"
+    "verify": "npm run check && npm test && npm run baseline && npm run test:visual",
+    "shared": "node tools/sync-shared.mjs",
+    "shared:sync": "node tools/sync-shared.mjs --write"
   },
   "engines": {
     "node": ">=18"
