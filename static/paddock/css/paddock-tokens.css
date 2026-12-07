@@ -1,0 +1,38 @@
+/* ═══════════════════════════════════════════════════════════════
+   THE PADDOCK'S DESIGN VALUES
+   One set of colours and type for every Paddock stylesheet: the
+   sidebar (paddock-sidebar.css), the racing rail (racing-rail.css),
+   the race pages (paddock_premium.css), the channel pages
+   (paddock-page.css) and the Parade Ring (parade-ring.css). Each keeps
+   its own short names (--sb-ink, --pp-ink, --ink...) and takes their
+   values from here, so a colour changes in one place. Loaded first, on
+   every Paddock page. Shared with the sandbox: keep it byte-identical
+   in both repos.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ink on the paper, strongest to quietest (--pk-ink-3 is AA on white and the paper) */
+  --pk-ink: #11151F;
+  --pk-ink-2: #41474F;
+  --pk-ink-3: #5F646C;
+  /* the day: the paper, white cards and their rules */
+  --pk-paper: #F8F6EE;
+  --pk-card: #FFFFFF;
+  --pk-rule: #E7E5DD;
+  --pk-rule-2: #D6D2C5;
+  /* the night: the race hero and the top bar */
+  --pk-navy: #10131C;
+  --pk-deep: #05070C;
+  /* gold: the metal, gold that reads on white, its line and its wash */
+  --pk-gold: #D4AF37;
+  --pk-gold-ink: #856510;
+  --pk-gold-line: #E6D6A0;
+  --pk-gold-wash: #FAF1D7;
+  --pk-gold-metal: linear-gradient(180deg, #f1d978 0%, #D4AF37 60%, #c39a24 100%);
+  /* the states */
+  --pk-green: #1A7D4A;
+  --pk-red: #C0392B;
+  /* type */
+  --pk-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pk-display: 'Playfair Display', Georgia, serif;
+}

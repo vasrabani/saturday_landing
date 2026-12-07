@@ -1,6 +1,7 @@
 {
   "about": "Files kept byte for byte the same in this repo (paddock/static/paddock/) and the sandbox, saturday_landing (static/paddock/). Edit them in the Django repo; the sandbox copies them with `npm run shared:sync` and checks them with `npm run shared`. The Django repo's scripts/check_shared_files.py and paddock/tests/test_shared_files.py fail when they differ.",
   "files": [
+    "css/paddock-tokens.css",
     "css/paddock-sidebar.css",
     "css/paddock_premium.css",
     "css/parade-ring.css",

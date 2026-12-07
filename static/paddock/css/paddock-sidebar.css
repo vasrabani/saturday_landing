@@ -9,19 +9,19 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .pd-rail {
-  --sb-paper: #F8F6EE;
-  --sb-card: #FFFFFF;
-  --sb-rule: #E7E5DD;
-  --sb-ink: #11151F;
-  --sb-ink-2: #41474F;
-  --sb-ink-3: #5F646C;
+  --sb-paper: var(--pk-paper);
+  --sb-card: var(--pk-card);
+  --sb-rule: var(--pk-rule);
+  --sb-ink: var(--pk-ink);
+  --sb-ink-2: var(--pk-ink-2);
+  --sb-ink-3: var(--pk-ink-3);
   --sb-hover: rgb(17 21 31 / 6%);
-  --sb-gold: #D4AF37;
-  --sb-gold-ink: #856510;
-  --sb-gold-line: #E6D6A0;
+  --sb-gold: var(--pk-gold);
+  --sb-gold-ink: var(--pk-gold-ink);
+  --sb-gold-line: var(--pk-gold-line);
   --sb-gold-wash: rgb(212 175 55 / 14%);
-  --sb-gold-metal: linear-gradient(180deg, #f1d978 0%, #D4AF37 60%, #c39a24 100%);
-  --sb-green: #1A7D4A;
+  --sb-gold-metal: var(--pk-gold-metal);
+  --sb-green: var(--pk-green);
   background: var(--sb-paper);
   border-right-color: var(--sb-rule);
   color: var(--sb-ink-2);
