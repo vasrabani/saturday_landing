@@ -286,6 +286,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pr-feed[data-anim] > .pr-post:nth-child(5) { animation-delay: .24s; }
 .pr-feed[data-anim] > .pr-post:nth-child(n+6) { animation-delay: .3s; }
 .pr-post { scroll-margin-top: calc(var(--bar-h) + 14px); }
+.pr-post[data-url] .pr-post__in { cursor: pointer; }   /* the whole card opens the conversation */
 .pr-post__in { position: relative; display: grid; grid-template-columns: calc(54 * var(--u)) minmax(0, 1fr) auto; column-gap: calc(20 * var(--u));
   padding: calc(10 * var(--u)) calc(16 * var(--u)) calc(7 * var(--u)) calc(14 * var(--u)); border-radius: calc(14 * var(--u)); background: var(--card);
   box-shadow: inset 0 0 0 1px var(--row-line), 0 1px 2px rgb(17 21 31 / 4%); transition: background .2s, box-shadow .25s var(--ease); }
