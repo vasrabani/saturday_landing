@@ -262,12 +262,11 @@ test.describe('The Parade Ring, signed in', () => {
     await expect(page.locator('[data-empty-title]')).toHaveText('Nothing from you yet');
   });
 
-  test('anyone else’s conversation offers Report, made from inside the conversation', async ({ page }) => {
+  test('anyone else’s conversation offers Report, which opens the conversation at that message', async ({ page }) => {
     await openParadeRingMember(page);
     await page.locator('#t7 [data-act="more"]').click();
-    await page.locator('#t7 .pr-menu').getByRole('menuitem', { name: 'Report' }).click();
-    await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Open the conversation and report the message from there.');
-    await expect(page.locator('.pr-toast [data-toast-link]')).toHaveAttribute('href', /\/paddock\/c\//);
+    const report = page.locator('#t7 .pr-menu').getByRole('menuitem', { name: 'Report' });
+    await expect(report).toHaveAttribute('href', /\/paddock\/c\/[^#]+#report-\d+$/);
   });
 
   test('Hide me takes the member out of Active Members, and Show me puts them back', async ({ page }) => {

@@ -238,7 +238,9 @@
     const delUrl = mine ? here(t.delete_url) : '';
     const own = mine ? `${t.can_edit ? `<a role="menuitem" href="${url}#edit">${icon('m-edit')}Edit</a>` : ''}`
       + `${delUrl ? `<button role="menuitem" class="is-danger" type="button" data-act="delete" data-url="${delUrl}" data-replies="${n}">${icon('m-trash')}Delete</button>` : ''}`
-      : `<button role="menuitem" type="button" data-act="report" data-url="${url}">${icon('m-alert')}Report</button>`;
+      : ME && t.report_url
+        ? `<a role="menuitem" href="${live(t.report_url)}">${icon('m-alert')}Report</a>`
+        : `<button role="menuitem" type="button" data-act="report" data-url="${url}">${icon('m-alert')}Report</button>`;
     return `
       <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}" data-url="${url}">
         <article class="pr-post__in" aria-labelledby="t${id}-name">
@@ -868,7 +870,8 @@
       case 'copy': closeMenu(true); copy(act.dataset.url); break;
       case 'report':
         closeMenu(true);
-        /* a report is about one message, so it's made from the conversation */
+        /* a report is about one message: with nothing on the card to report,
+           it's made from inside the conversation */
         if (ME) toast('Open the conversation and report the message from there.', { href: act.dataset.url, label: 'Open it' });
         else signIn('report a message');
         break;
