@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PARADE_RING, PARADE_RING_TIME, openParadeRing, openParadeRingMember, openView } from './support/parade-ring.js';
+import { PARADE_RING, PARADE_RING_TIME, READY, openParadeRing, openParadeRingMember, openView } from './support/parade-ring.js';
 
 // The Paddock's Parade Ring, as on its Vercel prototype
 // (https://saturday-racing-parade-ring.vercel.app/), fed by the recording
@@ -18,7 +18,7 @@ test.describe('The Parade Ring', () => {
     test.use({ javaScriptEnabled: false });
 
     test('reads from the page itself: the conversations, Racing today and the members', async ({ page }) => {
-      await page.goto(PARADE_RING);
+      await page.goto(PARADE_RING, READY);
       await expect(page.locator('[data-feed] .pr-post')).toHaveCount(4);
       await expect(page.locator('.pr-today .rr-pill')).toHaveCount(3);
       await expect(page.locator('[data-faces] .pr-member')).toHaveCount(3);
@@ -122,7 +122,7 @@ test.describe('The Parade Ring', () => {
   });
 
   test('Horses & Trainers goes to the Form Room, not a staff-only page', async ({ page }) => {
-    await page.goto(PARADE_RING);
+    await page.goto(PARADE_RING, READY);
     await expect(page.locator('.pr-channels a', { hasText: 'Horses & Trainers' })).toHaveAttribute('href', 'https://saturday-racing.com/paddock/form-room/');
   });
 
@@ -161,14 +161,14 @@ test.describe('The Parade Ring', () => {
     await page.goBack();
     await expect(page.locator('.pr-chip[data-topic="tips"]')).not.toHaveAttribute('aria-pressed', 'true');
     // Opened from its address, the view is there from the start.
-    await page.goto(`${PARADE_RING}?topic=tips`);
+    await page.goto(`${PARADE_RING}?topic=tips`, READY);
     await expect(page.locator('.pr-chip[data-topic="tips"]')).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => shownIds(page)).toEqual(recordedIds('topic=tips'));
   });
 
   test('a member’s view in the address offers sign in, and the address drops it', async ({ page }) => {
     await page.clock.setFixedTime(PARADE_RING_TIME);
-    await page.goto(`${PARADE_RING}?show=saved`);
+    await page.goto(`${PARADE_RING}?show=saved`, READY);
     await expect(page.locator('.pr-toast [data-toast-text]')).toHaveText('Sign in to see your saved conversations.');
     await expect(page).toHaveURL(new RegExp(`${PARADE_RING}$`));
   });
@@ -191,7 +191,7 @@ test.describe('The Parade Ring', () => {
   });
 
   test('How tips settle is a Paddock channel link, as on the live site', async ({ page }) => {
-    await page.goto(PARADE_RING);
+    await page.goto(PARADE_RING, READY);
     await expect(page.locator('.pr-channels a', { hasText: 'How tips settle' })).toHaveAttribute('href', 'https://saturday-racing.com/paddock/how-tips-settle/');
   });
 });
