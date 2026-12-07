@@ -24,6 +24,18 @@ so the two repos stay the same:
 What each template prints is set out below. The Django tests are
 `paddock/tests/test_designs.py`.
 
+**The top bar on every tab (2026-12-07).** On the site, the Tipping Ring,
+the Commons, the Form Room and the Paddock's plain pages all wear the
+Parade Ring's top bar: the same markup (`paddock/_bar.html`, drawn by the
+`paddock_bar` tag) and the same rules, copied from `parade-ring.css`
+(section 4 and its breakpoints) into the site's own
+`static/paddock/css/paddock-bar.css`. So a change to the bar here means
+the same change there: the site's `paddock/tests/test_bar.py` fails while
+the two differ. The site's bar adds a member's notifications bell, sends
+search to the Parade Ring (`?search=1` opens it there), and on a channel
+page its menu button opens the channel rail on phones. The sandbox's race
+channel pages still show the bar they were captured with.
+
 ## The Tipping Ring race channel (premium)
 
 Files: `static/paddock/css/paddock_premium.css`, loaded after `paddock.css`
