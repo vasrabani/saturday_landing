@@ -5,15 +5,15 @@
    Kept byte for byte the same in the sandbox (saturday_landing). */
 
 .rr {
-  --rr-ink: #11151F;
+  --rr-ink: var(--pk-ink);
   --rr-ink-2: #4A505A;
-  --rr-ink-3: #5F646C;
+  --rr-ink-3: var(--pk-ink-3);
   --rr-line: rgb(17 21 31 / 10%);
   --rr-hover: rgb(17 21 31 / 5%);
   --rr-night: #11151F;
   --rr-night-ink: #F2ECDF;
   --rr-night-2: rgb(242 236 223 / 66%);
-  --rr-gold: #D4AF37;
+  --rr-gold: var(--pk-gold);
   --rr-gold-hi: #F5D76E;
   --rr-gold-ink: #7A5C0C;
   --rr-gold-wash: #F7EDCF;
@@ -23,8 +23,8 @@
   --rr-pill: #fff;
   --rr-pill-on: var(--rr-night);
   --rr-pill-on-ink: var(--rr-gold-hi);
-  --rr-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --rr-display: 'Playfair Display', Georgia, serif;
+  --rr-sans: var(--pk-sans);
+  --rr-display: var(--pk-display);
   display: grid;
   gap: 12px;
   font: 400 14px/1.35 var(--rr-sans);

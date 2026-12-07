@@ -17,8 +17,8 @@
 
 .pd {
   --pp-black: #0B0B0F;
-  --pp-deep: #05070C;
-  --pp-navy: #10131C;
+  --pp-deep: var(--pk-deep);
+  --pp-navy: var(--pk-navy);
   --pp-navy-2: #171B27;
   --pp-ring: rgb(212 175 55 / 38%);
   --pp-ring-soft: rgb(212 175 55 / 20%);
@@ -28,21 +28,21 @@
   --pp-white: rgb(255 255 255 / 94%);
   --pp-white-2: #C9CCD4;
   --pp-white-3: rgb(255 255 255 / 56%);
-  --pp-paper: #F8F6EE;
-  --pp-card: #FFFFFF;
-  --pp-rule: #E7E5DD;
-  --pp-rule-2: #D6D2C5;
-  --pp-ink: #11151F;
-  --pp-ink-2: #41474F;
+  --pp-paper: var(--pk-paper);
+  --pp-card: var(--pk-card);
+  --pp-rule: var(--pk-rule);
+  --pp-rule-2: var(--pk-rule-2);
+  --pp-ink: var(--pk-ink);
+  --pp-ink-2: var(--pk-ink-2);
   --pp-ink-3: #666B73;
-  --pp-gold-wash: #FAF1D7;
-  --pp-gold-line: #E6D6A0;
-  --pp-gold-ink: #856510;
-  --pp-gold: #D4AF37;
+  --pp-gold-wash: var(--pk-gold-wash);
+  --pp-gold-line: var(--pk-gold-line);
+  --pp-gold-ink: var(--pk-gold-ink);
+  --pp-gold: var(--pk-gold);
   --pp-gold-hi: #E8C654;
-  --pp-gold-metal: linear-gradient(180deg, #f1d978 0%, #D4AF37 60%, #c39a24 100%);
-  --pp-red: #C0392B;
-  --pp-green: #1A7D4A;
+  --pp-gold-metal: var(--pk-gold-metal);
+  --pp-red: var(--pk-red);
+  --pp-green: var(--pk-green);
   --pp-rest: 0 1px 2px rgb(0 0 0 / 30%), 0 18px 40px -26px rgb(0 0 0 / 80%);
   --pp-lift: 0 2px 6px rgb(0 0 0 / 30%), 0 26px 48px -26px rgb(0 0 0 / 85%);
   --pp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -76,7 +76,7 @@ body.pd .pd-shell {
 /* The hero keeps the night. */
 body.pd .pp-hero {
   --pp-black: #0B0B0F;
-  --pp-navy: #10131C;
+  --pp-navy: var(--pk-navy);
   --pp-ring: rgb(212 175 55 / 38%);
   --pp-ring-soft: rgb(212 175 55 / 20%);
   --pp-line: rgb(255 255 255 / 10%);
