@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { AFTER_THE_OFF, CHANNEL, openChannel, openChannelMember } from './support/tipping-ring.js';
+import { AFTER_THE_OFF, BEFORE_THE_OFF, CHANNEL, openChannel, openChannelMember } from './support/tipping-ring.js';
 
 // Under 1100px the field and the chat are two tabs, the chat first: press
 // Field to see the runners.
@@ -224,5 +224,72 @@ test.describe('The Tipping Ring channel, signed in', () => {
     await page.locator('.pp-hero').waitFor();
     await expect(page.locator('.pp-btn--tip')).toBeHidden();
     await expect(page.locator('.pd-compose__tip')).toBeHidden();
+  });
+});
+
+// Two ways into the same room: the race leads from the Tipping Ring, the
+// talk leads from a Parade Ring card, a message link or once the race has
+// gone (body[data-stage], printed by the Django template).
+test.describe('The Tipping Ring channel, two ways in', () => {
+  async function open(page, query = '', { stage } = {}) {
+    if (stage) {
+      await page.route(`**${CHANNEL}${query}`, async (route) => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace('<body class="pd"', `<body class="pd" data-stage="${stage}"`);
+        await route.fulfill({ response, body: html });
+      });
+    }
+    await page.clock.setFixedTime(BEFORE_THE_OFF);
+    await page.goto(CHANNEL + query, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toHaveAttribute('data-layout', /talk|field/);
+  }
+
+  test('from the Tipping Ring the race leads, as before', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('body')).toHaveAttribute('data-layout', 'field');
+    await expect(page.locator('.pp-hero')).toBeVisible();
+    await expect(page.locator('.pp-racebar')).toBeHidden();
+  });
+
+  test('from a Parade Ring card the conversation leads, and the race field is a press away', async ({ page }) => {
+    await open(page, '?from=parade-ring');
+    await expect(page.locator('body')).toHaveAttribute('data-layout', 'talk');
+    const bar = page.locator('.pp-racebar');
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole('heading', { level: 1 })).toContainText('Thurles');
+    await expect(bar.locator('.pp-state')).toContainText('Off in 30 min');
+    await expect(page.locator('.pp-hero')).toBeHidden();
+    await expect(page.locator('#pd-msgs .pd-msg').first()).toBeVisible();
+    const show = bar.getByRole('group', { name: 'Show' });
+    await expect(show.getByRole('button', { name: /^Conversation/ })).toHaveAttribute('aria-pressed', 'true');
+    await show.getByRole('button', { name: /^Race field/ }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-layout', 'field');
+    await expect(page).toHaveURL(/view=field/);
+    await expect(page.locator('.pp-hero')).toBeVisible();
+    await expect(page.locator('.pd-runner').first()).toBeVisible();
+  });
+
+  test('the race overview opens over the talk and folds away again', async ({ page }) => {
+    await open(page, '?view=chat');
+    const toggle = page.locator('.pp-overview');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(page.locator('body')).toHaveAttribute('data-overview', '');
+    await expect(page.locator('.pp-hero')).toBeVisible();
+    await toggle.click();
+    await expect(page.locator('.pp-hero')).toBeHidden();
+  });
+
+  test('once they are off the talk leads wherever you came from, and asks how your fancy is going', async ({ page }) => {
+    await open(page, '', { stage: 'off' });
+    await expect(page.locator('body')).toHaveAttribute('data-layout', 'talk');
+    await expect(page.locator('.pp-racebar__kicker')).toContainText('Race discussion');
+    await expect(page.locator('.pp-racebar .pp-state')).toContainText('tips locked');
+    await expect(page.locator('.pp-join')).toContainText('how’s your fancy going?');
+  });
+
+  test('the talk layout fits the window', async ({ page }) => {
+    await open(page, '?from=parade-ring');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });
