@@ -321,6 +321,40 @@ a.pr-post__name:hover { color: var(--gold-ink); text-decoration: underline; text
 .pr-tag:hover { filter: brightness(.92); }
 .pr-tag--chan { padding: 0 calc(12 * var(--u)); background: var(--gold-wash); color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold-edge); }
 .pr-tag--chan:hover { filter: none; background: var(--gold-feature); }
+/* a race that's been run: the chip goes from live red to settled night */
+.pr-tag--done { background: var(--midnight); color: var(--bar-ink); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 35%); }
+.pr-tag--done svg { color: var(--gold-lt); }
+.pr-tag__state { color: var(--gold-lt); font-weight: 600; }
+
+/* ── the result on the card ──
+   A settled tip: its finishing place in a disc, how it came out, the
+   points. Won is gold, and rims the whole card; placed is a gold wash;
+   beaten and void are quiet. */
+.pr-result { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(8 * var(--u));
+  min-height: calc(30 * var(--u)); padding: calc(3 * var(--u)) calc(13 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)); border-radius: 999px;
+  font: 600 calc(14 * var(--u))/1.2 var(--sans); background: var(--pill); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule-2); }
+.pr-result:not(:has(.pr-result__pos)) { padding-left: calc(13 * var(--u)); }
+.pr-result__pos { display: inline-grid; place-items: center; min-width: calc(30 * var(--u)); height: calc(24 * var(--u)); padding: 0 calc(5 * var(--u));
+  border-radius: 999px; background: var(--card); color: var(--ink); font: 800 calc(12.5 * var(--u))/1 var(--sans); box-shadow: inset 0 0 0 1px var(--rule-2); }
+.pr-result__pts { font-variant-numeric: tabular-nums; }
+.pr-result__pts::before { content: "·"; margin-right: calc(8 * var(--u)); opacity: .6; }
+.pr-result.is-won { background: var(--gold-fill); color: #2B2104; box-shadow: inset 0 0 0 1px #B8921E, 0 calc(2 * var(--u)) calc(8 * var(--u)) rgb(184 146 30 / 28%); }
+.pr-result.is-won .pr-result__pos { background: #2B2104; color: var(--gold-lt); box-shadow: none; }
+.pr-result.is-placed { background: var(--gold-wash); color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold-line-2); }
+.pr-result.is-placed .pr-result__pos { color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold-line-2); }
+.pr-result.is-void { font-weight: 500; font-style: italic; }
+/* the winning tip's card: rimmed in gold */
+.pr-post.is-won .pr-post__in { box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--gold), 0 0 0 calc(4 * var(--u)) rgb(212 175 55 / 16%), var(--shadow);
+  background: linear-gradient(180deg, rgb(247 239 212 / 55%), var(--card) 60%); }
+/* any other post on a run race: the first three home */
+.pr-placings { display: flex; flex-wrap: wrap; align-items: center; column-gap: calc(16 * var(--u)); row-gap: calc(4 * var(--u));
+  margin-top: calc(8 * var(--u)); padding-top: calc(8 * var(--u)); border-top: 1px dashed var(--rule-2);
+  font: 400 calc(14 * var(--u))/1.3 var(--sans); color: var(--ink-2); }
+.pr-placings__run b { margin-right: calc(3 * var(--u)); font-weight: 800; color: var(--gold-ink); }
+.pr-placings__run:first-child { color: var(--ink); font-weight: 600; }
+.pr-placings__run i { font-style: normal; color: var(--ink-3); }
+.pr-placings__tips { color: var(--ink-3); }
+.pr-placings__tips::before { content: "·"; margin-right: calc(10 * var(--u)); }
 .pr-post__text { margin-top: calc(4 * var(--u)); font: 400 calc(16.5 * var(--u))/calc(23 * var(--u)) var(--sans); color: var(--ink); overflow-wrap: anywhere; }
 .pr-post__text b { font-weight: 700; }
 .pr-post.is-selected .pr-post__text { margin-top: calc(6 * var(--u)); }
@@ -698,7 +732,8 @@ a.pr-post__name:hover { color: var(--gold-ink); text-decoration: underline; text
   .pr-post__in > .pr-av { grid-row: 1; width: 44px; height: 44px; font-size: 16px; }
   .pr-post__head { grid-column: 2; grid-row: 1; }
   .pr-more { grid-column: 3; grid-row: 1; }
-  .pr-post__text, .pr-post__acts { grid-column: 1 / -1; }
+  .pr-post__text, .pr-post__acts, .pr-placings { grid-column: 1 / -1; }
+  .pr-result { grid-column: 1 / -1; justify-self: start; }
   .pr-post__text { margin-top: 9px !important; }
   .pr-tag { margin-left: 0; }
   .pr-post__acts { column-gap: 18px; margin-top: 8px; }

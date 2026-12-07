@@ -296,3 +296,68 @@ test.describe('The Parade Ring, signed in', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 });
+
+// A race that's been run, as the live API answers once the result is in:
+// the shown tip's outcome (tip_result) and the race's result (result).
+test.describe('The Parade Ring, results on the cards', () => {
+  const RESULTS = {
+    639: {
+      result: { state: 'result', label: 'Result', placings: [], tips: 1, on_winner: 1, tips_line: '1 of 1 tip on the winner' },
+      tip_result: { key: 'won', label: 'Winning tip', pos: '1st', text: 'Won at 5/2', points: '+2.50 pts' },
+    },
+    7: {
+      result: {
+        state: 'result', label: 'Result', tips: 2, on_winner: 1, tips_line: '1 of 2 tips on the winner',
+        placings: [{ pos: '1st', name: 'Jahami', sp: '4/5F' }, { pos: '2nd', name: 'Quiet Storm', sp: '9/2' }, { pos: '3rd', name: 'Northern Cross', sp: '16/1' }],
+      },
+    },
+  };
+
+  async function openWithResults(page, results = RESULTS) {
+    await page.route(`**${API}*`, async (route) => {
+      const answer = RECORDING.conversations[''];
+      await route.fulfill({ json: { ...answer, threads: answer.threads.map((t) => ({ ...t, ...(results[t.id] || {}) })) } });
+    });
+    await openParadeRing(page);
+  }
+
+  test('a winning tip carries its place, how it won and the points, and its card is rimmed in gold', async ({ page }) => {
+    await openWithResults(page);
+    const card = page.locator('#t639');
+    await expect(card).toHaveClass(/is-won/);
+    await expect(card.locator('.pr-tag')).toHaveText('Wolverhampton (AW) 18:00 · Result');
+    await expect(card.locator('.pr-tag')).toHaveClass(/pr-tag--done/);
+    const badge = card.locator('.pr-result');
+    await expect(badge).toHaveClass(/is-won/);
+    await expect(badge.locator('.pr-result__pos')).toHaveText('1st');
+    await expect(badge.locator('.pr-result__text')).toHaveText('Won at 5/2');
+    await expect(badge.locator('.pr-result__pts')).toHaveText('+2.50 pts');
+    await expect(card.locator('.pr-placings')).toHaveCount(0);
+  });
+
+  test('a beaten tip says where it finished, quietly', async ({ page }) => {
+    await openWithResults(page, { 639: { ...RESULTS[639], tip_result: { key: 'lost', label: 'Lost', pos: '7th', text: 'Finished 7th of 12', points: '−1.00 pts' } } });
+    const card = page.locator('#t639');
+    await expect(card).not.toHaveClass(/is-won/);
+    await expect(card.locator('.pr-result')).toHaveClass(/is-lost/);
+    await expect(card.locator('.pr-result')).toContainText('7thFinished 7th of 12−1.00 pts');
+  });
+
+  test('any other post on a run race shows the first three home and the tips on the winner', async ({ page }) => {
+    await openWithResults(page);
+    const line = page.locator('#t7 .pr-placings');
+    await expect(line.locator('.pr-placings__run')).toHaveText(['1st Jahami 4/5F', '2nd Quiet Storm 9/2', '3rd Northern Cross 16/1']);
+    await expect(line.locator('.pr-placings__tips')).toHaveText('1 of 2 tips on the winner');
+    await expect(page.locator('#t7 .pr-result')).toHaveCount(0);
+  });
+
+  test('nothing changes for a race still to be run', async ({ page }) => {
+    await openParadeRing(page);
+    await expect(page.locator('.pr-result, .pr-placings, .pr-tag--done')).toHaveCount(0);
+  });
+
+  test('the results fit the window', async ({ page }) => {
+    await openWithResults(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+});
