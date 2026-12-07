@@ -78,10 +78,10 @@
   }
 
   /* a member's change, posted as the site's API takes it (JSON, the CSRF token) */
-  async function post(url, body) {
+  async function post(url, body, method = 'POST') {
     try {
       const res = await fetch(url, {
-        method: 'POST', credentials: 'same-origin',
+        method, credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRFToken': DATA.csrf || '' },
         body: JSON.stringify(body || {}),
       });
@@ -247,7 +247,7 @@
             <p class="pr-post__head" id="t${id}-name"><a class="pr-post__name" href="${live(a.url)}">${esc(name)}</a>${staff}<span class="pr-post__when"><span aria-hidden="true">·</span> ${esc(when)}</span>${tag}${newPill}</p>
             <p class="pr-post__text">${text}</p>
             <div class="pr-post__acts">
-              <button class="pr-like" type="button" data-act="like" data-url="${url}" aria-label="Like. ${likes} like${likes === 1 ? '' : 's'}">${icon('m-thumb')}<span class="pr-like__n">${likes}</span></button>
+              ${likeHTML(t, url, likes)}
               <a class="pr-act" href="${url}">${icon('m-comment')}<span>${esc(n ? t.replies_label : 'Reply')}</span></a>
               ${save}
               <button class="pr-act pr-act--share" type="button" data-act="share" data-url="${url}" data-title="${esc(t.title)}">${icon('m-share')}<span>Share</span></button>
@@ -263,6 +263,21 @@
           </div>
         </article>
       </li>`;
+  }
+
+  /* the thumb: the card's message (a thread's opening post, a room's latest),
+     liked or not; like_url is where a Like goes (POST, and DELETE to take it back) */
+  function likeHTML(t, url, likes) {
+    const on = Boolean(ME && t.liked);
+    const to = here(t.like_url);
+    return `<button class="pr-like${on ? ' is-on' : ''}" type="button" data-act="like" data-url="${url}"${to ? ` data-like="${to}"` : ''}${ME && t.like_own ? ' data-own' : ''} `
+      + `aria-pressed="${on}" aria-label="${on ? 'Liked' : 'Like'}. ${likes} like${likes === 1 ? '' : 's'}">${icon('m-thumb')}<span class="pr-like__n">${likes}</span></button>`;
+  }
+  function paintLike(btn, on, likes) {
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', `${on ? 'Liked' : 'Like'}. ${likes} like${likes === 1 ? '' : 's'}`);
+    $('.pr-like__n', btn).textContent = likes;
   }
 
   /* the bookmark, pressed or not: the live site's labels */
@@ -680,6 +695,30 @@
     if (!data.saved && state.show === 'saved') show();
   }
 
+  /* Like: the card's message, at once, then the server's count */
+  async function likeIt(btn) {
+    btn.classList.remove('is-pop');
+    void btn.offsetWidth;
+    btn.classList.add('is-pop');
+    if (!ME) { signIn('like messages'); return; }
+    if ('own' in btn.dataset) { toast('That’s your own message.'); return; }
+    if (!btn.dataset.like) { toast('Open the conversation to like its messages.', { href: btn.dataset.url, label: 'Open it' }); return; }
+    if (btn.getAttribute('aria-busy')) return;
+    const was = btn.getAttribute('aria-pressed') === 'true';
+    const count = Number($('.pr-like__n', btn).textContent) || 0;
+    paintLike(btn, !was, Math.max(0, count + (was ? -1 : 1)));
+    btn.setAttribute('aria-busy', 'true');
+    const { res, data } = await post(btn.dataset.like, {}, was ? 'DELETE' : 'POST');
+    btn.removeAttribute('aria-busy');
+    if (res && res.status === 401) { window.location.href = DATA.login; return; }
+    if (!res || !res.ok) { paintLike(btn, was, count); failed(data); return; }
+    const on = Boolean(data.liked);
+    const likes = Number(data.likes) || 0;
+    paintLike(btn, on, likes);
+    const t = threadOf(btn);
+    if (t) Object.assign(t, { liked: on, likes });
+  }
+
   /* Delete your own thread: the live site's warning, then POST to its delete_url */
   async function deleteIt(btn) {
     const ask = btn.dataset.replies === '0'
@@ -807,14 +846,7 @@
     const act = e.target.closest('[data-act]');
     if (!act) return;
     switch (act.dataset.act) {
-      case 'like':
-        /* the thumb springs, then the sign in */
-        act.classList.remove('is-pop');
-        void act.offsetWidth;
-        act.classList.add('is-pop');
-        if (ME) toast('Likes are given to messages, inside the conversation.', { href: act.dataset.url, label: 'Open it' });
-        else signIn('like messages');
-        break;
+      case 'like': likeIt(act); break;
       case 'save': if (ME && act.dataset.save) saveIt(act); else signIn('save conversations'); break;
       case 'delete': closeMenu(true); deleteIt(act); break;
       case 'include-older': state.older = true; show(); break;
