@@ -77,7 +77,7 @@
     } finally { clearTimeout(t); }
   }
 
-  /* a member's change, posted as the live parade.js does (JSON, the CSRF token) */
+  /* a member's change, posted as the site's API takes it (JSON, the CSRF token) */
   async function post(url, body) {
     try {
       const res = await fetch(url, {
@@ -96,11 +96,13 @@
 
   const FILTER_NAME = { today: 'Races Today', tips: 'Tips', form: 'Analysis', results: 'Results', commons: 'General' };
   const SHOW_NAME = { mine: 'My Messages', mentions: 'Mentions', following: 'Following', saved: 'Saved', unanswered: 'Unanswered' };
-  const state = { filter: '', sort: 'active', q: '', show: '', older: false };
-  const EVERYTHING = { filter: '', sort: 'active', q: '', show: '', older: false };
+  /* channel: one channel's threads, from a channel's "See them all" link (the live site only) */
+  const state = { filter: '', sort: 'active', q: '', show: '', older: false, channel: '' };
+  const EVERYTHING = { filter: '', sort: 'active', q: '', show: '', older: false, channel: '' };
+  const CHANNEL = DATA.channel || null;
   let mode = 'snapshot';
   let lastLive = 0;
-  const plain = s => !s.filter && !s.q && !s.show && !s.older && s.sort === 'active';
+  const plain = s => !s.filter && !s.q && !s.show && !s.older && !s.channel && s.sort === 'active';
 
   /* the query for a view: the same words the live page's address and API use */
   function paramsOf(s) {
@@ -111,6 +113,7 @@
     if (s.older) p.set('older', '1');
     if (s.sort !== 'active') p.set('sort', s.sort);
     if (s.q) p.set('q', s.q);
+    if (s.channel) p.set('channel', s.channel);
     return p;
   }
   function query(s, page) {
@@ -133,6 +136,7 @@
       q: (p.get('q') || '').trim().replace(/\s+/g, ' ').slice(0, 80),
       show: SHOW_NAME[show] && (ME || !MEMBER_SHOWS.includes(show)) ? show : '',
       older: p.get('older') === '1',
+      channel: CHANNEL && p.get('channel') === CHANNEL.slug ? CHANNEL.slug : '',
     };
   }
 
@@ -142,7 +146,8 @@
     const qs = paramsOf(state).toString();
     const url = `${location.pathname}${qs ? `?${qs}` : ''}`;
     if (url !== `${location.pathname}${location.search}`) history[push ? 'pushState' : 'replaceState'](null, '', url);
-    const named = [state.q && `“${state.q}”`, SHOW_NAME[state.show], state.filter && FILTER_NAME[state.filter]].filter(Boolean);
+    const named = [state.q && `“${state.q}”`, SHOW_NAME[state.show], state.filter && FILTER_NAME[state.filter],
+      state.channel && CHANNEL.label].filter(Boolean);
     document.title = named.length ? `${named.join(' · ')} · ${BASE_TITLE}` : BASE_TITLE;
   }
 
@@ -151,7 +156,7 @@
   function fromCapture(s) {
     if (DATA.query != null) {
       const at = stateFrom(DATA.query);
-      if (['filter', 'sort', 'q', 'show', 'older'].every(k => at[k] === s[k])) {
+      if (['filter', 'sort', 'q', 'show', 'older', 'channel'].every(k => at[k] === s[k])) {
         return { threads: DATA.threads.slice(), total: Number(DATA.total) || DATA.threads.length, page: 1,
           more: Boolean(DATA.more), older: Number(DATA.older) || 0, live: false };
       }
@@ -260,7 +265,7 @@
       </li>`;
   }
 
-  /* the bookmark, pressed or not: the live site's labels (parade.js) */
+  /* the bookmark, pressed or not: the live site's labels */
   function saveHTML(url, saved) {
     return `<button class="pr-act pr-save${saved ? ' is-on' : ''}" type="button" data-act="save" data-save="${url}" aria-pressed="${saved}" `
       + `aria-label="${saved ? 'Saved. Remove from Saved' : 'Save for later'}">${icon(saved ? 'm-bookmark-f' : 'm-bookmark')}<span>${saved ? 'Saved' : 'Save'}</span></button>`;
@@ -412,8 +417,8 @@
     $('[data-older-s]', olderEl).textContent = hidden === 1 ? '' : 's';
     sortSel.value = state.sort;
     sortLabel.textContent = sortSel.options[sortSel.selectedIndex].text;
-    const bits = [SHOW_NAME[state.show], state.filter && FILTER_NAME[state.filter], state.q && `matching “${state.q}”`,
-      state.older && 'older included'].filter(Boolean);
+    const bits = [SHOW_NAME[state.show], state.filter && FILTER_NAME[state.filter], state.channel && `in ${CHANNEL.label}`,
+      state.q && `matching “${state.q}”`, state.older && 'older included'].filter(Boolean);
     countEl.hidden = !bits.length;
     countEl.innerHTML = bits.length
       ? `<b>${total}</b> conversation${total === 1 ? '' : 's'} · ${esc(bits.join(' · '))}<button type="button" data-act="clear">Show everything</button>` : '';
@@ -656,7 +661,7 @@
      a home (a thread, a race's tip or a Form Room channel), so it opens
      the New conversation picker, like the other New buttons (data-act="new"). */
 
-  /* ── a signed-in member's own doings (the live parade.js's contracts) ─ */
+  /* ── a signed-in member's own doings (the live site's API) ─ */
   const threadOf = el => shown.threads.find(t => String(t.id) === el.closest('.pr-post')?.dataset.id);
 
   /* Save: POST {on} to the conversation's save_url; the answer says if it's saved */
@@ -690,7 +695,7 @@
   /* Start a thread: a member who may post gets #pr-thread (the Django page
      prints it with the channels they can start one in). The title, the
      opening post and a one-off key go to the channel's threads address, as
-     the live parade.js sends them; the new thread opens once it's made. */
+     the live site's API takes them; the new thread opens once it's made. */
   const threadSheet = $('#pr-thread');
   const newKey = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`);

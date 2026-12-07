@@ -1,4 +1,4 @@
-/* The Tipping Ring's race channel in its premium dress (TIPPING_RING_DESIGN=v2).
+/* The Tipping Ring's race channel in its premium dress.
 
    It waits for the page to load (so the site's paddock.js has drawn the
    room's messages), then reads what the channel template prints

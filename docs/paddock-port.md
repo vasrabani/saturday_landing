@@ -9,10 +9,11 @@ The members in the sandbox (GalwayGer, RaceReader, PaddockTeam, SligoSue,
 FormFinder) are made up. No real member's name, words or picture is in
 this repository, and the pages' CSRF tokens are placeholders.
 
-**Ported 2026-12-06** to the Django repo (`racing/saturday`, app `paddock`).
-Both are the default there: `TIPPING_RING_DESIGN` and `PARADE_RING_DESIGN`
-are `v2`, `=v1` rolls either back, and staff can open either with
-`?design=v1|v2` (`paddock/design.py`). The CSS, the two scripts and the
+**Ported 2026-12-06** to the Django repo (`racing/saturday`, app `paddock`),
+and live on saturday-racing.com since 2026-12-07. The previous designs, and
+the `TIPPING_RING_DESIGN` / `PARADE_RING_DESIGN` switches, were removed on
+2026-12-07: every race channel wears the premium dress, and the Parade
+Ring has only this page. The CSS, the two scripts and the
 images are copied byte for byte. Change them here, then copy them across,
 so the two repos stay the same:
 
@@ -131,9 +132,11 @@ strike rates.
 
 Files: `static/paddock/css/parade-ring.css` and
 `static/paddock/js/parade-ring.js`. On the site they're
-`paddock/templates/paddock/parade_ring_v2.html`, drawn by
-`paddock/parade_ring_v2.py`; the previous `parade_ring.html` and
-`parade.js` stay as v1.
+`paddock/templates/paddock/parade_ring.html`, drawn by
+`paddock/parade_ring_page.py`. A channel's "See them all in the Parade
+Ring" link opens it as `?channel=<slug>`: the script keeps that filter
+(it's in `query`, and `channel` names it) and says "in #General" over the
+list. Old `?page=` links open the same view from the top.
 
 `#pr-data` (print it with `json_script`) carries:
 
@@ -148,6 +151,7 @@ Files: `static/paddock/css/parade-ring.css` and
 | `urls.prefs` | `{% url 'paddock:api_notification_prefs' %}` |
 | `urls.here` | `{% url 'paddock:api_here' %}` |
 | `badges` | `parade_ring.view_badges(viewer)`: `{mine, mentions}` |
+| `channel` | on the site, when the page is filtered to one channel: `{slug, label}`; otherwise `null`. The sandbox leaves it out |
 | `threads`, `filters`, `sorts`, `captured`, `today`, `avatars` | the first page's list, as `serialize()` gives it, so the page reads before the first refresh |
 
 On the site, `filters` is `{}` and `sorts` is `{active: [ids]}`: the page
