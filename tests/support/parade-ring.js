@@ -7,11 +7,17 @@
 export const PARADE_RING = '/paddock/parade-ring/';
 export const PARADE_RING_TIME = new Date('2026-12-01T14:45:00+00:00');
 
+// The Paddock's pages are ready when their own script says so, not when the
+// last image and font have loaded: under two browsers at once the banner and
+// the fonts can hold the load event past the test's timeout. So pages open
+// at DOMContentLoaded and each opener waits for the script's own sign.
+export const READY = { waitUntil: 'domcontentloaded' };
+
 // Open the page, and unless told not to, wait for the script to paint the
 // recorded live answer: the footer's freshness line turns live.
 export async function openParadeRing(page, { live = true } = {}) {
   await page.clock.setFixedTime(PARADE_RING_TIME);
-  await page.goto(PARADE_RING);
+  await page.goto(PARADE_RING, READY);
   if (live) await page.locator('[data-fresh].is-live').waitFor({ state: 'attached' });
 }
 
@@ -23,7 +29,7 @@ export const PARADE_RING_MEMBER = '/paddock/parade-ring/member/';
 
 export async function openParadeRingMember(page) {
   await page.clock.setFixedTime(PARADE_RING_TIME);
-  await page.goto(PARADE_RING_MEMBER);
+  await page.goto(PARADE_RING_MEMBER, READY);
   await page.locator('[data-fresh].is-live').waitFor({ state: 'attached' });
 }
 

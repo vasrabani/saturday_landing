@@ -1,3 +1,5 @@
+import { READY } from './parade-ring.js';
+
 // The Tipping Ring's race channel in its premium dress
 // (paddock/c/thurles-2026-12-03-1130/): the live page of 3 December 2026
 // for Thurles 11:30, with static/paddock/css/paddock_premium.css and the
@@ -17,7 +19,7 @@ export const AFTER_THE_OFF = new Date('2026-12-03T12:30:00+00:00');
 export async function openChannel(page, { at = BEFORE_THE_OFF, rest = false } = {}) {
   if (rest) await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.setFixedTime(at);
-  await page.goto(CHANNEL);
+  await page.goto(CHANNEL, READY);
   await page.locator('.pp-hero').waitFor();
 }
 
@@ -30,7 +32,7 @@ export const CHANNEL_MEMBER = `${CHANNEL}member/`;
 export async function openChannelMember(page, { at = BEFORE_THE_OFF, rest = false } = {}) {
   if (rest) await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.setFixedTime(at);
-  await page.goto(CHANNEL_MEMBER);
+  await page.goto(CHANNEL_MEMBER, READY);
   await page.locator('.pp-hero').waitFor();
   // The hero is the page's own script; the tip and message buttons work
   // once the chat client (deferred) has drawn the room's messages.
