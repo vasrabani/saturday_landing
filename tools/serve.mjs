@@ -351,7 +351,7 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     const recording = paradeRingRecording(res);
     if (!recording) return;
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(`<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8"><title>The Parade Ring</title></head>\n<body>${recording.racing_today}</body></html>\n`);
+    res.end(`<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8"><title>The Parade Ring</title></head>\n<body>${recording.racing_rail}</body></html>\n`);
   }
 
   const server = createServer((req, res) => {

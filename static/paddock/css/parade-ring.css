@@ -83,7 +83,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--gold-mid); outline-offset: 2px; }
 .pr-top :focus-visible, .pr-areastrip :focus-visible, .pr-searchbar :focus-visible, .pr-toast :focus-visible, .pr-hero :focus-visible,
-.pr-foot :focus-visible, .pr-off:focus-visible { outline-color: var(--gold); }
+.pr-foot :focus-visible { outline-color: var(--gold); }
 ::selection { background: rgb(212 175 55 / 35%); color: var(--ink); }
 .pr-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
@@ -425,60 +425,10 @@ a.pr-post__name:hover { color: var(--gold-ink); text-decoration: underline; text
 .pr-card__link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pr-card__link:hover span { transform: translateX(3px); }
 
-/* Racing Today: the next race off, on the clock */
-.pr-off { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k clock" "race clock"; align-items: center; column-gap: 12px;
-  margin-top: calc(14 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(13 * var(--u)) calc(16 * var(--u)); border-radius: calc(13 * var(--u));
-  background: radial-gradient(120% 150% at 100% 0%, rgb(212 175 55 / 20%), rgb(212 175 55 / 0%) 55%), linear-gradient(135deg, #171C29, var(--night-2));
-  color: var(--bar-ink); text-decoration: none; box-shadow: inset 0 0 0 1px rgb(212 175 55 / 38%), 0 calc(8 * var(--u)) calc(22 * var(--u)) rgb(17 21 31 / 18%);
-  transition: box-shadow .2s; animation: pr-fade .4s ease both; }
-.pr-off:hover { box-shadow: inset 0 0 0 1px var(--gold), 0 calc(10 * var(--u)) calc(26 * var(--u)) rgb(17 21 31 / 24%); }
-.pr-off__k { grid-area: k; display: inline-flex; align-items: center; gap: 8px; font: 800 calc(11.5 * var(--u))/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
-.pr-off.is-running .pr-off__k::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green-lt); animation: pr-ping 2s ease-out infinite; }
-.pr-off__race { grid-area: race; min-width: 0; margin-top: calc(7 * var(--u)); overflow: hidden; font: 500 calc(16 * var(--u))/1.2 var(--sans); color: var(--bar-ink-2);
-  text-overflow: ellipsis; white-space: nowrap; }
-.pr-off__race b { font-weight: 700; color: #fff; }
-.pr-off__clock { grid-area: clock; font: 700 calc(34 * var(--u))/1 var(--display); color: var(--gold-lt); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .01em; }
-.pr-off__clock.is-word { font: 800 calc(13 * var(--u))/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
-
-.pr-meet { display: grid; grid-template-columns: calc(54 * var(--u)) minmax(0, 1fr) auto; align-items: center; column-gap: calc(15 * var(--u)); margin-top: calc(16 * var(--u)); }
-/* each meeting's crest: midnight, a gold ring, the course's letters */
-.pr-meet__mark { grid-row: 1 / span 2; display: grid; place-items: center; width: calc(54 * var(--u)); height: calc(54 * var(--u)); border-radius: calc(14 * var(--u));
-  background: radial-gradient(circle at 30% 22%, #2C3344, var(--night-2) 78%); color: var(--gold-lt); font: 700 calc(19 * var(--u))/1 var(--display); letter-spacing: .05em;
-  box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgb(212 175 55 / 75%), inset 0 0 0 calc(4 * var(--u)) var(--night-2), inset 0 0 0 calc(5 * var(--u)) rgb(212 175 55 / 25%),
-    0 calc(4 * var(--u)) calc(12 * var(--u)) rgb(17 21 31 / 20%); }
-.pr-meet__name { display: grid; gap: calc(6 * var(--u)); min-width: 0; }
-.pr-meet__name b { font: 700 calc(18.5 * var(--u))/1.1 var(--sans); color: var(--ink); }
-.pr-meet__name span { font: 400 calc(15 * var(--u))/1.1 var(--sans); color: var(--ink-3); }
-/* how far through the card the meeting is */
-.pr-meet__run { grid-column: 2 / -1; display: block; height: 4px; margin-top: calc(9 * var(--u)); border-radius: 4px; background: var(--pill); overflow: hidden; }
-.pr-meet__run i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold-mid), var(--gold) 60%, var(--gold-lt)); transition: width .8s var(--ease); }
-.pr-live { display: inline-flex; align-items: center; gap: calc(7 * var(--u)); height: calc(27 * var(--u)); margin-right: calc(4 * var(--u)); padding: 0 calc(10 * var(--u));
-  border-radius: calc(6 * var(--u)); background: var(--green); color: #fff;
-  font: 800 calc(13 * var(--u))/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-.pr-live::before { content: ""; width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: #B9F5D6;
-  box-shadow: 0 0 0 calc(3 * var(--u)) rgb(185 245 214 / 30%); animation: pr-beat 1.6s ease-in-out infinite; }
-@keyframes pr-beat { 50% { box-shadow: 0 0 0 calc(5 * var(--u)) rgb(185 245 214 / 0%); } }
-.pr-live--next { background: var(--gold-wash); box-shadow: inset 0 0 0 1px var(--gold-edge); color: var(--gold-ink); letter-spacing: .06em; }
-.pr-live--next::before { background: var(--gold); box-shadow: none; animation: none; }
-.pr-live--done { background: var(--pill); color: var(--ink-2); letter-spacing: .06em; }
-.pr-live--done::before { display: none; }
-.pr-races { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); }
-.pr-races li { display: contents; }
-.pr-race { display: inline-flex; align-items: center; gap: calc(4 * var(--u)); height: calc(33 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: 999px;
-  background: var(--card); box-shadow: inset 0 0 0 1px var(--row-line); font: 600 calc(15.5 * var(--u))/1 var(--sans); color: var(--ink);
-  font-variant-numeric: tabular-nums; text-decoration: none; transition: box-shadow .2s, background .2s; }
-.pr-race svg { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
-.pr-race:hover { background: #FFFDF7; box-shadow: inset 0 0 0 1px var(--gold-line-2), 0 0 0 1px rgb(212 175 55 / 20%); }
-.pr-race.is-done { padding: 0 calc(9 * var(--u)) 0 calc(11 * var(--u)); color: var(--ink-3); font-weight: 500; }
-.pr-race.is-done svg { color: var(--green); }
-.pr-race.is-live { padding: 0 calc(9 * var(--u)) 0 calc(11 * var(--u)); background: var(--gold-fill); color: var(--ink); font-weight: 700;
-  box-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgb(212 175 55 / 35%); }
-.pr-race.is-next { background: var(--gold-feature); box-shadow: inset 0 0 0 1.5px var(--gold-line-2); color: var(--gold-ink); font-weight: 700; }
+/* Racing Today: the Paddock's racing rail (racing-rail.css) in a card */
+.pr-today [data-racing-rail] { margin-top: calc(14 * var(--u)); }
+.pr-today .pd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .pr-today__none { margin-top: calc(14 * var(--u)); font-size: calc(15.5 * var(--u)); line-height: 1.45; color: var(--ink-2); }
-.pr-today__done { margin-top: calc(12 * var(--u)); padding-top: calc(10 * var(--u)); border-top: 1px solid var(--rule-2); font-size: calc(14.5 * var(--u)); line-height: 1.5; color: var(--ink-3); }
-.pr-today__done a { color: var(--ink-2); text-underline-offset: 3px; text-decoration-color: var(--gold); }
-.pr-today__done a:hover { color: var(--gold-ink); }
-.pr-today__more { display: inline-block; margin-top: calc(9 * var(--u)); }
 .pr-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: calc(10 * var(--u)); }
 .pr-stats div { display: flex; flex-direction: column-reverse; align-items: center; gap: calc(6 * var(--u)); padding: 0; text-align: center; }
 .pr-stats div + div { box-shadow: inset 1px 0 0 var(--rule-2); }
@@ -760,7 +710,6 @@ a.pr-post__name:hover { color: var(--gold-ink); text-decoration: underline; text
   .pr-compose__box { padding-left: 16px; padding-right: 4px; }
   .pr-compose__prompt { display: none; }
   .pr-compose__prompt--short { display: block; }
-  .pr-off__clock { font-size: 30px; }
   .pr-faces { gap: 12px 10px; }
   .pr-face { width: 42px; height: 42px; font-size: 15px; }
   .pr-stats dt { font-size: 13.5px; }

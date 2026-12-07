@@ -305,66 +305,28 @@
         + `<span class="pr-trend__n">${icon('m-comment')}${messagesIn(t)}<span class="pr-sr"> messages</span></span></a></li>`).join('');
   }
 
-  /* a meeting's crest, by the same rule as tools/build.py (course_mark) */
-  function courseMark(name) {
-    const words = (String(name).split('(')[0].match(/[A-Za-z]+/g) || []).filter(w => !['on', 'the', 'of', 'upon'].includes(w.toLowerCase()));
-    if (!words.length) return '?';
-    return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
-  }
-
-  /* the Paddock's Racing today card, read from the live page */
-  function readToday(doc) {
-    const sec = doc.querySelector('section.pd-racetoday');
-    if (!sec) return { meetings: [], finished: [], more: null };
-    const meetings = $$('.pd-racetoday__meeting', sec).map(m => ({
-      course: ($('.pd-racetoday__course b', m) || {}).textContent || '',
-      live: Boolean($('.pd-racetoday__live', m)),
-      small: (($('small', m) || {}).textContent || '').replace(/\s+/g, ' ').trim(),
-      times: $$('a.pd-racetoday__t', m).map(a => {
-        const c = a.classList;
-        return { time: (a.textContent.match(/\d\d:\d\d/) || [''])[0], href: a.getAttribute('href'), title: a.getAttribute('title') || '',
-          state: c.contains('is-done') ? 'done' : c.contains('is-live') ? 'live' : c.contains('is-next') ? 'next' : '' };
-      }).filter(t => t.time),
-    })).filter(m => m.course);
-    const finished = $$('.pd-racetoday__finished a', sec).map(a => [a.textContent.trim(), a.getAttribute('href')]);
-    const more = $('a.pd-pcard__more', sec);
-    return { meetings, finished, more: more ? [more.childNodes[0].textContent.trim(), more.getAttribute('href')] : null };
-  }
-
-  const STATE_SR = { done: ', finished', live: ', running now', next: ', next off' };
-  function todayHTML(rt) {
-    const out = rt.meetings.slice(0, 3).map(m => {
-      const liveNow = m.live || m.times.some(t => t.state === 'live');
-      const next = m.times.find(t => t.state === 'next');
-      const badge = liveNow ? '<span class="pr-live">Live</span>'
-        : next ? `<span class="pr-live pr-live--next">Next ${esc(next.time)}</span>`
-          : '<span class="pr-live pr-live--done">Finished</span>';
-      const races = (m.small.match(/(\d+) races/) || [])[1] || m.times.length;
-      const first = (m.small.match(/first (\d\d:\d\d)/) || [])[1] || (m.times[0] ? m.times[0].time : '');
-      const run = m.times.length ? Math.round(100 * m.times.filter(t => t.state === 'done').length / m.times.length) : 0;
-      const chips = m.times.map(t => `<li><a class="pr-race${t.state ? ` is-${t.state}` : ''}" href="${live(t.href)}" title="${esc(t.title)}">`
-        + `<span>${esc(t.time)}</span>${t.state === 'done' ? icon('m-check') : t.state === 'live' ? icon('m-play') : ''}`
-        + `<span class="pr-sr">${STATE_SR[t.state] || ''}</span></a></li>`).join('');
-      return `
-      <div class="pr-meet">
-        <span class="pr-meet__mark" aria-hidden="true">${esc(courseMark(m.course))}</span>
-        <p class="pr-meet__name"><b>${esc(m.course)}</b><span>${esc(races)} races · First: ${esc(first)}</span></p>
-        ${badge}
-        <span class="pr-meet__run" aria-hidden="true"><i style="width: ${run}%"></i></span>
-      </div>
-      <ol class="pr-races" aria-label="${esc(m.course)} races">${chips}</ol>`;
-    });
-    const extra = rt.meetings.slice(3);
-    if (extra.length) {
-      out.push(`<p class="pr-today__done">Also racing: ${extra.map(m => {
-        const t = m.times.find(x => x.state !== 'done') || m.times[0];
-        return `<a href="${t ? live(t.href) : `${LIVE}/races/`}">${esc(m.course)}</a>`;
-      }).join(', ')}</p>`);
+  /* today's racing, read from the racing rail (paddock/_racing_rail.html):
+     the next race off, else a race running now */
+  function readRail(root) {
+    const rr = root && (root.matches('[data-racing-rail]') ? root : $('[data-racing-rail]', root));
+    if (!rr) return null;
+    const nx = $('.rr-next__race', rr);
+    if (nx) {
+      const title = $('.rr-next__title', nx);
+      const time = (($('b', title) || {}).textContent || '').trim();
+      return { next: { time, course: title.textContent.replace(time, '').trim(), href: nx.getAttribute('href'), state: 'next' } };
     }
-    if (!rt.meetings.length) out.push('<p class="pr-today__none">No more racing today. The next card is on the racecard page.</p>');
-    if (rt.finished.length) out.push(`<p class="pr-today__done">Finished: ${rt.finished.map(([n, h]) => `<a href="${live(h)}">${esc(n)}</a>`).join(', ')}</p>`);
-    if (rt.more) out.push(`<a class="pr-card__link pr-today__more" href="${live(rt.more[1])}">${esc(rt.more[0])} <span aria-hidden="true">→</span></a>`);
-    return out.join('');
+    const on = $('.rr-race.is-live', rr);
+    if (on) {
+      return { next: { time: $('.rr-race__time', on).textContent.trim(), course: on.closest('.rr-races').dataset.label,
+        href: on.getAttribute('href'), state: 'live' } };
+    }
+    return { next: null };
+  }
+  /* the rail's links go to the live site */
+  function railHere(rr) {
+    $$('a[href]', rr).forEach(a => { a.href = live(a.getAttribute('href')); });
+    return rr;
   }
 
   /* ── painting the page ─────────────────────────────────────────────── */
@@ -518,17 +480,21 @@
 
   let todayLive = false;
   /* today's racing: the live page's once it answers; until then the capture's, if it's from today */
-  let todayData = UK_DATE.format(new Date(DATA.captured)) === UK_DATE.format(new Date()) ? DATA.today : null;
+  let todayData = UK_DATE.format(new Date(DATA.captured)) === UK_DATE.format(new Date()) ? readRail(todayBox) : null;
+  if (todayData) railHere($('[data-racing-rail]', todayBox));
   async function showToday() {
     try {
       const html = await fetchWithin(DATA.page, 'html');
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      if (!doc.querySelector('.pd-pcard')) throw new Error('not the Paddock page');
-      todayData = readToday(doc);
-      todayBox.innerHTML = todayHTML(todayData);
+      const rr = $('[data-racing-rail]', doc);
+      if (!rr) throw new Error('not the racing rail');
+      todayData = readRail(rr);
+      const el = railHere(document.importNode(rr, true));
+      todayBox.replaceChildren(el);
+      if (window.racingRail) window.racingRail(el);
       todayLive = true;
     } catch (err) {
-      /* keep a live card already shown; the capture's card is only right on the day it was taken */
+      /* keep a live rail already shown; the capture's is only right on the day it was taken */
       if (!todayLive && UK_DATE.format(new Date(DATA.captured)) !== UK_DATE.format(new Date())) {
         todayBox.innerHTML = '<p class="pr-today__none">Today’s meetings and times are on the racecard page.</p>';
       }
@@ -547,29 +513,16 @@
     const [h, m] = hhmm.split(':').map(Number);
     return Date.UTC(p.year, p.month - 1, p.day, h, m) - shift;
   }
-  function nextOff(rt) {
-    const races = rt.meetings.flatMap(m => m.times.map(t => ({ ...t, course: m.course })));
-    const next = races.filter(t => t.state === 'next').sort((a, b) => a.time.localeCompare(b.time));
-    const now = races.filter(t => t.state === 'live').sort((a, b) => b.time.localeCompare(a.time));
-    return next[0] || now[0] || null;
-  }
-  const two = n => String(n).padStart(2, '0');
-  const clockOf = ms => {
-    const s = Math.max(0, Math.ceil(ms / 1000));
-    const h = Math.floor(s / 3600);
-    return h ? `${h}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`;
-  };
   const wordsOf = ms => {
     const m = Math.max(1, Math.ceil(ms / 60000));
     if (m < 60) return `in ${m} min`;
     return m % 60 ? `in ${Math.floor(m / 60)} h ${m % 60} min` : `in ${m / 60} h`;
   };
   const offPill = $('[data-off-pill]');
-  const offBox = $('[data-off]');
   const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   const setHTML = (el, html) => { if (el && el.innerHTML !== html) el.innerHTML = html; };
   function paintOff() {
-    let n = todayData ? nextOff(todayData) : null;
+    let n = todayData ? todayData.next : null;
     let ms = n ? offAt(n.time) - Date.now() : 0;
     /* the capture can't know a race has gone off since; a long-past "next" waits for the live page */
     if (n && !todayLive && n.state === 'next' && ms < -10 * 60000) n = null;
@@ -577,7 +530,6 @@
       offPill.href = `${LIVE}/races/`;
       setHTML($('[data-off-text]', offPill), 'Today’s racecard');
       setText($('[data-off-in]', offPill), '');
-      offBox.hidden = true;
       return;
     }
     const next = n.state === 'next';
@@ -585,15 +537,6 @@
     offPill.href = live(n.href);
     setHTML($('[data-off-text]', offPill), `${next ? 'Next off' : 'Racing now'} <b>${esc(n.time)}</b> ${esc(n.course)}`);
     setText($('[data-off-in]', offPill), next ? (due ? '· due off' : `· ${wordsOf(ms)}`) : '');
-    offBox.hidden = false;
-    offBox.href = live(n.href);
-    offBox.classList.toggle('is-running', !next);
-    setText($('[data-off-k]', offBox), next ? 'Next off' : 'Racing now');
-    setHTML($('[data-off-race]', offBox), `<b>${esc(n.course)}</b> · ${esc(n.time)}`);
-    const clockEl = $('[data-off-clock]', offBox);
-    setText(clockEl, !next ? 'Live' : due ? 'Due off' : clockOf(ms));
-    clockEl.classList.toggle('is-word', !next || due);
-    setText($('[data-off-sr]', offBox), !next ? ', running now' : due ? ', due off' : `, ${wordsOf(ms)}`);
   }
   setInterval(() => { if (!document.hidden) paintOff(); }, 1000);
 
