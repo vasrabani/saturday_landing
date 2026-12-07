@@ -1,7 +1,7 @@
 /* The racing rail: today's racing in a Paddock rail (paddock/_racing_rail.html,
    paddock/racing_rail.py). A "Next off" card, the meetings as pills, the
-   chosen meeting's races one line each. Its own colours: on paper (the Tipping Ring's premium
-   pages) by default, and .rr--night on the plain pages' dark rail.
+   chosen meeting's races one line each, on the sidebar's paper
+   (paddock-sidebar.css).
    Kept byte for byte the same in the sandbox (saturday_landing). */
 
 .rr {
@@ -34,25 +34,6 @@
 .rr a { color: inherit; text-decoration: none; }
 .rr :focus-visible { outline: 2px solid var(--rr-gold); outline-offset: 2px; }
 .rr [hidden] { display: none !important; }
-
-/* On a dark rail. */
-.rr--night {
-  --rr-ink: #F2ECDF;
-  --rr-ink-2: rgb(242 236 223 / 76%);
-  --rr-ink-3: rgb(242 236 223 / 62%);
-  --rr-line: rgb(255 255 255 / 12%);
-  --rr-hover: rgb(255 255 255 / 6%);
-  --rr-gold-ink: var(--rr-gold-hi);
-  --rr-gold-wash: rgb(212 175 55 / 14%);
-  --rr-red: #FF8A7A;
-  --rr-card: #1E2331;
-  --rr-pill: transparent;
-  --rr-pill-on: var(--rr-gold);
-  --rr-pill-on-ink: #1a1407;
-}
-.rr--night .rr-pill:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 26%); }
-.rr--night .rr-pill[aria-selected="true"] .rr-pill__n { background: rgb(26 20 7 / 14%); }
-.rr--night .rr-race__state--live { background: rgb(255 138 122 / 12%); }
 
 /* ── next off ─────────────────────────────────────────────────────── */
 .rr-next {
