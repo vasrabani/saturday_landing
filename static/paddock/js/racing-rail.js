@@ -7,6 +7,8 @@
    - "Next off" counts down to the off.
    - The rail's search box ([data-rail-filter]) filters every meeting's
      races, under their meeting's name.
+   - A page that swaps in a fresh rail sets it up with
+     window.racingRail(el) (the Parade Ring does, every minute).
    Kept byte for byte the same in the sandbox (saturday_landing). */
 (function () {
   'use strict';
@@ -42,10 +44,15 @@
       el.classList.toggle('is-soon', mins <= 5);
     }
     tick();
-    setInterval(tick, 15000);
+    var timer = setInterval(function () {
+      if (!el.isConnected) clearInterval(timer);    /* a rail swapped out stops counting */
+      else tick();
+    }, 15000);
   }
 
   function setUp(rr) {
+    if (rr.hasAttribute('data-rail-ready')) return;
+    rr.setAttribute('data-rail-ready', '');
     var pills = [].slice.call(rr.querySelectorAll('.rr-pill'));
     var lists = [].slice.call(rr.querySelectorAll('.rr-races'));
     var none = rr.querySelector('.rr-none');
@@ -125,6 +132,7 @@
     }
   }
 
+  window.racingRail = setUp;
   function start() { [].forEach.call(document.querySelectorAll('[data-racing-rail]'), setUp); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

@@ -20,7 +20,7 @@ test.describe('The Parade Ring', () => {
     test('reads from the page itself: the conversations, Racing today and the members', async ({ page }) => {
       await page.goto(PARADE_RING);
       await expect(page.locator('[data-feed] .pr-post')).toHaveCount(4);
-      await expect(page.locator('.pr-meet')).toHaveCount(3);
+      await expect(page.locator('.pr-today .rr-pill')).toHaveCount(3);
       await expect(page.locator('[data-faces] .pr-member')).toHaveCount(3);
       await expect(page.locator('[data-live-text]')).toHaveText('4 conversations · 3 members');
     });
@@ -33,6 +33,18 @@ test.describe('The Parade Ring', () => {
     await expect(page.locator('[data-off-pill] [data-off-text]')).toHaveText('Next off 14:50 Southwell');
     await expect(page.locator('[data-off-pill] [data-off-in]')).toHaveText('· in 5 min');
     expect(await shownIds(page)).toEqual(recordedIds(''));
+  });
+
+  test('Racing Today is the Paddock’s racing rail: its meetings switch, its links go to the live site', async ({ page }) => {
+    await openParadeRing(page);
+    const rail = page.locator('.pr-today [data-racing-rail]');
+    await expect(rail.locator('.rr-next__title')).toHaveText('14:50 Southwell');
+    await expect(rail.locator('.rr-next__in')).toHaveText('in 5 min');
+    await rail.locator('.rr-pill', { hasText: 'Clonmel' }).click();
+    const clonmel = rail.locator('.rr-races[data-meeting="clonmel"]');
+    await expect(clonmel).toBeVisible();
+    await expect(rail.locator('.rr-races[data-meeting="southwell"]')).toBeHidden();
+    expect(await clonmel.locator('a').first().getAttribute('href')).toMatch(/^https:\/\/saturday-racing\.com\/paddock\/race\/\d+\/$/);
   });
 
   test('a click anywhere on a conversation’s card opens the conversation; its buttons stay its own', async ({ page }) => {
