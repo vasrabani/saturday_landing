@@ -215,6 +215,8 @@
     const id = Number(t.id) || 0;
     const name = a.name || 'Former member';
     const url = live(t.url);
+    /* opening it leads with the conversation, at the message the card shows */
+    const open = t.open_url ? live(t.open_url) : url;
     const staff = a.staff ? `<span class="pr-verified" title="Saturday Racing staff">${icon('m-verified')}<span class="pr-sr">Staff</span></span>` : '';
     const when = (mode === 'live' && t.last) || ago(t.at) || t.last || '';
     let tag = '';
@@ -242,7 +244,7 @@
         ? `<a role="menuitem" href="${live(t.report_url)}">${icon('m-alert')}Report</a>`
         : `<button role="menuitem" type="button" data-act="report" data-url="${url}">${icon('m-alert')}Report</button>`;
     return `
-      <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}" data-url="${url}">
+      <li class="pr-post${selected ? ' is-selected' : ''}${mine ? ' is-mine' : ''}${fresh ? ' is-new' : ''}" id="t${id}" data-id="${id}" data-author="${esc(name)}" data-url="${open}">
         <article class="pr-post__in" aria-labelledby="t${id}-name">
           ${pic ? `<img class="pr-av pr-av--photo" src="${pic}" alt="" width="54" height="54" decoding="async">` : `<span class="pr-av"${colourOf(a)} aria-hidden="true">${esc(a.initials || '?')}</span>`}
           <div class="pr-post__main">
@@ -250,7 +252,7 @@
             <p class="pr-post__text">${text}</p>
             <div class="pr-post__acts">
               ${likeHTML(t, url, likes)}
-              <a class="pr-act" href="${url}">${icon('m-comment')}<span>${esc(n ? t.replies_label : 'Reply')}</span></a>
+              <a class="pr-act" href="${open}">${icon('m-comment')}<span>${esc(n ? t.replies_label : 'Reply')}</span></a>
               ${save}
               <button class="pr-act pr-act--share" type="button" data-act="share" data-url="${url}" data-title="${esc(t.title)}">${icon('m-share')}<span>Share</span></button>
             </div>
@@ -258,7 +260,7 @@
           <div class="pr-more">
             <button class="pr-more__btn" type="button" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="More for ${mine ? 'your' : `${esc(name)}’s`} conversation">${icon('m-dots')}</button>
             <div class="pr-menu" role="menu" hidden>
-              <a role="menuitem" href="${url}">${icon('m-message')}Open the conversation</a>
+              <a role="menuitem" href="${open}">${icon('m-message')}Open the conversation</a>
               <button role="menuitem" type="button" data-act="copy" data-url="${url}">${icon('m-copy')}Copy link</button>
               ${own}
             </div>
@@ -540,7 +542,7 @@
   }
   setInterval(() => { if (!document.hidden) paintOff(); }, 1000);
 
-  async function older() {
+  async function older(quietly = false) {
     moreBtn.setAttribute('aria-busy', 'true');
     try {
       const res = await load({ ...state }, shown.page + 1);
@@ -553,7 +555,7 @@
       shown.sig = '';
       moreBox.hidden = !shown.more;
       caught.hidden = shown.more;
-      if (fresh[0]) $(`#t${Number(fresh[0].id)} .pr-post__name`).focus();
+      if (fresh[0] && !quietly) $(`#t${Number(fresh[0].id)} .pr-post__name`).focus();
     } catch (err) {
       toast('Couldn’t load more just now. Try again in a moment.');
     } finally { moreBtn.removeAttribute('aria-busy'); }
@@ -561,6 +563,35 @@
 
   /* every minute while the page is in view; at once when it comes back */
   let timer = 0;
+  /* ── the way back ──────────────────────────────────────────────────────
+     Opening a conversation keeps the feed's place (the address, how far it
+     was read, how many pages were loaded, the card) for this tab. Coming
+     back to it (Back, or the conversation's "Back to the Parade Ring"),
+     the feed loads as far as it had and the card is put back in view,
+     marked for a moment. A page the browser kept whole needs none of it. */
+  const PLACE = 'pr:place';
+  function rememberPlace(card) {
+    try {
+      sessionStorage.setItem(PLACE, JSON.stringify({ href: location.href, y: Math.round(scrollY), page: shown.page,
+        id: Number(card && card.dataset.id) || 0, at: Date.now() }));
+    } catch (err) { /* private windows may refuse: the way back still works, from the top */ }
+  }
+  async function comeBack() {
+    let place = null;
+    try { place = JSON.parse(sessionStorage.getItem(PLACE) || 'null'); } catch (err) { place = null; }
+    const nav = (performance.getEntriesByType?.('navigation') || [])[0];
+    const back = (nav && nav.type === 'back_forward') || sessionStorage.getItem('pr:back') === '1';
+    try { sessionStorage.removeItem('pr:back'); } catch (err) { /* nothing to undo */ }
+    if (!place || !back || place.href !== location.href || Date.now() - place.at > 30 * 60000) return;
+    for (let i = 1; i < place.page && shown.more && !(place.id && $(`#t${place.id}`)); i += 1) await older(true);
+    const card = place.id && $(`#t${place.id}`);
+    if (card) {
+      card.scrollIntoView({ block: 'center' });
+      card.classList.add('is-back');
+      setTimeout(() => card.classList.remove('is-back'), 2400);
+    } else scrollTo(0, place.y);
+  }
+
   async function tick() {
     clearTimeout(timer);
     if (!document.hidden) await Promise.all([show(true), showToday()]);
@@ -785,9 +816,12 @@
     const card = e.target.closest('.pr-post[data-url]');
     if (card && !e.target.closest('a, button, input, label, [role="menu"]') && !String(window.getSelection?.() || '').trim()) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(card.dataset.url, '_blank', 'noopener');
-      else window.location.href = card.dataset.url;
+      else { rememberPlace(card); window.location.href = card.dataset.url; }
       return;
     }
+    /* a link into a conversation from a card: the place is kept for the way back */
+    const into = e.target.closest('.pr-post a[href]');
+    if (into && !(e.ctrlKey || e.metaKey || e.shiftKey) && /[?&]from=parade-ring/.test(into.getAttribute('href') || '')) rememberPlace(into.closest('.pr-post'));
     const act = e.target.closest('[data-act]');
     if (!act) return;
     switch (act.dataset.act) {
@@ -949,5 +983,5 @@
   if (!plain(state)) show(false, false);
   paintOff();
   animT = setTimeout(() => feed.removeAttribute('data-anim'), 1400);
-  tick();
+  tick().then(comeBack, comeBack);
 })();

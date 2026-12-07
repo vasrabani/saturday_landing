@@ -73,8 +73,8 @@ body.pd .pd-shell {
   --pp-gold-text: var(--pp-gold-ink);
   --pp-rest: 0 1px 2px rgb(17 21 31 / 6%), 0 18px 40px -28px rgb(17 21 31 / 28%);
 }
-/* The hero keeps the night. */
-body.pd .pp-hero {
+/* The hero, and the race bar it folds into, keep the night. */
+body.pd .pp-hero, body.pd .pp-racebar {
   --pp-black: #0B0B0F;
   --pp-navy: var(--pk-navy);
   --pp-ring: rgb(212 175 55 / 38%);
@@ -831,6 +831,342 @@ body.pd .pd-tab__n { opacity: 1; margin-left: 6px; }
   .pp-compose { padding: 5px 5px 5px 14px; }
   .pp-compose .pp-btn { padding: 0 14px; font-size: 12.5px; }
   .pd-msg { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TWO WAYS IN (body[data-layout], set by tipping-ring.js)
+   "field": the race leads, as above. "talk": the conversation leads.
+   The hero folds into the race bar (the race, where it stands, the
+   winner, the way between the two, the overview on request), the
+   conversation takes the middle at a reading size, and the race's
+   insights sit on the right.
+   ═══════════════════════════════════════════════════════════════ */
+body.pd:not([data-layout="talk"]) :is(.pp-racebar, .pp-insights, .pp-fox__more, .pp-join) { display: none; }
+body.pd[data-layout="talk"] .pp-chat__open { display: none; }
+
+/* ── THE RACE BAR ── the hero's night, at a third of its height. */
+.pp-racebar {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 12px;
+  padding: 18px 26px 16px;
+  border-radius: 20px;
+  background: var(--pp-deep);
+  box-shadow: inset 0 0 0 1px var(--pp-ring), 0 0 0 1px rgb(212 175 55 / 6%), var(--pp-rest);
+  overflow: clip;
+  color: #fff;
+}
+.pp-racebar__art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(62%, 760px);
+  background: url("../img/hero-dusk.webp") 70% 44% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 55%) 40%, #000 100%);
+          mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 55%) 40%, #000 100%);
+  opacity: .6;
+}
+.pp-racebar__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.pp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+  color: #fff;
+  font: 600 13.5px/1 var(--pd-sans);
+  text-decoration: none;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.pp-back svg { width: 18px; height: 18px; color: var(--pp-gold); }
+.pp-back:hover { background: rgb(212 175 55 / 16%); box-shadow: inset 0 0 0 1px var(--pp-gold); }
+.pp-back:focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 2px; }
+.pp-racebar__kicker { margin: 0; font: 700 12px/1 var(--pd-cond); letter-spacing: .22em; text-transform: uppercase; color: var(--pp-gold); }
+.pp-racebar__main { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.pp-racebar__title { min-width: 0; }
+.pp-racebar .pd-chanhead__title {
+  margin: 0;
+  font: 700 clamp(28px, 2.6vw, 38px)/1.05 var(--pd-serif);
+  letter-spacing: -.005em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 3px 18px rgb(0 0 0 / 50%);
+}
+.pp-racebar .pd-chanhead__title span { margin-left: 12px; color: var(--pp-gold); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .pp-racebar .pd-chanhead__title span {
+    background: linear-gradient(180deg, #f8e8a8 0%, #D4AF37 62%, #b8921d 100%);
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.pp-racebar__sub { order: 2; margin: 6px 0 0; overflow: hidden; font-size: 14.5px; line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; color: var(--pp-white-2); }
+.pp-racebar__title { display: flex; flex-direction: column; }
+/* Where the race stands: the countdown, off, the result, abandoned. */
+.pp-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin: 2px 0 0;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(5 7 12 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+  font: 700 13px/1 var(--pd-cond);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pp-state svg { width: 16px; height: 16px; }
+.pp-state--result { background: rgb(31 122 58 / 88%); box-shadow: inset 0 0 0 1px rgb(120 220 150 / 45%); }
+.pp-state--abandoned { background: rgb(120 30 22 / 85%); }
+/* The winner, once the result is in: a gold strip. */
+.pp-winner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgb(212 175 55 / 22%), rgb(212 175 55 / 6%));
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 42%);
+  font-size: 15px;
+  color: #fff;
+}
+.pp-winner svg { width: 20px; height: 20px; color: var(--pp-gold); }
+.pp-winner__label { font: 700 11.5px/1 var(--pd-cond); letter-spacing: .2em; text-transform: uppercase; color: var(--pp-gold); }
+.pp-winner b { font: 700 18px/1.1 var(--pd-serif); }
+.pp-winner__sp { font: 700 15px/1 var(--pd-cond); letter-spacing: .06em; color: var(--pp-gold); }
+.pp-winner__fox { margin-left: auto; font-size: 13px; color: var(--pp-white-2); }
+.pp-winner__fox.is-won { color: #8fe0a8; font-weight: 600; }
+.pp-winner--void { background: rgb(255 255 255 / 6%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%); color: var(--pp-white-2); }
+/* The way between the two, and the overview. */
+.pp-racebar__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.pp-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(5 7 12 / 70%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%); }
+.pp-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--pp-white-2);
+  font: 700 14px/1 var(--pd-sans);
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.pp-switch button:hover { color: #fff; }
+.pp-switch button[aria-pressed="true"] { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+.pp-switch b { min-width: 20px; padding: 3px 6px; border-radius: 999px; background: rgb(255 255 255 / 12%); font-size: 12px; text-align: center; }
+.pp-switch button[aria-pressed="true"] b { background: rgb(26 20 7 / 14%); }
+.pp-overview {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--pp-white-2);
+  font: 600 13.5px/1 var(--pd-sans);
+  cursor: pointer;
+}
+.pp-overview:hover { color: #fff; }
+.pp-overview .pp-points__chev { transition: rotate .25s var(--pp-ease); }
+.pp-overview[aria-expanded="true"] .pp-points__chev { rotate: 180deg; }
+:is(.pp-switch button, .pp-overview):focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 2px; }
+
+/* ── THE PAGE, the talk leading ── the bar across, the overview under
+   it when asked for, then the rail, the conversation and the insights. */
+body.pd[data-layout="talk"] .pd-shell {
+  grid-template-columns: 248px minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "bar  bar  bar"
+    "hero hero hero"
+    "rail chat field";
+}
+body.pd[data-layout="talk"] .pp-racebar { grid-area: bar; }
+body.pd[data-layout="talk"]:not([data-overview]) .pp-hero,
+body.pd[data-layout="talk"] :is(.pd-shell > .pd-offbar, .pd-tabs) { display: none; }
+/* the overview: the hero, without the course and kicker the bar carries */
+body.pd[data-layout="talk"] .pp-hero :is(.pd-kicker, .pp-hero__sub) { display: none; }
+body.pd[data-layout="talk"] .pp-hero { padding-top: 22px; animation: pp-rise .4s var(--pp-ease) both; }
+/* the conversation: the full height of the window, its own scroll, the box always in reach */
+body.pd[data-layout="talk"] .pd-chat {
+  position: sticky;
+  top: calc(var(--pd-top-h) + 12px);
+  align-self: start;
+  height: calc(100dvh - var(--pd-top-h) - 24px);
+  min-height: 480px;
+  max-height: none;
+}
+body.pd[data-layout="talk"] .pd-stream { flex: 1 1 auto; min-height: 0; max-height: none; }
+/* read at a comfortable size, on a comfortable measure */
+body.pd[data-layout="talk"] .pd-msg { padding-left: 28px; padding-right: 28px; }
+body.pd[data-layout="talk"] .pd-msg__text { max-width: 68ch; font-size: 16.5px; line-height: 1.62; }
+body.pd[data-layout="talk"] .pd-msg__name { font-size: 15.5px; }
+body.pd[data-layout="talk"] .pd-chat .pd-tipcard { max-width: 620px; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 14px; padding: 16px 18px; }
+body.pd[data-layout="talk"] .pd-chat .pd-tipcard__silk { width: 48px; height: 48px; font-size: 20px; }
+body.pd[data-layout="talk"] .pd-chat .pd-tipcard__horse { font-size: 19px; }
+body.pd[data-layout="talk"] .pd-chat .pd-tipcard__price { font-size: 26px; }
+body.pd[data-layout="talk"] .pd-chat .pd-tipcard__sub { display: block; }
+body.pd[data-layout="talk"] .pp-points { padding-left: 28px; padding-right: 28px; }
+body.pd[data-layout="talk"] .pp-chat__head { padding: 20px 28px 0; }
+body.pd[data-layout="talk"] .pp-chat__tabs { margin-left: 28px; margin-right: 28px; }
+body.pd[data-layout="talk"] .pd-compose { padding: 12px 28px 20px; }
+body.pd[data-layout="talk"] .pp-welcome { margin-left: 28px; margin-right: 28px; }
+.pp-join { display: grid; gap: 2px; margin: 0 0 10px; text-align: center; }
+.pp-join b { font: 700 15px/1.2 var(--pd-sans); color: var(--pp-strong); }
+.pp-join span { font-size: 13.5px; color: var(--pp-white-3); }
+/* with no messages yet the welcome asks; the join line would say it twice */
+body.pd .pd-chat:has(.pp-welcome) .pp-join { display: none; }
+/* the race leading, on a wide screen: the room's head offers the talk */
+.pp-chat__open {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--pp-ring);
+  color: var(--pp-gold-text);
+  cursor: pointer;
+}
+.pp-chat__open svg { width: 16px; height: 16px; }
+.pp-chat__open:focus-visible { outline: 2px solid var(--pp-gold-ink); outline-offset: 2px; }
+.pp-chat__head h2 { white-space: nowrap; }
+.pp-chat__head .pp-live { margin-left: auto; }
+/* a runner's finishing place, beside its name, once the result is in */
+.pp-badge--pos { background: var(--pp-glass-2); color: var(--pp-strong); }
+.pp-badge--pos.is-win { background: var(--pp-gold-metal); color: #1a1407; }
+.pp-chat__open:hover { background: rgb(212 175 55 / 14%); }
+.pp-chat__head { gap: 12px; }
+@media (max-width: 1439px) { .pp-chat__open { display: none; } }
+
+/* ── THE INSIGHTS ── the right-hand column while the talk leads. */
+body.pd[data-layout="talk"] .pd-race :is(.pd-field, .pd-panel-card) { display: none; }
+body.pd[data-layout="talk"] .pd-race {
+  position: sticky;
+  top: calc(var(--pd-top-h) + 12px);
+  align-self: start;
+  max-height: calc(100dvh - var(--pd-top-h) - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+body.pd[data-layout="talk"] .pd-race__scroll { display: grid; gap: 16px; }
+.pd-race section.pp-insights { padding: 18px 18px 16px; background: var(--pp-card); }
+.pp-insights__head h2 { margin: 0 0 14px; font: 700 19px/1 var(--pd-serif); letter-spacing: .05em; text-transform: uppercase; color: var(--pp-strong); }
+.pp-insights__list { display: grid; gap: 2px; margin: 0 0 14px; padding: 0; list-style: none; }
+.pp-insights__list li { display: grid; grid-template-columns: 34px 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 10px; }
+.pp-insights__list li.is-first { background: var(--pp-gold-wash); box-shadow: inset 0 0 0 1px var(--pp-gold-line); }
+.pp-insights__pos { font: 700 14px/1 var(--pd-cond); letter-spacing: .04em; text-align: center; color: var(--pp-ink-3); }
+.is-first .pp-insights__pos { color: var(--pp-gold-ink); }
+.pp-silk { width: 36px; height: 36px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--pp-rule); object-fit: contain; }
+.pp-silk--none { display: block; background: var(--pp-glass-2); }
+.pp-insights__who { min-width: 0; display: grid; gap: 3px; }
+.pp-insights__who :is(a, b) { overflow: hidden; font: 700 15px/1.2 var(--pd-sans); white-space: nowrap; text-overflow: ellipsis; color: var(--pp-strong); text-decoration: none; }
+.pp-insights__who a:hover { text-decoration: underline; text-decoration-color: var(--pp-gold); }
+.pp-insights__who small { overflow: hidden; font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; color: var(--pp-ink-3); }
+.pp-insights__price { font: 700 16px/1 var(--pd-cond); letter-spacing: .03em; color: var(--pp-strong); }
+.pp-insights__facts { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 0 0 16px; padding: 12px 4px 0; border-top: 1px solid var(--pp-rule); font-size: 13.5px; }
+.pp-insights__facts dt { color: var(--pp-ink-3); }
+.pp-insights__facts dd { margin: 0; font-weight: 700; text-align: right; color: var(--pp-strong); }
+.pp-insights .pp-label { margin-bottom: 6px; color: var(--pp-ink-3); }
+.pd-race .pp-insights__go { width: 100%; min-height: 42px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--pp-gold); color: var(--pp-ink); }
+.pd-race .pp-insights__go:hover { background: var(--pp-gold-wash); }
+/* Mr Fox's view, beside the talk: a few lines, the rest on request */
+body.pd[data-layout="talk"] .pp-fox { grid-template-columns: 44px minmax(0, 1fr); gap: 10px 14px; padding: 16px; }
+body.pd[data-layout="talk"] .pp-fox img { width: 44px; height: 44px; }
+body.pd[data-layout="talk"] .pp-fox__text { font-size: 15px; line-height: 1.5; }
+body.pd[data-layout="talk"] .pp-fox:not(.is-open) .pp-fox__text { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+body.pd[data-layout="talk"] .pp-fox__pick { grid-column: 1 / -1; justify-items: start; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--pp-ring-soft); text-align: left; }
+body.pd[data-layout="talk"] .pp-fox__pick b { font-size: 26px; }
+.pp-fox__more { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--pp-gold-text); font: 700 13px/1.4 var(--pd-sans); cursor: pointer; }
+.pp-fox__more:hover { text-decoration: underline; }
+
+@media (min-width: 1500px) {
+  body.pd[data-layout="talk"] .pd-shell { grid-template-columns: 248px minmax(0, 1fr) 392px; }
+}
+/* Narrower: the conversation beside the rail; the insights are the
+   Race field's, a press away. */
+@media (max-width: 1439px) {
+  body.pd[data-layout="talk"] .pd-shell {
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-areas:
+      "bar  bar"
+      "hero hero"
+      "rail main";
+  }
+  body.pd[data-layout="talk"] .pd-msg__text { font-size: 16px; }
+}
+/* Phone: one column; the bar stacks, the switch fills its row. */
+@media (max-width: 859px) {
+  body.pd[data-layout="talk"] .pd-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "bar"
+      "hero"
+      "main";
+  }
+  /* one grid: the way back and where the race stands, the race, the
+     winner, then the switch with the overview beside it as a button */
+  .pp-racebar {
+    grid-template-columns: auto minmax(0, 1fr) 46px;
+    grid-template-areas:
+      "back  state state"
+      "title title title"
+      "win   win   win"
+      "sw    sw    over";
+    gap: 10px 8px;
+    padding: 12px 14px 14px;
+    border-radius: 18px;
+  }
+  .pp-racebar__top, .pp-racebar__main, .pp-racebar__foot { display: contents; }
+  .pp-racebar__kicker { display: none; }
+  .pp-back { grid-area: back; justify-self: start; }
+  .pp-state { grid-area: state; justify-self: end; margin: 0; padding: 0 11px; font-size: 11.5px; }
+  .pp-racebar__title { grid-area: title; }
+  .pp-winner { grid-area: win; padding: 9px 12px; }
+  .pp-switch { grid-area: sw; }
+  .pp-overview { grid-area: over; justify-content: center; width: 46px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%); }
+  .pp-overview span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pp-racebar__art { width: 80%; opacity: .45; }
+  .pp-racebar .pd-chanhead__title { font-size: clamp(26px, 8vw, 32px); }
+  .pp-racebar__sub { margin-top: 4px; font-size: 13.5px; }
+  .pp-winner b { font-size: 17px; }
+  .pp-winner__fox { flex-basis: 100%; margin-left: 0; }
+  .pp-switch { display: flex; min-width: 0; }
+  .pp-switch button { flex: 1; justify-content: center; padding: 0 10px; white-space: nowrap; }
+  .pp-back { max-width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; }
+  .pp-back svg { flex: none; }
+  /* the bar names the room; its own head would say it again */
+  body.pd[data-layout="talk"] .pp-chat__head { display: none; }
+  body.pd[data-layout="talk"] .pd-chat { top: 8px; height: calc(100dvh - 16px); min-height: 420px; }
+  body.pd[data-layout="talk"] .pd-msg { padding-left: 16px; padding-right: 16px; }
+  body.pd[data-layout="talk"] :is(.pp-points, .pd-compose) { padding-left: 14px; padding-right: 14px; }
+  body.pd[data-layout="talk"] .pp-chat__head { padding: 16px 14px 0; }
+  body.pd[data-layout="talk"] .pp-chat__tabs { margin-left: 14px; margin-right: 14px; }
+  body.pd[data-layout="talk"] .pp-welcome { margin-left: 14px; margin-right: 14px; }
+  body.pd[data-layout="talk"] .pd-chat .pd-tipcard { grid-template-columns: 40px minmax(0, 1fr) auto; padding: 12px 14px; }
+  body.pd[data-layout="talk"] .pd-chat .pd-tipcard__silk { width: 40px; height: 40px; }
+  body.pd[data-layout="talk"] .pd-chat .pd-tipcard__horse { font-size: 17px; }
+  body.pd[data-layout="talk"] .pd-chat .pd-tipcard__price { font-size: 22px; }
+  .pp-join { display: none; }
 }
 
 /* ── MOTION ── for readers who have not asked for less: the dusk lights

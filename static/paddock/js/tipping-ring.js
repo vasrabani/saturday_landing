@@ -210,7 +210,10 @@
       if (h2) { h2.textContent = ''; h2.appendChild(el('i', 'pp-star')); h2.appendChild(document.createTextNode('The field')); h2.appendChild(el('span', 'pp-field__count', runners.length + ' runner' + (runners.length === 1 ? '' : 's') + ' · ' + nr + ' non-runner' + (nr === 1 ? '' : 's'))); }
       var tipsP = fieldHead.querySelector('p'); if (tipsP) tipsP.classList.add('pp-hidden');
       var sort = el('div', 'pp-sort'); sort.setAttribute('role', 'group'); sort.setAttribute('aria-label', 'Order of the field');
-      [['card', 'Card order'], ['market', 'Market'], ['tips', 'Paddock tips']].forEach(function (o, i) {
+      /* once the result is in, the field reads in finishing order first */
+      var posOf = function (r) { return +r.getAttribute('data-pos') || 0; };
+      var hasResult = runners.some(posOf);
+      (hasResult ? [['result', 'Result']] : []).concat([['card', 'Card order'], ['market', 'Market'], ['tips', 'Paddock tips']]).forEach(function (o, i) {
         var b = el('button', null, o[1]); b.type = 'button'; b.setAttribute('data-order', o[0]); b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); sort.appendChild(b);
       });
       fieldHead.appendChild(sort);
@@ -218,6 +221,7 @@
         $$('button', sort).forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-order') === by ? 'true' : 'false'); });
         var before = runners.map(function (r) { return r.getBoundingClientRect().top; });
         runners.slice().sort(function (p, q) {
+          if (by === 'result') return ((posOf(p) || 99) - (posOf(q) || 99)) || (p.ppPrice - q.ppPrice) || (p.ppOrder - q.ppOrder);
           if (by === 'market') return (p.ppPrice - q.ppPrice) || (p.ppOrder - q.ppOrder);
           if (by === 'tips') return (tipsOf(q) - tipsOf(p)) || (p.ppPrice - q.ppPrice) || (p.ppOrder - q.ppOrder);
           return p.ppOrder - q.ppOrder;
@@ -229,8 +233,9 @@
         var b = e.target.closest('button[data-order]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
         reorder(b.getAttribute('data-order'), true);
       });
-      /* The room opens on the market, the favourite first. */
-      if (market.length > 1) reorder('market', false);
+      /* The room opens on the result once it's in, else on the market, the favourite first. */
+      if (hasResult) reorder('result', false);
+      else if (market.length > 1) reorder('market', false);
       var cols = el('div', 'pp-cols'); cols.setAttribute('aria-hidden', 'true');
       ['No.', 'Horse · Jockey · Trainer', 'Form', 'OR', 'Odds', 'Paddock tips'].forEach(function (c) { cols.appendChild(el('span', null, c)); });
       list.parentNode.insertBefore(cols, list);
@@ -245,6 +250,7 @@
         var name = r.querySelector('.pd-runner__name'), jt = r.querySelector('.pd-runner__jt');
         var d = function (k) { return (r.getAttribute('data-' + k) || '').trim(); };
         var after = name;
+        if (posOf(r) && name) { var ps = el('span', 'pp-badge pp-badge--pos' + (posOf(r) === 1 ? ' is-win' : ''), ordinal(posOf(r))); name.parentNode.insertBefore(ps, after.nextSibling); after = ps; }
         if (r === foxRow && name) { var fx = el('span', 'pp-badge pp-badge--fox', 'Fox’s pick'); name.parentNode.insertBefore(fx, after.nextSibling); after = fx; }
         var m = /-(fr|gb|usa|ger|ity|aus|nz|jpn|can|spa|arg|bra|chi|uru|za)\/?$/i.exec(name ? (name.getAttribute('href') || '') : '');
         if (m && name) { var fl = el('span', 'pp-badge', m[1].toUpperCase()); name.parentNode.insertBefore(fl, after.nextSibling); after = fl; }
@@ -304,6 +310,191 @@
     var streamEl = $('#pd-stream'); if (streamEl) streamEl.parentNode.insertBefore(tipsNone, streamEl.nextSibling);
     showIn('chat');
     chat.insertBefore(chatHead, chat.firstChild); chat.insertBefore(ctabs, chatHead.nextSibling);
+    /* ── TWO WAYS IN ── the same room, led by the race or by its talk.
+       The conversation leads once the race has gone, and for anyone who
+       came for it: a Parade Ring card (?from=parade-ring), a message's own
+       link (#m-<id>, which paddock.js takes off the address and marks as
+       body[data-arrived]), ?view=chat. The race leads before the off for
+       everyone else (the Tipping Ring, the racecard, ?view=field, #tip).
+       Leading with the talk, the hero folds into a race bar (the race,
+       where it stands, the winner once it's in, the way between the two),
+       the conversation takes the middle and the race's insights the right;
+       the full overview opens from the bar. Only the layout changes. */
+    var body = document.body, ask = new URLSearchParams(location.search);
+    var stage = body.getAttribute('data-stage') || 'open';   // no race yet: led by the race, as before
+    var viewAsked = ask.get('view');
+    var layout = viewAsked === 'chat' ? 'talk' : viewAsked === 'field' ? 'field'
+      : location.hash === '#tip' ? 'field'
+      : (stage !== 'open' || ask.get('from') === 'parade-ring' || body.hasAttribute('data-arrived') || /^#(m|report)-\d+$/.test(location.hash)) ? 'talk' : 'field';
+    function ordinal(n) { n = +n; var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+    function svgUse(id) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('aria-hidden', 'true'); var u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + id); s.appendChild(u); return s; }
+    var placed = runners.filter(function (r) { return +r.getAttribute('data-pos') > 0; })
+      .sort(function (a, b) { return +a.getAttribute('data-pos') - +b.getAttribute('data-pos'); });
+    var winners = placed.filter(function (r) { return r.getAttribute('data-pos') === '1'; });
+    var spOf = function (r) { return r.getAttribute('data-sp') || priceOf(r); };
+    var silkOf = function (r) { var s = r.querySelector('img.pd-runner__silk'); if (!s) return el('span', 'pp-silk pp-silk--none'); var c = s.cloneNode(); c.className = 'pp-silk'; c.alt = ''; return c; };
+    var result = stage === 'result' && winners.length > 0;
+    /* where the Fox's pick finished, said once */
+    var foxFinish = foxRow && result ? (foxRow.getAttribute('data-pos') === '1' ? 'won'
+      : +foxRow.getAttribute('data-pos') ? 'finished ' + ordinal(foxRow.getAttribute('data-pos')) : 'was unplaced') : '';
+
+    /* The race bar. */
+    var bar = el('section', 'pp-racebar'); bar.setAttribute('aria-label', 'The race');
+    var barArt = el('div', 'pp-racebar__art'); barArt.setAttribute('aria-hidden', 'true'); bar.appendChild(barArt);
+    var barTop = el('div', 'pp-racebar__top');
+    var back = $('.pd-backlink');
+    if (back) { back.className = 'pp-back'; barTop.appendChild(back); }
+    var dayText = kicker ? (kicker.textContent.split('·')[1] || '').trim() : '';
+    barTop.appendChild(el('p', 'pp-racebar__kicker', (stage === 'open' ? 'Race chat' : 'Race discussion') + (dayText ? ' · ' + dayText : '')));
+    bar.appendChild(barTop);
+    var barMain = el('div', 'pp-racebar__main'), barTitle = el('div', 'pp-racebar__title');
+    if (raceName) barTitle.appendChild(el('p', 'pp-racebar__sub', raceName));
+    barMain.appendChild(barTitle);
+    var stateEl = el('p', 'pp-state pp-state--' + stage);
+    function paintState() {
+      stateEl.className = 'pp-state pp-state--' + stage; stateEl.textContent = '';
+      if (stage === 'open') {
+        var clock = $('[data-countdown][data-off]'), at = clock ? Date.parse(clock.getAttribute('data-off')) : NaN;
+        var mins = isNaN(at) ? NaN : Math.round((at - Date.now()) / 60000);
+        stateEl.appendChild(el('i', 'pp-dot'));
+        stateEl.appendChild(document.createTextNode(isNaN(mins) ? 'Off at ' + time : mins <= 0 ? 'Due off' : mins < 60 ? 'Off in ' + mins + ' min' : 'Off at ' + time));
+      } else if (stage === 'off') { stateEl.appendChild(el('i', 'pp-dot pp-dot--red')); stateEl.appendChild(document.createTextNode('They’re off · tips locked')); }
+      else if (stage === 'result') { stateEl.appendChild(svgUse('i-check')); stateEl.appendChild(document.createTextNode('Result confirmed')); }
+      else stateEl.appendChild(document.createTextNode('Abandoned · tips void'));
+    }
+    paintState();
+    if (stage === 'open') setInterval(paintState, 15000);
+    document.addEventListener('paddock:off', function () { if (stage === 'open') { stage = 'off'; paintState(); } });
+    barMain.appendChild(stateEl);
+    bar.appendChild(barMain);
+    if (result) {
+      var won = el('p', 'pp-winner');
+      won.appendChild(svgUse('i-rosette'));
+      won.appendChild(el('span', 'pp-winner__label', winners.length > 1 ? 'Dead heat' : 'Winner'));
+      var wn = el('b'); wn.textContent = winners.map(nameOf).join(' & '); won.appendChild(wn);
+      if (winners.length === 1 && spOf(winners[0])) won.appendChild(el('span', 'pp-winner__sp', spOf(winners[0])));
+      if (foxFinish) won.appendChild(el('span', 'pp-winner__fox' + (foxFinish === 'won' ? ' is-won' : ''), foxFinish === 'won' ? 'Mr Fox called it' : 'Mr Fox’s pick ' + foxFinish));
+      bar.appendChild(won);
+    } else if (stage === 'abandoned') {
+      bar.appendChild(el('p', 'pp-winner pp-winner--void', 'This race was abandoned. Every tip on it is void.'));
+    }
+    var barFoot = el('div', 'pp-racebar__foot');
+    var sw = el('div', 'pp-switch'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Show');
+    var convBtn = el('button', null, 'Conversation '), convN = el('b'); convBtn.type = 'button'; convBtn.setAttribute('data-layout', 'talk'); convBtn.appendChild(convN);
+    var fieldBtn = el('button', null, 'Race field '), fieldN = el('b', null, String(runners.filter(function (r) { return !r.classList.contains('is-nr'); }).length));
+    fieldBtn.type = 'button'; fieldBtn.setAttribute('data-layout', 'field'); fieldBtn.appendChild(fieldN);
+    sw.appendChild(convBtn); sw.appendChild(fieldBtn); barFoot.appendChild(sw);
+    var overBtn = el('button', 'pp-overview'); overBtn.type = 'button'; overBtn.setAttribute('aria-expanded', 'false');
+    hero.id = hero.id || 'pp-overview'; overBtn.setAttribute('aria-controls', hero.id);
+    overBtn.appendChild(el('span', null, 'Race overview')); overBtn.appendChild(el('i', 'pp-points__chev'));
+    barFoot.appendChild(overBtn);
+    bar.appendChild(barFoot);
+    shell.insertBefore(bar, hero);
+    var paintConv = function () { convN.textContent = tabN.chat.textContent; };
+    paintConv();
+    if (msgList) new MutationObserver(paintConv).observe(msgList, { childList: true });
+
+    /* The insights, on the right while the talk leads: the result (or the
+       market before it), where the Fox's pick and the Paddock's tips
+       stand, and the way to the full field. */
+    var ins = el('section', 'pp-insights'); ins.setAttribute('aria-label', result ? 'The result' : 'Race insights');
+    var insHead = el('header', 'pp-insights__head'), insH = el('h2');
+    insH.appendChild(el('i', 'pp-star')); insH.appendChild(document.createTextNode(result ? 'The result' : stage === 'abandoned' ? 'Abandoned' : 'Race insights'));
+    insHead.appendChild(insH); ins.appendChild(insHead);
+    var rows = result ? placed.slice(0, Math.max(3, winners.length)) : market.slice(0, 4);
+    if (rows.length) {
+      ins.appendChild(el('p', 'pp-label', result ? 'Placings' : 'Top of the market'));
+      var ol = el('ol', 'pp-insights__list');
+      rows.forEach(function (r, i) {
+        var li = el('li', result && r.getAttribute('data-pos') === '1' ? 'is-first' : null);
+        li.appendChild(el('span', 'pp-insights__pos', result ? ordinal(r.getAttribute('data-pos')) : String(i + 1)));
+        li.appendChild(silkOf(r));
+        var who = el('span', 'pp-insights__who'), nm = r.querySelector('.pd-runner__name');
+        var name = nm && nm.href ? el('a', null, nameOf(r)) : el('b', null, nameOf(r)); if (nm && nm.href) name.href = nm.href;
+        who.appendChild(name);
+        var bits = [jockeyOf(r), tipsOf(r) ? tipsOf(r) + (tipsOf(r) === 1 ? ' Paddock tip' : ' Paddock tips') : ''].filter(Boolean);
+        if (r === foxRow) bits.unshift('Fox’s pick');
+        who.appendChild(el('small', null, bits.join(' · '))); li.appendChild(who);
+        li.appendChild(el('span', 'pp-insights__price', result ? spOf(r) : priceOf(r)));
+        ol.appendChild(li);
+      });
+      ins.appendChild(ol);
+    }
+    var facts = el('dl', 'pp-insights__facts');
+    var fact = function (k, v) { if (v === '' || v == null) return; facts.appendChild(el('dt', null, k)); facts.appendChild(el('dd', null, v)); };
+    fact('Paddock tips', String(tipsN));
+    if (result) fact('Tips on the winner', String(winners.reduce(function (n, r) { return n + tipsOf(r); }, 0)));
+    if (foxRow) fact('Mr Fox’s pick', nameOf(foxRow) + (foxFinish ? ' · ' + foxFinish : ' · ' + priceOf(foxRow)));
+    if (facts.children.length) ins.appendChild(facts);
+    var toField = el('button', 'pp-btn pp-btn--ghost pp-insights__go', result ? 'Full result and field' : 'The full field'); toField.type = 'button';
+    toField.addEventListener('click', function () { setLayout('field', true); });
+    ins.appendChild(toField);
+    if (scroll) scroll.insertBefore(ins, scroll.firstChild);
+    /* the Fox's words fold to a few lines beside the talk */
+    var foxBox = $('.pp-fox', race);
+    if (foxBox) {
+      var moreText = foxBox.classList.contains('pp-fox--market') ? 'Read more' : 'Read Mr Fox’s view';
+      var more = el('button', 'pp-fox__more', moreText); more.type = 'button'; more.setAttribute('aria-expanded', 'false');
+      more.addEventListener('click', function () { var open = !foxBox.classList.contains('is-open'); foxBox.classList.toggle('is-open', open); more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Show less' : moreText; });
+      $('.pp-fox__body', foxBox).appendChild(more);
+    }
+
+    /* Beside the room's head (wide screens, the race leading): the way to the talk. */
+    var bigger = el('button', 'pp-chat__open'); bigger.type = 'button';
+    bigger.setAttribute('aria-label', 'Open the conversation'); bigger.title = 'Open the conversation';
+    var ex = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ex.setAttribute('viewBox', '0 0 24 24'); ex.setAttribute('aria-hidden', 'true');
+    var exP = document.createElementNS('http://www.w3.org/2000/svg', 'path'); exP.setAttribute('d', 'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7');
+    exP.setAttribute('fill', 'none'); exP.setAttribute('stroke', 'currentColor'); exP.setAttribute('stroke-width', '2'); exP.setAttribute('stroke-linecap', 'round'); exP.setAttribute('stroke-linejoin', 'round');
+    ex.appendChild(exP); bigger.appendChild(ex);
+    bigger.addEventListener('click', function () { setLayout('talk', true); });
+    chatHead.appendChild(bigger);
+
+    /* "Join the conversation", over the message box while the talk leads. */
+    var compose = $('.pd-compose', chat);
+    if (compose) {
+      var joinP = el('p', 'pp-join'); joinP.appendChild(el('b', null, 'Join the conversation'));
+      joinP.appendChild(el('span', null, stage === 'result' ? 'What did you make of the race?' : stage === 'off' ? 'They’re off: how’s your fancy going?' : stage === 'abandoned' ? 'Where are you heading next?' : 'Who wins the ' + time + ', and why?'));
+      compose.insertBefore(joinP, compose.firstChild);
+    }
+
+    /* The layout, and the way between the two. */
+    var titleHome = title ? document.createComment('title') : null;
+    if (title) title.parentNode.insertBefore(titleHome, title);
+    var stream = $('#pd-stream');
+    function setLayout(next, byHand) {
+      var was = layout; layout = next;
+      body.setAttribute('data-layout', next);
+      if (title) { if (next === 'talk') barTitle.insertBefore(title, barTitle.firstChild); else titleHome.parentNode.insertBefore(title, titleHome.nextSibling); }
+      /* Narrower screens' tabs: talk is the chat. The field layout keeps
+         the hero over the tab the member had (the chat first, as ever) and
+         shows the runners only when asked for them. */
+      var view = next === 'talk' ? 'chat' : byHand ? 'runners' : shell.dataset.view;
+      if (view && view !== shell.dataset.view) shell.dataset.view = view;
+      $$('.pd-tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.view === shell.dataset.view)); });
+      $$('button', sw).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-layout') === next)); });
+      if (next === 'field') overview(false);
+      window.dispatchEvent(new Event('resize'));
+      if (!byHand) return;
+      ask.set('view', next === 'talk' ? 'chat' : 'field');
+      history.replaceState(null, '', location.pathname + '?' + ask.toString());
+      if (next === 'talk' && was !== 'talk' && stream) stream.scrollTop = stream.scrollHeight;
+      var anchor = next === 'talk' ? bar : (field || hero);
+      if (anchor && anchor.getBoundingClientRect().top < 0) anchor.scrollIntoView({ block: 'start', behavior: motionOK ? 'smooth' : 'auto' });
+    }
+    function overview(open) {
+      body.toggleAttribute('data-overview', open);
+      overBtn.setAttribute('aria-expanded', String(open));
+    }
+    overBtn.addEventListener('click', function () { overview(overBtn.getAttribute('aria-expanded') !== 'true'); });
+    sw.addEventListener('click', function (e) { var b = e.target.closest('button[data-layout]'); if (b && b.getAttribute('aria-pressed') !== 'true') setLayout(b.getAttribute('data-layout'), true); });
+    setLayout(layout, false);
+    /* The narrower screens' Field tab, or paddock.js's own move to the
+       runners (Tip this race, the rules), while the talk leads: the race
+       leads again. The Chat tab keeps the race over the talk. */
+    new MutationObserver(function () {
+      if (shell.dataset.view === 'runners' && layout === 'talk') setLayout('field', true);
+    }).observe(shell, { attributes: true, attributeFilter: ['data-view'] });
+
     /* The talking points fold away under their heading, so the messages
        keep their room: open on a tall screen, folded on a shorter one. */
     var points = el('section', 'pp-points'); points.setAttribute('aria-label', 'Talking points');
@@ -323,9 +514,27 @@
        already about the favourite, the points don't say it again: the
        second favourite takes its place. */
     var foxOnFav = Boolean(foxRow && foxRow === fav);
+    var runnerLink = function (r) { return (r.querySelector('.pd-runner__name') || {}).href; };
+    if (result) {
+      /* After the race: the winner, the beaten favourite, the Fox's pick,
+         and a placed one at a price, each a question to answer. */
+      var w1 = winners[0];
+      point(winners.length > 1 ? 'Dead heat' : 'The winner', winners.map(nameOf).join(' & ') + (spOf(w1) ? ' · ' + spOf(w1) : ''),
+        (foxFinish === 'won' ? 'Mr Fox called it. ' : '') + 'What did you make of the winner?', runnerLink(w1), w1.querySelector('.pd-runner__silk'));
+      if (fav && winners.indexOf(fav) < 0) point('Beaten favourite', nameOf(fav) + ' · ' + priceOf(fav),
+        (+fav.getAttribute('data-pos') ? 'Finished ' + ordinal(fav.getAttribute('data-pos')) + '. ' : '') + 'Unlucky, or found out?', runnerLink(fav), fav.querySelector('.pd-runner__silk'));
+      if (foxRow && winners.indexOf(foxRow) < 0 && foxRow !== fav) point('Mr Fox’s pick', nameOf(foxRow) + ' · ' + foxFinish,
+        'Where did it go wrong?', runnerLink(foxRow), foxRow.querySelector('.pd-runner__silk'));
+      var price = function (r) { return odds(spOf(r)); };
+      var dark = placed.filter(function (r) { return winners.indexOf(r) < 0 && +r.getAttribute('data-pos') <= 3 && isFinite(price(r)); })
+        .sort(function (a, b) { return price(b) - price(a); })[0];
+      if (dark && price(dark) >= 8) point('One to follow', nameOf(dark) + ' · ' + ordinal(dark.getAttribute('data-pos')) + ' at ' + spOf(dark),
+        'Ran a big race at a price. One to follow next time?', runnerLink(dark), dark.querySelector('.pd-runner__silk'));
+    } else if (stage !== 'abandoned') {
     if (fav && !foxOnFav) point('Favourite', nameOf(fav) + ' · ' + priceOf(fav), (jockeyOf(fav) ? jockeyOf(fav) + ' for ' + trainerOf(fav) + '. ' : '') + 'Price or no price?', (fav.querySelector('.pd-runner__name') || {}).href, fav.querySelector('.pd-runner__silk'));
     if (topYard && yards[topYard].length > 1) point('Same yard', topYard + ' saddles ' + yards[topYard].length, yards[topYard].join(', ') + '. Which is the first string?', null, null);
     if (second && (foxOnFav || !(topYard && yards[topYard].length > 1))) point('Second favourite', nameOf(second) + ' · ' + priceOf(second), 'The each-way angle, or the danger to the favourite?', (second.querySelector('.pd-runner__name') || {}).href, second.querySelector('.pd-runner__silk'));
+    }
     if (pointsList.children.length) {
       pointsN.textContent = String(pointsList.children.length);
       foldPoints(matchMedia('(min-height: 1000px)').matches);
@@ -335,7 +544,7 @@
     if (gate) {
       gate.hidden = true;
       var comp = el('div', 'pp-compose');
-      comp.appendChild(el('span', 'pp-compose__box', 'Say something about the ' + time + '…'));
+      comp.appendChild(el('span', 'pp-compose__box', stage === 'result' ? 'What did you make of the ' + time + '?' : stage === 'off' ? 'They’re off. How’s your fancy going?' : 'Say something about the ' + time + '…'));
       var signin = gate.querySelector('a.pd-btn--gold');
       if (signin) { var a2 = el('a', 'pp-btn pp-btn--gold', 'Sign in to post'); a2.href = signin.href; comp.appendChild(a2); }
       gate.parentNode.insertBefore(comp, gate);
@@ -348,11 +557,20 @@
     var list2 = $('#pd-msgs');
     if (list2 && !list2.querySelector('.pd-msg')) {
       var w = el('li', 'pp-welcome');
-      w.appendChild(el('p', 'pp-label', 'Nobody has called it yet'));
-      w.appendChild(el('h3', null, 'Be the first to call ' + course + ' ' + time));
-      w.appendChild(el('p', null, 'Say who you fancy, why, and at what price. Every tip is timestamped and settled on the official result.'));
+      var after = stage === 'result' || stage === 'abandoned';
+      w.appendChild(el('p', 'pp-label', after ? 'The race is run' : stage === 'off' ? 'They’re off' : 'Nobody has called it yet'));
+      w.appendChild(el('h3', null, stage === 'result' ? 'What did you make of the ' + course + ' ' + time + '?'
+        : stage === 'abandoned' ? 'The ' + course + ' ' + time + ' was abandoned'
+        : stage === 'off' ? 'Who are you cheering in the ' + time + '?' : 'Be the first to call ' + course + ' ' + time));
+      w.appendChild(el('p', null, stage === 'result' ? 'Start the talk: the winner, the unlucky ones, one to follow. Every tip on the race is settled on the official result.'
+        : stage === 'abandoned' ? 'Every tip on it is void. Where are you heading next?'
+        : stage === 'off' ? 'Tips are locked. Tell the room how your fancy is going.'
+        : 'Say who you fancy, why, and at what price. Every tip is timestamped and settled on the official result.'));
       var hint = el('div', 'pp-welcome__hint');
-      ['Who wins and why?', 'Anything at a price?', 'How does the going play?'].forEach(function (o) {
+      (stage === 'result' ? ['What did you make of the winner?', 'Who was unlucky?', 'One to follow next time?']
+        : stage === 'off' ? ['Who are you cheering?', 'How is it being run?']
+        : stage === 'abandoned' ? ['Where next today?']
+        : ['Who wins and why?', 'Anything at a price?', 'How does the going play?']).forEach(function (o) {
         var b = el('button', null, o); b.type = 'button';
         b.addEventListener('click', function () { var input = $('#pd-input'); if (input) { input.value = o.replace('?', '') + ' — '; input.focus(); input.dispatchEvent(new Event('input', { bubbles: true })); } else if (loginLink) location.href = loginLink; });
         hint.appendChild(b);
