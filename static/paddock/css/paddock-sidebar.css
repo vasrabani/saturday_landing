@@ -1,0 +1,71 @@
+/* ═══════════════════════════════════════════════════════════════
+   THE PADDOCK'S SIDEBAR, on paper
+   One look for the rail of every channel page (the Tipping Ring's
+   races, the Commons, the Form Room): the search on a white card,
+   today's racing (racing-rail.css), the channel lists, the house
+   rules. Loaded after paddock.css, which lays the rail out; the race
+   page's paddock_premium.css only places it. Shared with the sandbox:
+   keep it byte-identical in both repos.
+   ═══════════════════════════════════════════════════════════════ */
+
+.pd-rail {
+  --sb-paper: #F8F6EE;
+  --sb-card: #FFFFFF;
+  --sb-rule: #E7E5DD;
+  --sb-ink: #11151F;
+  --sb-ink-2: #41474F;
+  --sb-ink-3: #5F646C;
+  --sb-hover: rgb(17 21 31 / 6%);
+  --sb-gold: #D4AF37;
+  --sb-gold-ink: #856510;
+  --sb-gold-line: #E6D6A0;
+  --sb-gold-wash: rgb(212 175 55 / 14%);
+  --sb-gold-metal: linear-gradient(180deg, #f1d978 0%, #D4AF37 60%, #c39a24 100%);
+  --sb-green: #1A7D4A;
+  background: var(--sb-paper);
+  border-right-color: var(--sb-rule);
+  color: var(--sb-ink-2);
+}
+
+/* the search */
+.pd-rail .pd-rail__close { color: var(--sb-ink); }
+.pd-rail .pd-search { height: 44px; background: var(--sb-card); box-shadow: inset 0 0 0 1px var(--sb-rule); color: var(--sb-ink-3); }
+.pd-rail .pd-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--sb-gold); }
+.pd-rail .pd-search input { color: var(--sb-ink); }
+.pd-rail .pd-search input::placeholder { color: var(--sb-ink-3); }
+.pd-rail .pd-rail__scroll { scrollbar-color: var(--sb-rule) transparent; }
+.pd-rail .pd-searchres { border-bottom-color: var(--sb-rule); }
+
+/* the channel lists */
+.pd-rail .pd-group__title { color: var(--sb-ink-3); letter-spacing: .18em; font-family: var(--pd-cond); }
+.pd-rail .pd-group__title svg { color: var(--sb-gold-ink); }
+.pd-rail .pd-group__title span { color: var(--sb-ink-3); }
+.pd-rail .pd-group__empty { color: var(--sb-ink-3); }
+.pd-rail .pd-chan-link { border-radius: 9px; color: var(--sb-ink-2); }
+.pd-rail .pd-chan-link:hover { background: var(--sb-hover); color: var(--sb-ink); }
+.pd-rail .pd-chan-link.is-unread { color: var(--sb-ink); }
+.pd-rail .pd-chan-link.is-done { color: var(--sb-ink-3); }
+.pd-rail .pd-chan-link.is-current { background: var(--sb-gold-wash); color: var(--sb-ink); }
+.pd-rail .pd-chan-link.is-current::before { background: var(--sb-gold); }
+.pd-rail .pd-chan-link__time { min-width: 44px; color: var(--sb-ink); font-variant-numeric: tabular-nums; }
+.pd-rail .pd-chan-link.is-current .pd-chan-link__time { color: var(--sb-gold-ink); }
+.pd-rail .pd-chan-link__hash,
+.pd-rail .pd-chan-link__kind { color: var(--sb-ink-3); }
+.pd-rail .pd-chan-link__mono { background: var(--sb-hover); color: var(--sb-ink); }
+.pd-rail .pd-chan-link__tag--live { color: var(--sb-green); }
+.pd-rail .pd-chan-link__tag--done { color: var(--sb-ink-3); }
+.pd-rail .pd-badge--quiet { background: var(--sb-hover); color: var(--sb-ink); }
+
+/* the house rules */
+.pd-rail .pd-rail__rules { background: var(--sb-card); box-shadow: inset 0 0 0 1px var(--sb-rule); color: var(--sb-ink-2); }
+.pd-rail .pd-rail__rules svg { color: var(--sb-gold-ink); }
+.pd-rail .pd-rail__rules b { color: var(--sb-ink); }
+
+/* in the phone drawer: back to the site, and the Paddock's areas */
+.pd-rail .pd-railnav__site { background: var(--sb-gold-wash); color: var(--sb-ink); box-shadow: inset 0 0 0 1px var(--sb-gold-line); }
+.pd-rail .pd-railnav__site svg { color: var(--sb-gold-ink); }
+.pd-rail .pd-railnav__areas { border-bottom-color: var(--sb-rule); }
+.pd-rail .pd-railnav__areas .pd-area { color: var(--sb-ink-2); }
+.pd-rail .pd-railnav__areas .pd-area svg { color: var(--sb-ink-3); }
+.pd-rail .pd-railnav__areas .pd-area.is-current { background: var(--sb-gold-metal); color: #1a1407; }
+.pd-rail .pd-railnav__areas .pd-area.is-current svg { color: #1a1407; }

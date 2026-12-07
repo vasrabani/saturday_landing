@@ -17,7 +17,7 @@ Ring has only this page. The CSS, the two scripts and the
 images are copied byte for byte. Change them here, then copy them across,
 so the two repos stay the same:
 
-- `static/paddock/css/paddock_premium.css`, `static/paddock/css/parade-ring.css`, `static/paddock/css/racing-rail.css`
+- `static/paddock/css/paddock_premium.css`, `static/paddock/css/parade-ring.css`, `static/paddock/css/racing-rail.css`, `static/paddock/css/paddock-sidebar.css`
 - `static/paddock/js/tipping-ring.js`, `static/paddock/js/parade-ring.js`, `static/paddock/js/racing-rail.js`
 - `static/paddock/img/hero-dusk.webp`, `static/paddock/img/parade-ring/*`
 
@@ -42,8 +42,9 @@ two after it), the day's meetings as pills, and the chosen meeting's races
 one line each, named short (the race type, without the sponsor; the full
 name on hover, and a division as a tag). On the site it is
 `paddock/_racing_rail.html`, drawn by `paddock/racing_rail.py` (the
-`racing_rail` tag), on every channel page: paper on the Tipping Ring's
-premium pages, `.rr--night` on the plain pages' dark rail. The rail
+`racing_rail` tag), on every channel page. The sidebar around it (search,
+channel lists, house rules) is one paper look for every channel page,
+`paddock-sidebar.css`; `paddock_premium.css` only places it on a race page. The rail
 remembers the meeting picked for the day (a race page shows its own), keeps
 its scroll from page to page, and its search box filters every meeting's
 races. The sandbox's race channel page carries the markup the template

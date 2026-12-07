@@ -326,8 +326,8 @@ body[data-race="off"] .pp-off__race .pp-dot { background: var(--pp-white-3); box
 .pp-also { margin: 0; font-size: 14px; color: var(--pp-white-2); text-shadow: 0 1px 6px rgb(0 0 0 / 60%); }
 .pp-also b { color: #fff; font-weight: 700; }
 
-/* ── THE RAIL ── on the night: search, today's racing (racing-rail.css),
-   the house rules. */
+/* ── THE RAIL ── placed beside the field, sticky under the top bar; its
+   look is paddock-sidebar.css's, today's racing racing-rail.css's. */
 body.pd .pd-rail {
   position: sticky;
   top: calc(var(--pd-top-h) + 16px);
@@ -335,50 +335,12 @@ body.pd .pd-rail {
   max-height: calc(100dvh - var(--pd-top-h) - 32px);
   background: transparent;
   border-right: 0;
-  color: var(--pp-white-2);
 }
 .pd-rail__head { padding: 0 0 12px; }
-.pd-rail__close { color: var(--pp-strong); }
-.pd-search { height: 44px; border-radius: 12px; background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); color: var(--pp-white-3); }
-.pd-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--pp-gold); }
-.pd-search input { color: var(--pp-strong); }
-.pd-search input::placeholder { color: var(--pp-white-3); }
-.pd-rail__scroll { padding: 0 0 8px; scrollbar-color: rgb(255 255 255 / 16%) transparent; }
+.pd-rail__scroll { padding: 0 0 8px; }
 .pd-group { padding-top: 0; }
 .pd-group + .pd-group { padding-top: 14px; }
-.pd-group__title { color: var(--pp-white-3); letter-spacing: .18em; font-family: var(--pd-cond); }
-.pd-group__title svg { color: var(--pp-gold-text); }
-.pd-group__empty { color: var(--pp-white-3); }
-.pd-chan-link { border-radius: 9px; color: var(--pp-white-2); font-weight: 500; }
-.pd-chan-link:hover { background: var(--pp-glass-2); color: var(--pp-strong); }
-.pd-chan-link.is-unread { color: var(--pp-strong); }
-.pd-chan-link.is-done { color: var(--pp-white-3); }
-.pd-chan-link.is-current { background: rgb(212 175 55 / 12%); color: var(--pp-strong); }
-.pd-chan-link.is-current::before { background: var(--pp-gold); }
-.pd-chan-link__time { min-width: 44px; font-size: 15px; color: var(--pp-strong); font-variant-numeric: tabular-nums; }
-.pd-chan-link.is-current .pd-chan-link__time { color: var(--pp-gold-text); }
-.pd-chan-link__name { white-space: normal; overflow: visible; text-overflow: clip; font-size: 13.5px; line-height: 1.3; }
-.pd-chan-link__hash, .pd-chan-link__kind { color: var(--pp-white-3); }
-.pd-chan-link__mono { background: var(--pp-glass-2); color: var(--pp-white); }
-.pd-badge--quiet { background: var(--pp-glass-2); color: var(--pp-white); }
-.pd-rail__rules {
-  margin: 18px 0 0;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--pp-navy);
-  box-shadow: inset 0 0 0 1px var(--pp-line);
-  color: var(--pp-white-2);
-}
-.pd-rail__rules svg { color: var(--pp-gold-text); }
-.pd-rail__rules b { color: var(--pp-strong); }
-.pd-searchres { border-bottom-color: var(--pp-line); }
-.pd-railnav__site { background: rgb(212 175 55 / 12%); color: var(--pp-strong); box-shadow: inset 0 0 0 1px var(--pp-ring-soft); }
-.pd-railnav__site svg { color: var(--pp-gold-text); }
-.pd-railnav__areas { border-bottom-color: var(--pp-line); }
-.pd-railnav__areas .pd-area { color: var(--pp-white-2); }
-.pd-railnav__areas .pd-area svg { color: var(--pp-white-3); }
-.pd-railnav__areas .pd-area.is-current { background: var(--pp-gold-metal); color: #1a1407; }
-.pd-railnav__areas .pd-area.is-current svg { color: #1a1407; }
+.pd-rail__rules { margin: 18px 0 0; padding: 14px; }
 
 /* ── THE FIELD'S COLUMN ── Mr Fox's view, then the racecard. */
 body.pd .pd-race { min-width: 0; background: transparent; border-left: 0; color: var(--pp-white); }
