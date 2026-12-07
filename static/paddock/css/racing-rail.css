@@ -1,0 +1,128 @@
+/* The racing rail: today's racing in a Paddock rail (paddock/_racing_rail.html,
+   paddock/racing_rail.py). A "Next off" card, the meetings as pills, the
+   chosen meeting's races one line each. Its own colours: on paper (the Tipping Ring's premium
+   pages) by default, and .rr--night on the plain pages' dark rail.
+   Kept byte for byte the same in the sandbox (saturday_landing). */
+
+.rr {
+  --rr-ink: #11151F;
+  --rr-ink-2: #4A505A;
+  --rr-ink-3: #5F646C;
+  --rr-line: rgb(17 21 31 / 10%);
+  --rr-hover: rgb(17 21 31 / 5%);
+  --rr-night: #11151F;
+  --rr-night-ink: #F2ECDF;
+  --rr-night-2: rgb(242 236 223 / 66%);
+  --rr-gold: #D4AF37;
+  --rr-gold-hi: #F5D76E;
+  --rr-gold-ink: #7A5C0C;
+  --rr-gold-wash: #F7EDCF;
+  --rr-live: #2FBF71;
+  --rr-red: #B4382A;
+  --rr-card: var(--rr-night);
+  --rr-pill: #fff;
+  --rr-pill-on: var(--rr-night);
+  --rr-pill-on-ink: var(--rr-gold-hi);
+  --rr-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rr-display: 'Playfair Display', Georgia, serif;
+  display: grid;
+  gap: 12px;
+  font: 400 14px/1.35 var(--rr-sans);
+  color: var(--rr-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.rr a { color: inherit; text-decoration: none; }
+.rr :focus-visible { outline: 2px solid var(--rr-gold); outline-offset: 2px; }
+.rr [hidden] { display: none !important; }
+
+/* On a dark rail. */
+.rr--night {
+  --rr-ink: #F2ECDF;
+  --rr-ink-2: rgb(242 236 223 / 76%);
+  --rr-ink-3: rgb(242 236 223 / 62%);
+  --rr-line: rgb(255 255 255 / 12%);
+  --rr-hover: rgb(255 255 255 / 6%);
+  --rr-gold-ink: var(--rr-gold-hi);
+  --rr-gold-wash: rgb(212 175 55 / 14%);
+  --rr-red: #FF8A7A;
+  --rr-card: #1E2331;
+  --rr-pill: transparent;
+  --rr-pill-on: var(--rr-gold);
+  --rr-pill-on-ink: #1a1407;
+}
+.rr--night .rr-pill:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 26%); }
+.rr--night .rr-pill[aria-selected="true"] .rr-pill__n { background: rgb(26 20 7 / 14%); }
+.rr--night .rr-race__state--live { background: rgb(255 138 122 / 12%); }
+
+/* ── next off ─────────────────────────────────────────────────────── */
+.rr-next {
+  margin: 0;
+  padding: 12px 14px 13px;
+  border-radius: 14px;
+  background: var(--rr-card);
+  color: var(--rr-night-ink);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 30%), 0 10px 24px -18px rgb(17 21 31 / 70%);
+}
+.rr-next__kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 700 11px/1 var(--rr-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--rr-gold); }
+.rr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rr-live); box-shadow: 0 0 0 3px rgb(47 191 113 / 22%); }
+@media (prefers-reduced-motion: no-preference) {
+  .rr-dot { animation: rr-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes rr-pulse { 50% { box-shadow: 0 0 0 6px rgb(47 191 113 / 0%); } }
+.rr-next__in { margin-left: auto; font-weight: 600; letter-spacing: .04em; text-transform: none; font-size: 12.5px; color: var(--rr-gold-hi); font-variant-numeric: tabular-nums; }
+.rr-next__in.is-soon { color: #FFB4A6; }
+.rr-next__race { display: grid; gap: 3px; border-radius: 8px; }
+.rr-next__race:hover .rr-next__title { color: #fff; }
+.rr-next__title { font: 700 19px/1.15 var(--rr-display); color: var(--rr-night-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-next__title b { color: var(--rr-gold-hi); font-variant-numeric: tabular-nums; }
+.rr-next__name { font-size: 12.5px; color: var(--rr-night-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-next__then { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.rr-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(242 236 223 / 18%); font-size: 12px; color: var(--rr-night-2); white-space: nowrap; transition: box-shadow .15s, color .15s; }
+.rr-chip b { font-weight: 700; color: var(--rr-night-ink); font-variant-numeric: tabular-nums; }
+.rr-chip:hover, .rr-chip.is-current { color: var(--rr-night-ink); box-shadow: inset 0 0 0 1px var(--rr-gold); }
+.rr-next--done { padding: 12px 14px; font-size: 13px; color: var(--rr-night-2); }
+.rr-next--done a { color: var(--rr-gold-hi); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── meetings ─────────────────────────────────────────────────────── */
+.rr-label { margin: 4px 2px 0; font: 700 11px/1 var(--rr-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--rr-ink-3); }
+.rr-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.rr-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 11px 0 13px;
+  border: 0; border-radius: 999px; background: var(--rr-pill); box-shadow: inset 0 0 0 1px var(--rr-line);
+  font: 600 13px/1 var(--rr-sans); color: var(--rr-ink-2); cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.rr-pill:hover { color: var(--rr-ink); box-shadow: inset 0 0 0 1px rgb(17 21 31 / 22%); }
+.rr-pill[aria-selected="true"] { background: var(--rr-pill-on); color: var(--rr-pill-on-ink); box-shadow: none; }
+.rr-pill.is-done:not([aria-selected="true"]) { color: var(--rr-ink-3); }
+.rr-pill__n { min-width: 18px; padding: 3px 5px; border-radius: 999px; background: var(--rr-hover); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; color: inherit; }
+.rr-pill[aria-selected="true"] .rr-pill__n { background: rgb(245 215 110 / 16%); }
+.rr-pill__dot { position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--rr-gold); box-shadow: 0 0 0 2px var(--rr-pill); }
+
+/* ── races ────────────────────────────────────────────────────────── */
+.rr-races ol { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.rr-race { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  min-height: 38px; padding: 6px 10px; border-radius: 10px; transition: background .15s; }
+.rr-race:hover { background: var(--rr-hover); }
+.rr-race__time { font: 700 13px/1 var(--rr-sans); font-variant-numeric: tabular-nums; color: var(--rr-ink); }
+.rr-race__name { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13.5px; color: var(--rr-ink-2); }
+.rr-race__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-race:hover .rr-race__name { color: var(--rr-ink); }
+.rr-tag { flex: none; padding: 2px 6px; border-radius: 999px; background: var(--rr-hover); font-size: 10.5px; font-weight: 600; color: var(--rr-ink-2); }
+.rr-race__tips { font-size: 11.5px; color: var(--rr-ink-3); white-space: nowrap; }
+.rr-race__new { min-width: 20px; padding: 3px 6px; border-radius: 999px; background: var(--rr-gold); color: #1a1407; font: 700 11px/1 var(--rr-sans); text-align: center; }
+.rr-race__state { display: inline-flex; align-items: center; font-size: 11.5px; color: var(--rr-ink-3); white-space: nowrap; }
+.rr-race__state svg { width: 15px; height: 15px; fill: currentColor; color: var(--rr-live); }
+.rr-race__state--live { gap: 5px; padding: 3px 7px 3px 6px; border-radius: 999px; background: rgb(180 56 42 / 9%); color: var(--rr-red); font-weight: 600; }
+.rr-race__state--live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rr-race.is-done .rr-race__time, .rr-race.is-done .rr-race__name { color: var(--rr-ink-3); }
+.rr-race.is-current { background: var(--rr-gold-wash); }
+.rr-race.is-current::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--rr-gold); }
+.rr-race.is-current .rr-race__time { color: var(--rr-gold-ink); }
+.rr-race.is-current .rr-race__name { color: var(--rr-ink); font-weight: 600; }
+
+/* ── the rest ─────────────────────────────────────────────────────── */
+.rr-empty, .rr-none { margin: 0; padding: 4px 2px; font-size: 13px; color: var(--rr-ink-3); }
+.rr-more { justify-self: start; margin: 0 2px; font-size: 12.5px; font-weight: 600; color: var(--rr-gold-ink) !important; }
+.rr-more:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* While the rail's search is filtering, every meeting's matching races show, under their meeting. */
+.rr.is-filtering .rr-pills, .rr.is-filtering .rr-label, .rr.is-filtering .rr-next { display: none; }
+.rr.is-filtering .rr-races[data-label]::before { content: attr(data-label); display: block; padding: 8px 2px 4px; font: 700 11px/1 var(--rr-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--rr-ink-3); }

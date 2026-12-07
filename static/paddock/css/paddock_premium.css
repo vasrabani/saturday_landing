@@ -326,8 +326,7 @@ body[data-race="off"] .pp-off__race .pp-dot { background: var(--pp-white-3); box
 .pp-also { margin: 0; font-size: 14px; color: var(--pp-white-2); text-shadow: 0 1px 6px rgb(0 0 0 / 60%); }
 .pp-also b { color: #fff; font-weight: 700; }
 
-/* ── THE RAIL ── on the night: search, next off on a navy card with a
-   live light, the day's meetings each a pill with its span and count,
+/* ── THE RAIL ── on the night: search, today's racing (racing-rail.css),
    the house rules. */
 body.pd .pd-rail {
   position: sticky;
@@ -350,16 +349,6 @@ body.pd .pd-rail {
 .pd-group__title { color: var(--pp-white-3); letter-spacing: .18em; font-family: var(--pd-cond); }
 .pd-group__title svg { color: var(--pp-gold-text); }
 .pd-group__empty { color: var(--pp-white-3); }
-.pd-nextoff {
-  margin: 0 0 22px;
-  padding: 12px 8px 6px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #EAF6EF, var(--pp-navy) 85%);
-  box-shadow: inset 0 0 0 1px rgb(61 214 140 / 28%);
-}
-.pd-nextoff__title { gap: 8px; padding: 0 10px 8px; font: 700 11px/1 var(--pd-cond); letter-spacing: .2em; color: var(--pp-green); }
-.pd-nextoff .pd-chan-link { justify-content: space-between; gap: 12px; min-height: 36px; padding: 6px 10px; }
-.pd-nextoff .pd-chan-link__name, .pd-nextoff .pd-chan-link { font-size: 14px; }
 .pd-chan-link { border-radius: 9px; color: var(--pp-white-2); font-weight: 500; }
 .pd-chan-link:hover { background: var(--pp-glass-2); color: var(--pp-strong); }
 .pd-chan-link.is-unread { color: var(--pp-strong); }
@@ -372,28 +361,6 @@ body.pd .pd-rail {
 .pd-chan-link__hash, .pd-chan-link__kind { color: var(--pp-white-3); }
 .pd-chan-link__mono { background: var(--pp-glass-2); color: var(--pp-white); }
 .pd-badge--quiet { background: var(--pp-glass-2); color: var(--pp-white); }
-/* Each meeting a pill: its name, its first and last race, its count. */
-.pd-meeting { margin-top: 8px; border-top: 0; border-radius: 12px; background: var(--pp-navy); box-shadow: inset 0 0 0 1px var(--pp-line); }
-.pd-meeting[data-current] { box-shadow: inset 0 0 0 1.5px var(--pp-ring); }
-.pd-meeting__head { min-height: 48px; padding: 8px 12px 8px 14px; border-radius: 12px; color: var(--pp-strong); }
-.pd-meeting__head:hover { background: var(--pp-glass); }
-.pd-meeting__chev { display: none; }
-.pd-meeting__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.pd-meeting__name { overflow: visible; white-space: normal; font: 700 15px/1.2 var(--pd-sans); }
-.pp-meeting__span { font: 600 13px/1.2 var(--pd-cond); letter-spacing: .04em; color: var(--pp-white-3); }
-.pd-meeting__meta { display: none; }
-.pp-count {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--pp-gold-metal);
-  color: #1a1407;
-  font: 800 11px/1 var(--pd-sans);
-}
-.pd-meeting.is-done > .pd-meeting__head { color: var(--pp-white-3); }
-.pd-meeting > .pd-chans { padding: 0 6px 8px; }
 .pd-rail__rules {
   margin: 18px 0 0;
   padding: 14px;
@@ -749,21 +716,12 @@ body.pd .pd-tab__n { opacity: 1; margin-left: 6px; }
 /* ── CALM ── three columns side by side ask a lot of the eye, so each
    says a thing once, quietly:
    - the other meetings are the rail's, so the hero drops "Also today";
-   - the rail is a plain list on the paper: hairlines, not boxes, and
-     each meeting's race count a quiet figure, not a gold coin;
    - the cards share one neutral edge, and gold is kept for what you
      press, Mr Fox and the leader;
    - the chat is wider, and its tip cards leave the jockey and trainer
      to the field beside them. */
 .pp-also { display: none; }
 .pd-race section, .pd-race section.pd-field, body.pd .pd-chat { box-shadow: inset 0 0 0 1px var(--pp-line), var(--pp-rest); }
-.pd-nextoff { margin: 0 0 20px; padding: 4px 0 0; border-radius: 0; background: none; box-shadow: none; }
-.pd-nextoff__title { padding: 0 2px 8px; }
-.pd-nextoff .pd-chan-link { padding: 6px 8px; }
-.pd-meeting { margin-top: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--pp-line); }
-.pd-meeting[data-current] { box-shadow: inset 0 -1px 0 var(--pp-line), inset 3px 0 0 var(--pp-gold); }
-.pd-meeting__head { min-height: 44px; padding: 8px 4px 8px 12px; border-radius: 0; }
-.pp-count { width: auto; height: auto; border-radius: 0; background: none; color: var(--pp-white-3); font: 600 13px/1 var(--pd-sans); font-variant-numeric: tabular-nums; }
 @media (min-width: 1440px) {
   body.pd .pd-chat .pd-tipcard__sub { display: none; }
 }

@@ -122,29 +122,32 @@
       else if (loginLink) { var tipA = el('a', 'pp-btn pp-btn--gold pp-btn--tip', 'Tip this race →'); tipA.href = loginLink; acts.appendChild(tipA); }
       side.appendChild(acts);
     }
-    var current = rail && $('.pd-meeting[data-current]', rail);
+    /* The race's meeting, from the rail's racing widget (racing-rail.js). */
+    var meetingOf = function (pill) { return pill && $('.rr-races[data-meeting="' + pill.getAttribute('data-meeting') + '"]', rail); };
+    var current = rail && meetingOf($('.rr-pill[data-current]', rail));
     if (current) {
       var times = el('ul', 'pp-times'); times.setAttribute('aria-label', 'Races at ' + course);
-      $$('.pd-chans .pd-chan-link', current).forEach(function (a) {
+      $$('.rr-race', current).forEach(function (a) {
         var li = el('li'), link = el('a'); link.href = a.href;
-        var t = a.querySelector('.pd-chan-link__time'), n = a.querySelector('.pd-chan-link__name');
+        var t = a.querySelector('.rr-race__time');
         link.appendChild(el('b', null, t ? t.textContent.trim() : ''));
         if (a.classList.contains('is-current')) {
           link.classList.add('is-current'); link.setAttribute('aria-current', 'page');
-          var nm = (n ? n.textContent : '').replace(new RegExp('^' + course.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '( Racecourse)?\\s*', 'i'), '').replace(/Steeplechase/i, 'Chase');
+          /* the rail's short name (no sponsor), its first words */
+          var short = a.querySelector('.rr-race__name');
+          var nm = (short && short.firstChild ? short.firstChild.textContent : '').trim().replace(/Steeplechase/i, 'Chase');
           link.appendChild(el('span', null, nm.split(' ').slice(0, 3).join(' ')));
         }
         li.appendChild(link); times.appendChild(li);
       });
       foot.appendChild(times);
-      var others = $$('.pd-meeting:not([data-current])', rail).slice(0, 3);
+      var others = $$('.rr-pill:not([data-current])', rail).slice(0, 3);
       if (others.length) {
         var also = el('p', 'pp-also'); also.appendChild(document.createTextNode('Also today: '));
-        others.forEach(function (m, i) {
-          var nm = m.querySelector('.pd-meeting__name'), ft = m.querySelector('.pd-chan-link__time');
-          if (!nm) return;
+        others.forEach(function (pill, i) {
+          var list = meetingOf(pill), ft = list && list.querySelector('.rr-race__time');
           if (i) also.appendChild(document.createTextNode(' · '));
-          also.appendChild(el('b', null, nm.textContent.trim()));
+          also.appendChild(el('b', null, (pill.firstChild && pill.firstChild.textContent || '').trim()));
           if (ft) also.appendChild(document.createTextNode(' ' + ft.textContent.trim()));
         });
         foot.appendChild(also);
@@ -160,28 +163,6 @@
       shell.insertBefore(tabs, rail || chat);
       /* "They're off", if the race has already gone, follows the tabs out. */
       var offbar = $('.pd-offbar', chat); if (offbar) shell.insertBefore(offbar, tabs.nextSibling);
-    }
-
-    /* ── THE RAIL ── next off, the day's meetings with their span and count. */
-    if (rail) {
-      var ringGroup = $('.pd-group', rail), gt = ringGroup && ringGroup.querySelector('.pd-group__title');
-      if (gt) gt.classList.add('pp-hidden');
-      var nextoff = $('.pd-nextoff', rail);
-      if (nextoff) {
-        nextoff.parentNode.insertBefore(el('p', 'pp-label', 'Next off'), nextoff);
-        var nt = $('.pd-nextoff__title', nextoff); if (nt) { nt.textContent = ''; nt.appendChild(el('i', 'pp-dot')); nt.appendChild(document.createTextNode('Live')); }
-      }
-      var firstMeeting = $('.pd-meeting', rail);
-      if (firstMeeting) firstMeeting.parentNode.insertBefore(el('p', 'pp-label', 'Today’s meetings'), firstMeeting);
-      $$('.pd-meeting', rail).forEach(function (m) {
-        /* The day's races live in the hero; each meeting folds to a pill
-           (a press opens it; the site's own memory of that is left alone). */
-        if (m.open) { m.pdAuto = true; m.open = false; }
-        var meta = m.querySelector('.pd-meeting__meta'), ts = $$('.pd-chan-link__time', m), mh = m.querySelector('.pd-meeting__head');
-        var count = (meta && /(\d+)\s*races?/.exec(meta.textContent) || [])[1];
-        if (ts.length && meta) meta.parentNode.insertBefore(el('span', 'pp-meeting__span', ts[0].textContent.trim() + (ts.length > 1 ? '–' + ts[ts.length - 1].textContent.trim() : '')), meta);
-        if (count && mh) mh.appendChild(el('span', 'pp-count', count));
-      });
     }
 
     /* ── MR FOX'S VIEW ── only the Fox's own pick and words, as the page
