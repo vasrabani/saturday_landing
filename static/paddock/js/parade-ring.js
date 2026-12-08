@@ -64,6 +64,12 @@
     toast.t = setTimeout(() => { toastEl.hidden = true; }, link ? 6000 : 2800);
   }
   const signIn = what => toast(`Sign in to ${what}.`, { href: DATA.login, label: 'Sign in' });
+  /* A note left by the page we came from (a tip just posted in a race's room). */
+  try {
+    const flash = JSON.parse(sessionStorage.getItem('pd:flash') || 'null');
+    sessionStorage.removeItem('pd:flash');
+    if (flash && flash.text) toast(flash.text, flash.href ? { href: flash.href, label: flash.label || 'Open' } : null);
+  } catch (e) { /* no storage: nothing to say */ }
 
   /* ── reading the live site ─────────────────────────────────────────── */
   async function fetchWithin(url, as, ms = 15000) {
