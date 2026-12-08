@@ -260,12 +260,23 @@
         r.appendChild(d('form') ? formEl(d('form')) : el('span', 'pp-form', '–'));
         r.appendChild(el('span', 'pp-or', d('or') || '–'));
         var tips = el('span', 'pp-tips'); tips.appendChild(el('b', null, String(tipsOf(r)))); tips.appendChild(document.createTextNode(tipsOf(r) === 1 ? ' tip' : ' tips')); r.appendChild(tips);
-        if (canTip && !r.classList.contains('is-nr')) { var tb = tipButton('pp-tipbtn', '+', r.dataset.runner); tb.setAttribute('aria-label', 'Tip ' + nameOf(r)); r.appendChild(tb); }
-        else if (loginLink && !r.classList.contains('is-nr')) { var a = el('a', 'pp-tipbtn', '+'); a.href = loginLink; a.setAttribute('aria-label', 'Tip ' + nameOf(r) + ' (sign in)'); r.appendChild(a); }
+        if (r.classList.contains('is-mine')) markTipped(r);
+        else if (canTip && !r.classList.contains('is-nr')) { var tb = tipButton('pp-tipbtn', 'Tip it', r.dataset.runner); tb.setAttribute('aria-label', 'Tip ' + nameOf(r)); r.appendChild(tb); }
+        else if (loginLink && !r.classList.contains('is-nr')) { var a = el('a', 'pp-tipbtn', 'Tip it'); a.href = loginLink; a.setAttribute('aria-label', 'Tip ' + nameOf(r) + ' (sign in)'); r.appendChild(a); }
       });
+      /* The member's own tip: "Tipped" on its row, there after the off too. */
+      function markTipped(r) {
+        if (r.querySelector('.pp-tipped')) return;
+        var old = r.querySelector('.pp-tipbtn'); if (old) old.remove();
+        var t = el('span', 'pp-tipped', 'Tipped ✓'); t.setAttribute('aria-label', 'Your tip'); r.appendChild(t);
+      }
       new MutationObserver(function (muts) {
-        muts.forEach(function (mu) { var row = mu.target, t = row.querySelector && row.querySelector('.pp-tips'); if (t) { var k = tipsOf(row); t.firstChild.textContent = String(k); t.lastChild.textContent = k === 1 ? ' tip' : ' tips'; } });
-      }).observe(list, { attributes: true, subtree: true, attributeFilter: ['data-tips'] });
+        muts.forEach(function (mu) {
+          var row = mu.target;
+          if (mu.attributeName === 'class') { if (row.classList && row.classList.contains('pd-runner') && row.classList.contains('is-mine')) markTipped(row); return; }
+          var t = row.querySelector && row.querySelector('.pp-tips'); if (t) { var k = tipsOf(row); t.firstChild.textContent = String(k); t.lastChild.textContent = k === 1 ? ' tip' : ' tips'; }
+        });
+      }).observe(list, { attributes: true, subtree: true, attributeFilter: ['data-tips', 'class'] });
       var note = $('.pd-field__note', field);
       if (note) {
         note.classList.add('pp-notes'); var t1 = note.textContent.trim(); note.textContent = '';
