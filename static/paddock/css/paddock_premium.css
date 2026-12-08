@@ -459,28 +459,33 @@ body.pd .pd-race { min-width: 0; background: transparent; border-left: 0; color:
 }
 .pd-runner.is-fav .pd-runner__price { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 8px 18px -10px rgb(212 175 55 / 70%); }
 .pd-runner.is-nr .pd-runner__price { box-shadow: inset 0 0 0 1.5px var(--pp-red); color: #F3B3AA; }
-.pd-runner__bar { grid-area: tips; display: block; margin: 0; padding-right: 92px; }
+.pd-runner__bar { grid-area: tips; display: block; margin: 0; padding-right: 150px; }
 .pd-runner__track { display: block; height: 6px; border-radius: 999px; background: var(--pp-line); }
 .pd-runner__fill { background: var(--pp-gold-metal); }
 .pd-runner__pct { display: none; }
-.pp-tips { grid-area: tips; justify-self: end; margin-right: 42px; font: 500 13px/1 var(--pd-sans); color: var(--pp-white-2); white-space: nowrap; }
+.pp-tips { grid-area: tips; justify-self: end; margin-right: 96px; font: 500 13px/1 var(--pd-sans); color: var(--pp-white-2); white-space: nowrap; }
 .pp-tips b { font: 700 16px/1 var(--pd-cond); color: var(--pp-strong); }
 .pp-tipbtn {
   grid-area: tips;
   justify-self: end;
   display: grid;
   place-items: center;
-  width: 32px;
+  min-width: 84px;
   height: 32px;
-  border-radius: 50%;
+  padding: 0 12px;
+  border-radius: 999px;
   box-shadow: inset 0 0 0 1.5px var(--pp-ring);
   color: var(--pp-gold-text);
-  font: 500 20px/1 var(--pd-sans);
+  font: 700 12.5px/1 var(--pd-sans);
+  letter-spacing: .02em;
+  white-space: nowrap;
   text-decoration: none;
   transition: background .2s, color .2s, box-shadow .2s;
 }
 .pp-tipbtn:hover, .pp-tipbtn:focus-visible { background: var(--pp-gold-metal); color: #1a1407; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
 .pd-runner.is-mine .pd-runner__name::after { background: var(--pp-gold-metal); color: #1a1407; }
+/* The member's own tip, where the "Tip it" button was. */
+.pp-tipped { grid-area: tips; justify-self: end; display: grid; place-items: center; min-width: 84px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--pp-gold-metal); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); color: #1a1407; font: 700 12.5px/1 var(--pd-sans); letter-spacing: .02em; white-space: nowrap; }
 .pp-notes { display: flex; flex-wrap: wrap; gap: 6px 32px; margin: 0; padding: 14px 22px 10px; border-top: 1px solid var(--pp-line); font-size: 12.5px; line-height: 1.45; color: var(--pp-white-3); }
 .pp-notes span { flex: 1 1 200px; }
 /* On the paper: the site paints its big cards cream in the night (the
@@ -817,9 +822,9 @@ body.pd .pd-tab__n { opacity: 1; margin-left: 6px; }
   .pp-form::before { content: "Form "; letter-spacing: .1em; color: var(--pp-white-3); }
   .pp-or { display: none; }
   .pp-odds { justify-self: end; }
-  .pd-runner__bar { margin-top: 10px; padding-right: 96px; }
-  .pp-tips { align-self: end; margin-right: 42px; margin-bottom: -2px; }
-  .pp-tipbtn { align-self: end; width: 30px; height: 30px; }
+  .pd-runner__bar { margin-top: 10px; padding-right: 146px; }
+  .pp-tips { align-self: end; margin-right: 90px; margin-bottom: -2px; }
+  :is(.pp-tipbtn, .pp-tipped) { align-self: end; min-width: 80px; height: 30px; padding: 0 10px; }
   .pp-notes { padding: 12px 14px 8px; }
   body.pd .pd-chat { border-radius: 16px; }
   .pp-chat__head { padding: 16px 14px 0; }
