@@ -222,7 +222,7 @@
     header.append(bar, body);
     return { header, body };
   }
-  const title = (text) => make('h3', 'srp-poster__title', text);
+  const title = (text) => make('h2', 'srp-poster__title', text);
   function raceLine(time, course) {
     const p = make('p', 'srp-poster__race');
     if (time) p.append(make('b', '', time), document.createTextNode(' '));
@@ -459,7 +459,7 @@
     }
     by.append(make('span', '', brand ? `${brand}’s case` : 'The case'));
     q.append(by);
-    if (headline) q.append(make('h4', 'srp-quote__head', headline));
+    if (headline) q.append(make('h3', 'srp-quote__head', headline));
     if (text) q.append(make('p', 'srp-quote__text', text));
     return q;
   }
@@ -873,7 +873,7 @@
       const meet = make('section', `srp-meet ${tone(m)}`);
       const h = make('header', 'srp-meet__head');
       const goingNode = row.querySelector('.meet__going');
-      const course = make('h4', 'srp-meet__course');
+      const course = make('h3', 'srp-meet__course');
       course.append(hidden(make('i', 'srp-mark')), document.createTextNode(textOf(row, '.meet__course')));
       h.append(course);
       if (goingNode) h.append(make('span', `srp-going srp-going--${modOf(goingNode, 'meet__going') || 'good'}`, clean(goingNode.textContent)));
@@ -941,14 +941,14 @@
       said = clean(copy.textContent);
     }
     const pickName = textOf(src, '.pw__sel-row--pick .pw__sel-horse');
-    const h3 = make('h3', 'srp-poster__title');
+    const h2 = make('h2', 'srp-poster__title');
     if (pickName && said.startsWith(pickName)) {
-      h3.append(make('span', '', pickName), make('span', 'srp-poster__soft', ` ${clean(said.slice(pickName.length))}`));
+      h2.append(make('span', '', pickName), make('span', 'srp-poster__soft', ` ${clean(said.slice(pickName.length))}`));
     } else {
-      h3.textContent = said;
+      h2.textContent = said;
     }
     const titleRow = make('div', 'srp-pwr__title-row');
-    titleRow.append(h3);
+    titleRow.append(h2);
     if (verdict) titleRow.append(result(clean(verdict.textContent), modOf(verdict, 'pw__verdict')));
     main.append(titleRow, make('p', 'srp-poster__race', textOf(src, '.pw__meta')));
     const banner = src.querySelector('.pw__result-banner');
@@ -1164,15 +1164,15 @@
     const { header, body } = poster('nx', textOf(src, '.pulse__eyebrow'), '', null);
     const main = split(body);
     const link = src.querySelector('.pulse__title a');
-    const h3 = make('h3', 'srp-poster__title');
+    const h2 = make('h2', 'srp-poster__title');
     if (link) {
       const a = link.cloneNode(true);
       a.className = 'srp-poster__link';
-      h3.append(a);
+      h2.append(a);
     } else {
-      h3.textContent = textOf(src, '.pulse__title');
+      h2.textContent = textOf(src, '.pulse__title');
     }
-    main.append(h3);
+    main.append(h2);
     const raceName = textOf(src, '.nx__race-name');
     if (raceName) main.append(make('p', 'srp-poster__sub', raceName));
     const strip = [...src.querySelectorAll('.nx__strip-item')].map((s) => clean(s.textContent)).filter(Boolean);
@@ -1304,7 +1304,7 @@
         if (meetFilter !== 'all' && String(mt.m) !== meetFilter) return;
         const sec = make('section', `srp-wins__meet ${tone(mt.m)}`);
         const h = make('header', 'srp-wins__head');
-        const course = make('h4', 'srp-wins__course');
+        const course = make('h3', 'srp-wins__course');
         course.append(hidden(make('i', 'srp-mark')), document.createTextNode(mt.course));
         h.append(course);
         const g = going(mt);
@@ -1362,10 +1362,10 @@
     const { header, body } = poster('rr', kind || 'Result', '', side);
     const winner = textOf(src, '.res__row--1 .res__name');
     const said = textOf(src, '.pulse__title');
-    const h3 = make('h3', 'srp-poster__title');
-    if (winner && said.startsWith(winner)) h3.append(make('span', '', winner), make('span', 'srp-poster__soft', ` ${clean(said.slice(winner.length))}`));
-    else h3.textContent = said;
-    body.append(h3);
+    const h2 = make('h2', 'srp-poster__title');
+    if (winner && said.startsWith(winner)) h2.append(make('span', '', winner), make('span', 'srp-poster__soft', ` ${clean(said.slice(winner.length))}`));
+    else h2.textContent = said;
+    body.append(h2);
     const meta = textOf(src, '.res__meta').split(' · ').map(clean).filter(Boolean);
     if (meta.length) body.append(make('p', 'srp-poster__sub', meta[0]));
     if (meta.length > 1) body.append(tags(meta.slice(1), 'srp-tags--night'));
@@ -1828,7 +1828,7 @@
       const sec = make('section', `srp-mkt__side srp-mkt__side--${s.kind}`);
       sec.dataset.kind = s.kind;
       const h = make('header', 'srp-mkt__head');
-      const t = make('h4', 'srp-mkt__title');
+      const t = make('h3', 'srp-mkt__title');
       t.append(hidden(make('i', 'srp-mkt__mark')), document.createTextNode(s.title));
       h.append(t);
       if (s.sub) h.append(make('span', 'srp-mkt__sub', s.sub));
@@ -1950,7 +1950,7 @@
       tile.id = k.id;
       tile.style.setProperty('--k', k.color);
       const h = make('header', 'srp-kind__head');
-      const t = make('h4', 'srp-kind__title');
+      const t = make('h3', 'srp-kind__title');
       t.append(hidden(make('i', 'srp-kind__swatch')), document.createTextNode(k.title));
       const n = make('span', 'srp-kind__count');
       n.append(counter(make('b', '', String(k.count))), make('small', '', clean(k.countText.replace(/^\d+/, '')) || 'live'));
@@ -2256,7 +2256,7 @@
       const panel = make('section', `srp-rx__meet ${tone(mt.m)}`);
       panel.dataset.m = String(mt.m);
       const h = make('header', 'srp-rx__head');
-      const course = make('h4', 'srp-rx__course');
+      const course = make('h3', 'srp-rx__course');
       course.append(hidden(make('i', 'srp-mark')), document.createTextNode(mt.course));
       h.append(course);
       const g = going(mt);
@@ -2498,13 +2498,13 @@
     kick.append(make('span', '', textOf(item, '.den-sidebar__item-sub') || 'The Wire'));
     const dated = stories.find((s) => s.date);
     const line = make('p', 'srp-mast__date', `${dated ? dated.date : ''}${dated ? ' · ' : ''}${stories.length} stor${stories.length === 1 ? 'y' : 'ies'}`);
-    mast.append(kick, make('h3', 'srp-mast__title', lead), line);
+    mast.append(kick, make('h2', 'srp-mast__title', lead), line);
     card.append(mast);
     const [first, ...rest] = stories;
     const top = make('section', 'srp-lead');
     const words = make('div', 'srp-lead__words');
     if (first.section) words.append(make('p', 'srp-story__kicker', first.section));
-    words.append(make('h4', 'srp-lead__head', first.head));
+    words.append(make('h3', 'srp-lead__head', first.head));
     if (first.dek) words.append(make('p', 'srp-lead__dek', first.dek));
     if (first.date) words.append(make('p', 'srp-story__date', first.date));
     top.append(words);
@@ -2516,7 +2516,7 @@
         li.append(hidden(make('span', 'srp-story__n', String(i + 2).padStart(2, '0'))));
         const w = make('div', 'srp-story__words');
         if (s.section) w.append(make('p', 'srp-story__kicker', s.section));
-        w.append(make('h4', 'srp-story__head', s.head));
+        w.append(make('h3', 'srp-story__head', s.head));
         if (s.dek) w.append(make('p', 'srp-story__dek', trimTo(s.dek, 118)));
         if (s.date) w.append(make('p', 'srp-story__date', s.date));
         li.append(w);

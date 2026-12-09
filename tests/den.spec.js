@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answers, ask, openDen, type } from './support/den.js';
+import { answers, ask, openDen, settled, type } from './support/den.js';
 
 // The DEN (LLaMa Chat) in its premium dress (den/index.html): the live page
 // and its chat client, with one layer on top (den_premium.css and
@@ -140,6 +140,33 @@ test.describe('The DEN, premium', () => {
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     });
   }
+
+  test('each card’s title is a heading a level under the page’s, its parts a level under that, so no level is skipped', async ({ page }) => {
+    await openDen(page, { rest: true });
+    // A card's headings, in order: its title (h2) first, then its parts (h3).
+    const titled = async (card, name) => {
+      const levels = await card.locator(':is(h1, h2, h3, h4, h5, h6)').evaluateAll((els) => els.map((el) => Number(el.tagName[1])));
+      if (levels.length) expect(levels[0], `${name}: its first heading`).toBe(2);
+      expect(levels.filter((level) => level < 2 || level > 3), `${name}: a heading that is not h2 or h3`).toEqual([]);
+    };
+    for (const [command, card] of Object.values(SECTIONS).flatMap((section) => Object.entries(section))) {
+      await titled((await ask(page, command)).locator(`.srp.${card}`), command);
+    }
+    // Two answers a race opens, whose titles are made apart from the rest:
+    // Pick Winner's answer for a race, and the result of yesterday's
+    // biggest winner.
+    for (const [race, card] of [[page.locator('.srp--pw .srp-slot[data-race-id="8380"]').first(), 'srp--pwr'], [page.locator('.srp--res .srp-shock').last(), 'srp--rr']]) {
+      const before = await answers(page).count();
+      await race.click();
+      await settled(page, before);
+      await titled(answers(page).last().locator(`.srp.${card}`), card);
+    }
+    // The whole conversation, as a screen reader lists its headings.
+    const levels = await page
+      .locator('main :is(h1, h2, h3, h4, h5, h6)')
+      .evaluateAll((els) => els.filter((el) => el.getClientRects().length).map((el) => Number(el.tagName[1])));
+    expect(levels.slice(1).filter((level, i) => level > levels[i] + 1)).toEqual([]);
+  });
 
   test('Bet of the Day is a bet slip: its three keys on one line, the score clear of its ring', async ({ page }) => {
     await openDen(page, { rest: true });
