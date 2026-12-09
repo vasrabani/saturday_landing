@@ -1012,7 +1012,7 @@ body.den-page .srp {
 body.den-page .srp::before { content: none; }
 body.den-page .srp--in { animation: sr-rise 0.45s var(--sr-ease) both; }
 /* the answer's prose spacing (den.css) left at the door; :where keeps this below each part's own rules */
-body.den-page .srp :where(p, h3, h4, ol, ul, li, dl, dt, dd) { margin: 0; padding: 0; }
+body.den-page .srp :where(p, h2, h3, h4, ol, ul, li, dl, dt, dd) { margin: 0; padding: 0; }
 body.den-page .srp :where(ol, ul) { list-style: none; }
 body.den-page .srp li { line-height: inherit; }
 body.den-page .srp a { border-bottom: 0; }
@@ -1066,7 +1066,7 @@ body.den-page .srp-poster__body--split {
   max-width: none;
 }
 body.den-page .srp-poster__main { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 470px; }
-body.den-page .srp :is(h3, p).srp-poster__title {
+body.den-page .srp :is(h2, p).srp-poster__title {
   color: #FFFDF6;
   font: 700 38px/1.06 var(--sr-display);
   letter-spacing: -0.012em;
@@ -1455,7 +1455,7 @@ body.den-page .srp-quote::before {
 }
 body.den-page .srp-quote__by { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; color: var(--sr-gold-ink); font: 700 12.5px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
 body.den-page .srp-quote__by img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--sr-gold), 0 0 0 3.5px var(--sr-gold-wash); }
-body.den-page .srp h4.srp-quote__head { max-width: 92%; margin-bottom: 5px; color: var(--sr-ink); font: 700 18px/1.3 var(--sr-display); }
+body.den-page .srp h3.srp-quote__head { max-width: 92%; margin-bottom: 5px; color: var(--sr-ink); font: 700 18px/1.3 var(--sr-display); }
 body.den-page .srp-quote__text { color: var(--sr-ink-2); font-size: 14.5px; line-height: 1.62; }
 /* the field: the pick in its place by score */
 body.den-page .srp-field { padding: 8px 22px 16px; }
@@ -1822,7 +1822,7 @@ body.den-page .srp-next__go { margin-left: auto; font: 700 14px/1 var(--sr-sans)
 body.den-page .srp-meets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 22px 18px; }
 body.den-page .srp-meet { padding: 14px; border-radius: 14px; background: linear-gradient(180deg, #FFFFFF, #FBF9F3); box-shadow: inset 0 0 0 1px var(--sr-rule); }
 body.den-page .srp-meet__head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; }
-body.den-page .srp h4.srp-meet__course { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; color: var(--sr-ink); font: 700 18px/1.2 var(--sr-display); }
+body.den-page .srp h3.srp-meet__course { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; color: var(--sr-ink); font: 700 18px/1.2 var(--sr-display); }
 body.den-page .srp-meet__count { color: var(--sr-ink-3); font-size: 12.5px; white-space: nowrap; }
 body.den-page .srp-meet__slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
 body.den-page .srp .srp-slot {
@@ -2135,7 +2135,7 @@ body.den-page .srp-wins { display: grid; grid-template-columns: repeat(2, minmax
 body.den-page .srp-wins > .srp-wins__list { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
 body.den-page .srp-wins__meet { padding: 10px; border-radius: 14px; background: linear-gradient(180deg, #FFFFFF, #FBF9F3); box-shadow: inset 0 0 0 1px var(--sr-rule); }
 body.den-page .srp-wins__head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 4px 6px 10px; }
-body.den-page .srp h4.srp-wins__course { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; color: var(--sr-ink); font: 700 17px/1.2 var(--sr-display); }
+body.den-page .srp h3.srp-wins__course { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; color: var(--sr-ink); font: 700 17px/1.2 var(--sr-display); }
 body.den-page .srp-wins__list { display: grid; gap: 2px; }
 body.den-page .srp .srp-win {
   display: grid;
@@ -2816,14 +2816,14 @@ body.den-page .srp--news { background: #FFFEFA; }
 body.den-page .srp-mast { margin: 0 24px; padding: 22px 0 14px; border-bottom: 3px double var(--sr-ink); text-align: center; }
 body.den-page .srp-mast__kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--sr-gold-ink); font: 600 12px/1.2 var(--sr-cond); letter-spacing: 0.2em; text-transform: uppercase; }
 body.den-page .srp-mast__mark { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--sr-gold); }
-body.den-page .srp :is(h3, p).srp-mast__title { margin-top: 8px; color: var(--sr-ink); font: 800 40px/1.04 var(--sr-display); letter-spacing: -0.015em; }
+body.den-page .srp :is(h2, p).srp-mast__title { margin-top: 8px; color: var(--sr-ink); font: 800 40px/1.04 var(--sr-display); letter-spacing: -0.015em; }
 body.den-page .srp-mast__date { display: inline-block; margin-top: 12px; padding: 6px 0 0; border-top: 1px solid var(--sr-ink); color: var(--sr-ink-2); font: 600 12px/1.2 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
 /* the lead story across the page, in words alone */
 body.den-page .srp-lead { margin: 0 24px; padding: 22px 0 20px; border-bottom: 1px solid var(--sr-rule-2); }
 body.den-page .srp-lead__words { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 body.den-page .srp-story__kicker { color: var(--sr-gold-ink); font: 700 11.5px/1.2 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
 body.den-page .srp-story__kicker::before { content: "\00A7\00A0"; }
-body.den-page .srp :is(h4, p).srp-lead__head { max-width: 600px; color: var(--sr-ink); font: 800 30px/1.1 var(--sr-display); letter-spacing: -0.01em; text-wrap: balance; }
+body.den-page .srp :is(h3, p).srp-lead__head { max-width: 600px; color: var(--sr-ink); font: 800 30px/1.1 var(--sr-display); letter-spacing: -0.01em; text-wrap: balance; }
 body.den-page .srp-lead__dek { max-width: 64ch; color: var(--sr-ink-2); font-size: 15px; line-height: 1.55; }
 body.den-page .srp-story__date { color: var(--sr-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 body.den-page .srp-stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 24px; }
@@ -2832,7 +2832,7 @@ body.den-page .srp-story:nth-child(odd) { padding-right: 20px; border-right: 1px
 body.den-page .srp-story:nth-child(even) { padding-left: 20px; }
 body.den-page .srp-story__n { color: var(--sr-gold); font: 800 24px/1 var(--sr-display); font-variant-numeric: tabular-nums; }
 body.den-page .srp-story__words { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-body.den-page .srp :is(h4, p).srp-story__head { color: var(--sr-ink); font: 700 17px/1.25 var(--sr-display); text-wrap: balance; }
+body.den-page .srp :is(h3, p).srp-story__head { color: var(--sr-ink); font: 700 17px/1.25 var(--sr-display); text-wrap: balance; }
 body.den-page .srp-story__dek { display: -webkit-box; overflow: hidden; color: var(--sr-ink-2); font-size: 13.5px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 body.den-page .srp--news .srp-jumps { padding-top: 18px; }
 /* three to a row here: a little tighter, so each title keeps to one line */
@@ -2914,7 +2914,7 @@ body.den-page .srp-meetpt__count small { margin-top: 2px; color: var(--sr-cream-
   body.den-page .srp-poster__body,
   body.den-page .srp-poster__body--split { display: flex; flex-direction: column; align-items: flex-start; max-width: none; }
   body.den-page .srp-poster__main { max-width: none; }
-  body.den-page .srp :is(h3, p).srp-poster__title { font-size: 30px; }
+  body.den-page .srp :is(h2, p).srp-poster__title { font-size: 30px; }
   body.den-page .srp-poster__race { font-size: 14px; }
   body.den-page .srp-poster__aside { flex-direction: row; gap: 12px; margin-top: 6px; }
   body.den-page .srp-poster .srp-gauge { width: 76px; height: 76px; }
@@ -3173,9 +3173,9 @@ body.den-page .srp-meetpt__count small { margin-top: 2px; color: var(--sr-cream-
 
   /* Today's headlines */
   body.den-page .srp-mast { margin: 0 16px; padding: 18px 0 12px; }
-  body.den-page .srp :is(h3, p).srp-mast__title { font-size: 32px; }
+  body.den-page .srp :is(h2, p).srp-mast__title { font-size: 32px; }
   body.den-page .srp-lead { margin: 0 16px; padding: 16px 0; }
-  body.den-page .srp :is(h4, p).srp-lead__head { font-size: 25px; }
+  body.den-page .srp :is(h3, p).srp-lead__head { font-size: 25px; }
   body.den-page .srp-lead__dek { font-size: 14.5px; }
   body.den-page .srp-stories { grid-template-columns: 1fr; margin: 0 16px; }
   body.den-page .srp-story:nth-child(odd),
@@ -3193,10 +3193,10 @@ body.den-page .srp-meetpt__count small { margin-top: 2px; color: var(--sr-cream-
 }
 @media (max-width: 420px) {
   body.den-page .srp-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.den-page .srp :is(h3, p).srp-poster__title { font-size: 27px; }
+  body.den-page .srp :is(h2, p).srp-poster__title { font-size: 27px; }
   body.den-page .srp-stat__k { letter-spacing: 0.08em; }
   body.den-page .srp-sig__total b { font-size: 34px; }
-  body.den-page .srp :is(h3, p).srp-mast__title { font-size: 29px; }
+  body.den-page .srp :is(h2, p).srp-mast__title { font-size: 29px; }
   body.den-page .srp .srp-ticket { grid-template-columns: 66px minmax(0, 1fr) auto; }
   body.den-page .srp .srp-ticket::before,
   body.den-page .srp .srp-ticket::after { left: 59px; }
