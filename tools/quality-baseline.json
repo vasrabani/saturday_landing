@@ -252,6 +252,23 @@
    "desktop-1440": [
     "color-contrast"
    ]
+  },
+  "den/index.html": {
+   "mobile-375": [
+    "aria-allowed-attr"
+   ],
+   "tablet-768": [
+    "aria-allowed-attr",
+    "color-contrast"
+   ],
+   "laptop-1024": [
+    "aria-allowed-attr",
+    "color-contrast"
+   ],
+   "desktop-1440": [
+    "aria-allowed-attr",
+    "color-contrast"
+   ]
   }
  }
 }

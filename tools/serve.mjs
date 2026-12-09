@@ -354,6 +354,71 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     res.end(`<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8"><title>The Parade Ring</title></head>\n<body>${recording.racing_rail}</body></html>\n`);
   }
 
+  // The DEN's answers, recorded. fixtures/den-live.json holds what
+  // saturday-racing.com answered a visitor who is not signed in on
+  // 7 December 2026: each free command (quick, by its action), the answer
+  // for each race the cards' race buttons name (race, by action and race
+  // id), "Honest Record" (a starter the page sends as a question, streamed)
+  // and the gate any other question meets ("Join the Cubs to ask LLaMa…"),
+  // so the page never reaches the live site or spends its AI. A free
+  // command typed or picked from the "/" palette (typed, by its words) is
+  // answered like its button, streamed as the live site streams it.
+  const denPath = join(siteRoot, 'fixtures', 'den-live.json');
+  let denRecording = null;
+
+  function denAnswer(res) {
+    if (denRecording) return denRecording;
+    try {
+      denRecording = JSON.parse(readFileSync(denPath, 'utf8'));
+    } catch {
+      sendJson(res, 503, { error: 'fixtures/den-live.json is missing' });
+    }
+    return denRecording;
+  }
+
+  async function serveDen(endpoint, req, res) {
+    if (req.method !== 'POST') { sendJson(res, 405, { error: 'method_not_allowed' }); return; }
+    // The thumbs and the page's events are taken and dropped.
+    if (endpoint === 'feedback' || endpoint === 'event') {
+      req.resume();
+      req.on('end', () => sendJson(res, 200, { ok: true }));
+      return;
+    }
+    const recording = denAnswer(res);
+    if (!recording) return;
+    const body = (await readJson(req)) ?? {};
+    const held = (answers, key) => (Object.hasOwn(answers, key) ? answers[key] : undefined);
+    if (endpoint === 'quick') {
+      const raceId = body.action_args?.race_id;
+      const answer = raceId != null ? held(recording.race, `${body.action}:${raceId}`) : held(recording.quick, String(body.action ?? ''));
+      if (!answer) { sendJson(res, 404, { error: raceId != null ? 'unknown_race' : 'unknown_action' }); return; }
+      sendJson(res, answer.status, body.conversation_id ? { ...answer.body, conversation_id: body.conversation_id } : answer.body);
+      return;
+    }
+    if (endpoint === 'ask/stream' || endpoint === 'ask') {
+      const question = String(body.question ?? '').trim().toLowerCase().replace(/[.!?\s]+$/, '');
+      const honest = recording.ask.honest_record;
+      const typed = held(recording.quick, held(recording.typed, question));
+      let stream = null;
+      if (endpoint === 'ask/stream' && question === honest.question.toLowerCase()) stream = honest.stream;
+      else if (endpoint === 'ask/stream' && typed?.status === 200) {
+        // as den.js reads the live stream: the words, then the finished card
+        stream = [
+          { type: 'text_delta', text: typed.body.reply ?? '' },
+          { type: 'done', ...typed.body, conversation_id: body.conversation_id || typed.body.conversation_id },
+        ].map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('');
+      }
+      if (stream) {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(stream);
+        return;
+      }
+      sendJson(res, recording.ask.gate.status, recording.ask.gate.body);
+      return;
+    }
+    sendJson(res, 404, { error: 'not_found' });
+  }
+
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const urlPath = decodeURIComponent(url.pathname);
@@ -419,6 +484,14 @@ export function startServer({ root, port = DEFAULT_PORT } = {}) {
     }
     if (urlPath.startsWith(member.MEMBER_API)) {
       serveParadeRingMember(urlPath, url, req, res);
+      return;
+    }
+    // The DEN (den/). den.js asks LLaMa at the addresses in #denApp's
+    // data-*-url, all under /den/api/; they answer from the recording above.
+    // In the Django site they are the DEN's own views.
+    const denApi = /^\/den\/api\/(.+?)\/?$/.exec(urlPath);
+    if (denApi) {
+      serveDen(denApi[1], req, res);
       return;
     }
     let filePath = normalize(join(siteRoot, urlPath));

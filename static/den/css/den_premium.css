@@ -1,0 +1,3220 @@
+/* ═══════════════════════════════════════════════════════════════
+   THE DEN, PREMIUM
+   LLaMa's chat as Saturday Racing dresses its pages: the site's cream
+   paper for the room and, one sheet with it, the features down the
+   side (each with the cards' own gold drawing), the night for
+   what matters most (LLaMa's welcome, the next off, what you asked,
+   the head of each answer), and every card cut from one cloth —
+   white, edged in gold, Playfair for what is said aloud, condensed
+   capitals for labels. The shape is a chat engine's: one column
+   down the middle and a composer that floats at its foot.
+   The DEN's markup, its script (den.js) and every answer are the
+   live site's. This file re-tunes the DEN's own tokens (den_tokens.css,
+   and market_pulse.css's --pulse-* for the answer cards) and restyles
+   the surfaces they paint; den_premium.js adds Start My Day to the
+   welcome, the quick asks and the composer's suggestions, and rebuilds
+   Today's Picks (Bet of the Day, Horses to Watch, Top Rated, Lay of
+   the Day, Pick Winner) as cards of their own (section 12).
+   One look whatever the device's light or dark setting.
+   Loaded by the DEN only, after den.css and market_pulse.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 1 ── tokens ───────────────────────────────────────────────────────── */
+body.den-page {
+  /* the night */
+  --sr-black: #0B0B0F;
+  --sr-midnight: #11151F;
+  --sr-night: #0D1017;
+  --sr-navy: #121722;
+  --sr-navy-2: #171D2A;
+  --sr-navy-3: #1E2536;
+  --sr-cream: #F4EFE2;
+  --sr-cream-2: #CBC6B7;
+  --sr-cream-3: #A29E91;
+  --sr-cream-4: #706D64;
+  --sr-line-night: rgb(255 255 255 / 8%);
+  --sr-line-night-2: rgb(255 255 255 / 13%);
+  --sr-gold-on-night: #E3C56B;
+  --sr-live-on-night: #3DD68C;
+  /* the paper */
+  --sr-paper: #F8F6EE;
+  --sr-paper-2: #F1ECDF;
+  --sr-card: #FFFFFF;
+  --sr-ink: #11151F;
+  --sr-ink-2: #41474F;
+  --sr-ink-3: #5F646C;
+  --sr-rule: #E7E1D2;
+  --sr-rule-2: #D9CFB6;
+  --sr-gold-wash: #FAF1D7;
+  --sr-gold-line: #E6D6A0;
+  --sr-gold-ink: #856510;
+  --sr-live: #1A7D4A;
+  --sr-red: #B8402F;
+  /* shared */
+  --sr-gold: #D4AF37;
+  --sr-gold-hi: #E8C654;
+  --sr-gold-metal: linear-gradient(180deg, #F1D978 0%, #D4AF37 58%, #C39A24 100%);
+  --sr-ring: rgb(212 175 55 / 38%);
+  --sr-ring-soft: rgb(212 175 55 / 18%);
+  --sr-display: "Playfair Display", Georgia, serif;
+  --sr-sans: "DM Sans", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --sr-cond: "Barlow Condensed", "DM Sans", sans-serif;
+  --sr-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sr-column: 880px;
+  --sr-card-shadow: 0 1px 2px rgb(17 21 31 / 5%), 0 14px 34px -22px rgb(17 21 31 / 30%);
+  --sr-card-shadow-up: 0 2px 6px rgb(17 21 31 / 8%), 0 24px 46px -22px rgb(17 21 31 / 38%);
+  --sr-night-shadow: 0 2px 6px rgb(17 21 31 / 25%), 0 26px 50px -26px rgb(17 21 31 / 75%);
+
+  /* the DEN's own tokens: the paper */
+  --den-ink: var(--sr-ink);
+  --den-ink-70: var(--sr-ink-2);
+  --den-ink-50: var(--sr-ink-3);
+  --den-ink-30: #8E9298;
+  --den-bg: var(--sr-paper);
+  --den-surface: var(--sr-card);
+  --den-user-bg: var(--sr-paper-2);
+  --den-sidebar-bg: var(--sr-paper);
+  --den-border: var(--sr-rule);
+  --den-border-strong: var(--sr-rule-2);
+  --den-sage: var(--sr-gold-ink);
+  --den-sage-soft: rgb(212 175 55 / 12%);
+  --den-sage-line: rgb(212 175 55 / 38%);
+  --den-sage-tint: var(--sr-gold-wash);
+  --den-sage-strong: #6B500B;
+  --den-gold: var(--sr-gold);
+  --den-green: var(--sr-live);
+  --den-green-soft: rgb(26 125 74 / 10%);
+  --den-amber: #A86B12;
+  --den-amber-soft: rgb(168 107 18 / 10%);
+  --den-comp-ink: var(--sr-ink);
+  --den-comp-ink-70: var(--sr-ink-2);
+  --den-on-saturated: #FFFFFF;
+  --den-on-accent: #FFF9E4;
+  --den-mast-bg: var(--sr-midnight);
+  --den-mast-glow: rgb(212 175 55 / 16%);
+  --den-mast-ink: var(--sr-cream);
+  --den-mast-ink-70: var(--sr-cream-2);
+  --den-mast-line: var(--sr-line-night-2);
+  --den-mast-gold: var(--sr-gold);
+  --den-mast-title: var(--sr-cream);
+  --den-mast-on-gold: var(--sr-black);
+  --den-ink-invert: #2A2F3A;
+  --den-gold-tint: var(--sr-gold-wash);
+  --den-gold-ink: var(--sr-gold-ink);
+  --den-gold-hi: #F1D978;
+  --den-gold-lo: var(--sr-gold);
+  --den-gold-deep: #3D2A04;
+  --den-warn-bg: #FDF1D6;
+  --den-warn-ink: #6B4A05;
+  --den-crit-bg: #FBE1D6;
+  --den-crit-ink: #8A2E0A;
+  --den-stop: #B45309;
+  --den-stop-hi: #92400E;
+  --den-neutral-bg: rgb(17 21 31 / 5%);
+  --den-muted-ink: var(--sr-ink-3);
+  --den-faint-ink: #8E9298;
+  --den-hue-teal-bg: #E1F5EE;   --den-hue-teal-line: #1D9E75;   --den-hue-teal-ink: #0F6E56;
+  --den-hue-green-bg: #EAF3DE;  --den-hue-green-line: #639922;  --den-hue-green-ink: #3B6D11;
+  --den-hue-amber-bg: #FAEEDA;  --den-hue-amber-line: #EF9F27;  --den-hue-amber-ink: #854F0B;
+  --den-hue-purple-bg: #EEEDFE; --den-hue-purple-line: #7F77DD; --den-hue-purple-ink: #3C3489;
+  --den-hue-blue-bg: #E6F1FB;   --den-hue-blue-line: #378ADD;   --den-hue-blue-ink: #0C447C;
+  --den-hue-coral-bg: #FAECE7;  --den-hue-coral-line: #D85A30;  --den-hue-coral-ink: #993C1D;
+  --den-pos: #1E8449;
+  --den-neg: #B03A2E;
+  --den-rail-lead: #1E8449;
+  color-scheme: light;
+  background: var(--sr-paper);
+}
+
+/* The answer cards keep their own names (--pulse-*): the paper, white and gold. */
+body.den-page .pulse {
+  --pulse-ink: var(--sr-ink);
+  --pulse-paper: var(--sr-card);
+  --pulse-paper-inset: var(--sr-paper);
+  --pulse-rule: #ECE7DA;
+  --pulse-rule-strong: var(--sr-gold-line);
+  --pulse-muted: #555A62;
+  --pulse-muted-2: #666B73;
+  --pulse-sage: var(--sr-gold-ink);
+  --pulse-sage-strong: #6B500B;
+  --pulse-sage-tint: var(--sr-gold-wash);
+  --pulse-in: var(--sr-live);
+  --pulse-in-tint: #E3F2E9;
+  --pulse-out: #A4441C;
+  --pulse-out-tint: #F8E6DC;
+  --pulse-fox-tint: #F6E7D3;
+  --pulse-fox-ink: #7A4F14;
+}
+
+/* 2 ── one cloth for every card ──────────────────────────────────────── */
+body.den-page .pulse,
+body.den-page .den-hr-sum,
+body.den-page .den-bod,
+body.den-page .den-htw,
+body.den-page .den-let,
+body.den-page .den-lod,
+body.den-page .den-tr,
+body.den-page .den__embed {
+  position: relative;
+  font-family: var(--sr-sans);
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  border: 1px solid var(--sr-rule);
+  border-radius: 16px;
+  box-shadow: var(--sr-card-shadow);
+  overflow: hidden;
+}
+/* a gold rule along the top of each card, as the site's own cards wear it */
+body.den-page :is(.pulse, .den-hr-sum, .den-bod, .den-htw, .den-let, .den-lod, .den-tr)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sr-gold) 0%, #F1D978 38%, rgb(212 175 55 / 0%) 100%);
+  pointer-events: none;
+}
+body.den-page :is(.pulse__title, .den-hr-sum h2, .den-hr-sum h3) {
+  font-family: var(--sr-display);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--sr-ink);
+}
+body.den-page .pulse__title a { color: inherit; text-decoration-color: var(--sr-gold-line); text-underline-offset: 4px; }
+body.den-page .pulse__eyebrow {
+  font-family: var(--sr-cond);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--sr-gold-ink);
+}
+body.den-page .pulse__eyebrow-dot { background: var(--sr-gold); }
+/* The cards' figures in the site's own type, every digit the same width
+   (they were set in a typewriter face), and nothing in italics: what was
+   italic is said upright, quieter or in gold. */
+body.den-page :is(.den-day__val, .den-hr-sum__stat-val, .den-tr__chip, .lr__form, .meet__slot, .nx__clock-val,
+  .pulse__alert-time, .pulse__freshness, .pulse__kind-count, .pulse__kind-row-meet, .pulse__legend-num,
+  .pulse__legend-price, .pulse__row-price, .pulse__spark-empty, .pulse__tally, .pw__alt-conf-value, .pw__alt-price,
+  .pw__dial-value sub, .pw__pick-price, .pw__record-headline, .pw__stat) {
+  font-family: var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+}
+body.den-page :is(.big__subtitle, .den-bod__field-label em, .den-bod__result--abandoned, .den-bod__result--void,
+  .den-hr-sum__foot, .den-hr-sum__quiet-note, .den-htw__group-sub, .den-lod__field-label em, .den-lod__result--pending,
+  .den-lod__result--void, .den-sidebar__tagline, .den-tr__foot, .den-tr__group-sub, .den-tr__sources, .den__status,
+  .den__turn-body em, .den__turn-body i, .den__turn--pending .den__turn-body, .den__turn-note, .pulse__alert-name,
+  .pulse__empty, .pulse__kind-overflow, .pulse__kind-row-horse--race, .pulse__kind-sub, .pulse__section-sub,
+  .pw__alt-conn, .pw__paid-hint, .pw__pick-conn, .pw__verdict--unplaced) {
+  font-style: normal;
+}
+body.den-page .den__turn-body :is(p, li) > em { font-weight: 600; color: var(--sr-gold-ink); }
+
+/* the cards' buttons: gold to go somewhere, paper for a second choice */
+body.den-page .pulse__chip {
+  border: 0;
+  background: var(--sr-gold-metal);
+  color: var(--sr-ink);
+  font-family: var(--sr-sans);
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 45%) inset, 0 6px 14px -8px rgb(133 101 16 / 60%);
+  transition: filter 0.15s, transform 0.15s var(--sr-ease);
+}
+body.den-page .pulse__chip:hover { filter: brightness(1.05); transform: translateY(-1px); }
+body.den-page .pulse__chip--ghost {
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  box-shadow: inset 0 0 0 1px var(--sr-rule-2);
+}
+body.den-page .pulse__chip--ghost:hover { box-shadow: inset 0 0 0 1px var(--sr-gold); color: var(--sr-gold-ink); }
+
+/* 3 ── the room: paper, under the site's bar ───────────────────────── */
+body.den-page .den {
+  font-family: var(--sr-sans);
+  background: var(--sr-paper);
+  color: var(--sr-ink);
+}
+@media (min-width: 1200px) { body.den-page .den { --den-sidebar-w: 288px; } }
+body.den-page .den__frame {
+  padding: 0 24px;
+  background:
+    radial-gradient(900px 300px at 50% -120px, rgb(212 175 55 / 12%), transparent 70%),
+    linear-gradient(180deg, #F5F1E6 0%, var(--sr-paper) 30%, #F6F3EA 100%);
+}
+body.den-page .den__thread { scrollbar-width: thin; scrollbar-color: rgb(133 101 16 / 30%) transparent; }
+
+/* 4 ── the sidebar: the room's own paper, down the side ────────────────
+   Light, and one sheet with the room: the same cream, parted from the
+   conversation by a single hairline (no panel of its own, no shadow). The
+   site's own type and marks: each section under a rule with its name in
+   the condensed gold-ink caps the starters wear, DM Sans rows, and for each
+   feature the cards' own line drawing in gold on a small midnight tile (as
+   on the answers' ways on); a members' feature keeps its drawing on a plain
+   ring. A row you point at lifts into a white card with the starters' gold
+   edge; Start My Day is a white card that wears it always. */
+body.den-page .den-sidebar {
+  padding: 18px 14px 22px;
+  gap: 12px;
+  background: linear-gradient(180deg, #F5F1E6 0%, var(--sr-paper) 30%, #F6F3EA 100%);
+  border-right: 1px solid var(--sr-rule);
+  box-shadow: none;
+  color: var(--sr-ink);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(133 101 16 / 28%) transparent;
+}
+body.den-page .den-sidebar__new {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sr-gold-metal);
+  color: var(--sr-black);
+  font: 700 14px/1 var(--sr-sans);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 45%) inset, 0 10px 20px -12px rgb(133 101 16 / 60%);
+  transition: transform 0.15s var(--sr-ease), filter 0.15s;
+}
+body.den-page .den-sidebar__new:hover { filter: brightness(1.05); transform: translateY(-1px); }
+body.den-page .den-sidebar__new:active { transform: translateY(0); }
+body.den-page .den-sidebar__plan {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sr-card);
+  border: 1px solid var(--sr-rule);
+  box-shadow: 0 1px 2px rgb(17 21 31 / 4%);
+}
+body.den-page .den-sidebar__plan-dot { background: var(--sr-live); box-shadow: 0 0 0 3px rgb(26 125 74 / 14%); }
+body.den-page .den-sidebar__plan-name { font: 700 12px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sr-ink); }
+body.den-page .den-sidebar__plan-yours { font: 600 10.5px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sr-gold-ink); }
+body.den-page .den-sidebar__plan-quota { color: var(--sr-ink-3); font-size: 12.5px; }
+body.den-page .den-sidebar__plan-cta { color: var(--sr-gold-ink); font-weight: 700; text-decoration: none; }
+body.den-page .den-sidebar__plan-cta:hover { color: #6B500B; text-decoration: underline; text-underline-offset: 3px; }
+/* Join the Cubs, at the foot of each members' section: a white pill ringed in gold, as the quick asks */
+body.den-page .den-sidebar__unlock {
+  margin: 10px 8px 4px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--sr-card);
+  color: var(--sr-gold-ink);
+  font: 700 12.5px/1.2 var(--sr-sans);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 1px 2px rgb(17 21 31 / 5%);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+body.den-page .den-sidebar__unlock:hover { background: var(--sr-gold-wash); box-shadow: inset 0 0 0 1px var(--sr-gold); }
+/* Start My Day: a white card with the starters' gold edge, and the welcome's own mark */
+body.den-page .den-sidebar__hero {
+  position: relative;
+  flex: none; /* the sidebar is a column that scrolls: never squeezed to fit */
+  overflow: hidden;
+  gap: 11px;
+  padding: 13px 12px 13px 15px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  border: 1px solid var(--sr-gold-line);
+  background: var(--sr-card);
+  box-shadow: var(--sr-card-shadow);
+  transition: transform 0.18s var(--sr-ease), border-color 0.18s, box-shadow 0.18s;
+}
+body.den-page .den-sidebar__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--sr-gold-metal);
+}
+body.den-page .den-sidebar__hero:hover,
+body.den-page .den-sidebar__hero:focus-visible { transform: translateY(-1px); border-color: var(--sr-gold); box-shadow: var(--sr-card-shadow-up); }
+body.den-page .den-sidebar__hero-icon {
+  display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-gold-hi); font-size: 14px;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 34%);
+}
+body.den-page .den-sidebar__hero-title { font-family: var(--sr-display); font-size: 17px; font-weight: 700; color: var(--sr-ink); }
+body.den-page .den-sidebar__hero-sub { color: var(--sr-ink-3); font-size: 12px; }
+body.den-page .den-sidebar__hero-go {
+  display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%;
+  color: var(--sr-gold-ink); font-size: 13px;
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+}
+/* each section under a rule, its name in the condensed gold-ink caps the starters wear */
+body.den-page .den-sidebar__section { margin: 0; padding-top: 8px; border-top: 1px solid var(--sr-rule); }
+body.den-page .den-sidebar__summary { padding: 7px 8px; border-radius: 8px; }
+body.den-page .den-sidebar__summary:hover { background: rgb(212 175 55 / 9%); }
+body.den-page .den-sidebar__title { font: 600 11.5px/1.2 var(--sr-cond); letter-spacing: 0.18em; color: var(--sr-gold-ink); }
+body.den-page .den-sidebar__chev { color: var(--sr-gold-ink); }
+body.den-page .den-sidebar__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 700 10px/1.3 var(--sr-cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--sr-gold-ink);
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+}
+body.den-page .den-sidebar__badge--yours { color: var(--sr-live); box-shadow: inset 0 0 0 1px rgb(26 125 74 / 34%); }
+/* the rows: on the paper, until you point at one. Each fills the sidebar's width (inside a
+   <details> a row is otherwise only as wide as its words, and its card would stop short) */
+body.den-page .den-sidebar__item {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 10px 7px 9px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  overflow: hidden;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+body.den-page .den-sidebar__item::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--sr-gold-metal);
+  transform: scaleY(0);
+  transition: transform 0.2s var(--sr-ease);
+}
+body.den-page .den-sidebar__item:hover,
+body.den-page .den-sidebar__item:focus-visible {
+  background: var(--sr-card);
+  border-color: var(--sr-rule);
+  box-shadow: 0 1px 2px rgb(17 21 31 / 5%), 0 10px 22px -18px rgb(17 21 31 / 40%);
+}
+body.den-page .den-sidebar__item:hover::before,
+body.den-page .den-sidebar__item:focus-visible::before { transform: scaleY(1); }
+/* each feature's mark: the cards' own line drawing (den_premium.js names it, the drawings
+   are below), in gold on a small midnight tile; the emoji stays in the page, unseen */
+body.den-page .den-sidebar__item-icon {
+  position: relative;
+  display: inline-grid; place-items: center;
+  flex: none; width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 34%);
+  color: var(--sr-gold-hi);
+  font-size: 14px;
+  text-align: center;
+}
+body.den-page .den-sidebar__item-icon[data-sr-icon] { font-size: 0; color: transparent; }
+body.den-page .den-sidebar__item-icon[data-sr-icon]::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  background: var(--sr-gold-hi);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+body.den-page .den-sidebar__item-title { color: var(--sr-ink); font-weight: 600; font-size: 13.5px; }
+body.den-page .den-sidebar__item-sub { color: var(--sr-ink-3); font-size: 12px; }
+/* a members' feature: the same drawing on a plain ring, in the paper's grey */
+body.den-page .den-sidebar__item--locked .den-sidebar__item-icon { background: transparent; box-shadow: inset 0 0 0 1px var(--sr-rule-2); color: var(--sr-ink-3); }
+body.den-page .den-sidebar__item--locked .den-sidebar__item-icon[data-sr-icon]::before { background: var(--sr-ink-3); }
+body.den-page .den-sidebar__item--locked .den-sidebar__item-title { color: var(--sr-ink-2); }
+body.den-page .den-sidebar__item--locked .den-sidebar__item-sub { color: var(--sr-ink-3); }
+body.den-page .den-sidebar__lock { color: var(--sr-ink-3); }
+/* the members' words (upright, by section 2) */
+body.den-page .den-sidebar__tagline { margin: 0 8px 6px; color: var(--sr-ink-3); font-size: 12px; }
+body.den-page .den-sidebar__pitch { color: var(--sr-ink-2); }
+body.den-page .den-sidebar__pitch::before { color: var(--sr-gold-ink); }
+body.den-page .den-sidebar__guide { color: var(--sr-ink-2); border-radius: 12px; background: var(--sr-card); border: 1px solid var(--sr-rule); box-shadow: 0 1px 2px rgb(17 21 31 / 4%); }
+body.den-page .den-sidebar__guide:hover { background: var(--sr-gold-wash); border-color: var(--sr-gold-line); }
+body.den-page .den-sidebar__guide-title { color: var(--sr-gold-ink); font-weight: 700; }
+/* a tablet's narrower sidebar (220px): the DEN's own tighter edge, smaller tiles, and Start My
+   Day without its arrow (the whole card is the button), so its name keeps to one line */
+@media (min-width: 781px) and (max-width: 1024px) {
+  body.den-page .den-sidebar { padding: 16px 10px 20px; }
+  body.den-page .den-sidebar__hero { gap: 9px; padding: 12px 11px 12px 13px; }
+  body.den-page .den-sidebar__hero-go { display: none; }
+  body.den-page .den-sidebar__item { gap: 9px; padding: 7px 8px; }
+  body.den-page .den-sidebar__item-icon { width: 28px; height: 28px; border-radius: 8px; }
+  body.den-page .den-sidebar__item-icon[data-sr-icon]::before { inset: 6.5px; }
+}
+/* the drawings, one to a feature: a free command by its action, a members' feature by its name */
+body.den-page .den-sidebar__item-icon[data-sr-icon] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 5 7 7-7 7-7-7Z'/%3E%3C/svg%3E"); }
+body.den-page .den-sidebar__item-icon[data-sr-icon="bet_of_day"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4Z'/%3E%3Cpath d='M14.5 8.6v.8M14.5 11.6v.8M14.5 14.6v.8'/%3E%3C/svg%3E"); } /* a bet slip */
+body.den-page .den-sidebar__item-icon[data-sr-icon="horses_to_watch"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3C/svg%3E"); } /* an eye */
+body.den-page .den-sidebar__item-icon[data-sr-icon="top_rated"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z'/%3E%3C/svg%3E"); } /* a star */
+body.den-page .den-sidebar__item-icon[data-sr-icon="lay_of_day"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='m6.4 17.6 11.2-11.2'/%3E%3C/svg%3E"); } /* the favourite, struck through */
+body.den-page .den-sidebar__item-icon[data-sr-icon="pick_winner_picker"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='.7' fill='black'/%3E%3C/svg%3E"); } /* a target */
+body.den-page .den-sidebar__item-icon[data-sr-icon="todays_card"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2.5'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/svg%3E"); } /* a racecard */
+body.den-page .den-sidebar__item-icon[data-sr-icon="race_countdown"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M12 9.5v4l2.6 1.8M9.5 2.5h5'/%3E%3C/svg%3E"); } /* a stopwatch */
+body.den-page .den-sidebar__item-icon[data-sr-icon="yesterdays_results"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='M8.6 13.8 7.2 22l4.8-2.8 4.8 2.8-1.4-8.2'/%3E%3C/svg%3E"); } /* a rosette */
+body.den-page .den-sidebar__item-icon[data-sr-icon="big_race"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 4h9v5a4.5 4.5 0 0 1-9 0Z'/%3E%3Cpath d='M7.5 6H5v1a3 3 0 0 0 3 3M16.5 6H19v1a3 3 0 0 1-3 3M12 13.5V17'/%3E%3Cpath d='M9 17h6l.8 3.5H8.2Z'/%3E%3C/svg%3E"); } /* a trophy */
+body.den-page .den-sidebar__item-icon[data-sr-icon="top_steamers"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 17 6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E"); } /* a line rising */
+body.den-page .den-sidebar__item-icon[data-sr-icon="market_pulse"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l2.5-6 4 12 2.5-6H21'/%3E%3C/svg%3E"); } /* a pulse */
+body.den-page .den-sidebar__item-icon[data-sr-icon="signal_board"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3Cpath d='M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8'/%3E%3C/svg%3E"); } /* a signal */
+body.den-page .den-sidebar__item-icon[data-sr-icon="race_trace_pulse"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4v16h16'/%3E%3Cpath d='m7.5 15 3.5-4.5 3 3 5-6'/%3E%3C/svg%3E"); } /* a chart */
+body.den-page .den-sidebar__item-icon[data-sr-icon="latest_letter"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5.5' width='18' height='13' rx='2'/%3E%3Cpath d='m3.8 7 8.2 6 8.2-6'/%3E%3C/svg%3E"); } /* a letter */
+body.den-page .den-sidebar__item-icon[data-sr-icon="latest_news"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5h11v14H6.5A1.5 1.5 0 0 1 5 17.5Z'/%3E%3Cpath d='M16 9h3v8.5a1.5 1.5 0 0 1-3 0'/%3E%3Cpath d='M8 9h5M8 12.5h5M8 16h3'/%3E%3C/svg%3E"); } /* a newspaper */
+body.den-page .den-sidebar__item-icon[data-sr-icon="race_explorer"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m15 15 5 5'/%3E%3C/svg%3E"); } /* a magnifier */
+body.den-page .den-sidebar__item-icon[data-sr-icon="pack_agreement"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5.5 13 12M3 18.5 13 12M3 12h10'/%3E%3Ccircle cx='16.5' cy='12' r='3.5'/%3E%3C/svg%3E"); } /* signals meeting at a horse */
+body.den-page .den-sidebar__item-icon[data-sr-icon="my_horses"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z'/%3E%3C/svg%3E"); } /* a heart */
+body.den-page .den-sidebar__item-icon[data-sr-icon="history"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.35-5.65L4 8.7'/%3E%3Cpath d='M4 4.5v4.2h4.2'/%3E%3Cpath d='M12 8v4l2.8 1.7'/%3E%3C/svg%3E"); } /* a clock turning back */
+body.den-page .den-sidebar__item-icon[data-sr-icon="my_alerts"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15Z'/%3E%3Cpath d='M10 20.5a2.3 2.3 0 0 0 4 0'/%3E%3C/svg%3E"); } /* a bell */
+body.den-page .den-sidebar__item-icon[data-sr-icon="pick_winner_method"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16l-6 7.5V18l-4 2v-7.5Z'/%3E%3C/svg%3E"); } /* a funnel: signals in, one pick out */
+body.den-page .den-sidebar__item-icon[data-sr-icon="honest_record"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3.5' width='16' height='17' rx='2'/%3E%3Cpath d='m7.5 9 1.3 1.3L11 8M7.5 15l1.3 1.3L11 14M13.5 9.5h3M13.5 15.5h3'/%3E%3C/svg%3E"); } /* a ledger */
+body.den-page .den-sidebar__item-icon[data-sr-icon="sly_mans_treble"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5.5' cy='12' r='2.5'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Ccircle cx='18.5' cy='12' r='2.5'/%3E%3Cpath d='M8 12h1.5M14.5 12H16'/%3E%3C/svg%3E"); } /* three selections */
+body.den-page .den-sidebar__item-icon[data-sr-icon="analyse_a_race"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4c.8 4.8 3.2 7.2 8 8-4.8.8-7.2 3.2-8 8-.8-4.8-3.2-7.2-8-8 4.8-.8 7.2-3.2 8-8Z'/%3E%3C/svg%3E"); } /* LLaMa's spark */
+body.den-page .den-sidebar__item-icon[data-sr-icon="compare_runners"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v15.5M8 19.5h8M5 7.5h14'/%3E%3Cpath d='M5 7.5 2.5 13a2.6 2.6 0 0 0 5 0Z'/%3E%3Cpath d='M19 7.5 16.5 13a2.6 2.6 0 0 0 5 0Z'/%3E%3C/svg%3E"); } /* scales */
+body.den-page .den-sidebar__item-icon[data-sr-icon="pace_map"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h5M12 7h9M3 12h10M17 12h4M3 17h2M9 17h12'/%3E%3Ccircle cx='10' cy='7' r='2'/%3E%3Ccircle cx='15' cy='12' r='2'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3C/svg%3E"); } /* runners placed on the lanes */
+body.den-page .den-sidebar__item-icon[data-sr-icon="draw_analysis"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6.5h17M5 6.5v12M9.7 6.5v12M14.3 6.5v12M19 6.5v12'/%3E%3C/svg%3E"); } /* the stalls */
+body.den-page .den-sidebar__item-icon[data-sr-icon="todays_nap"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17.5 3 8l5 4 4-6 4 6 5-4-1 9.5Z'/%3E%3Cpath d='M5 20.5h14'/%3E%3C/svg%3E"); } /* a crown */
+body.den-page .den-sidebar__item-icon[data-sr-icon="llama_verdict"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m8.3 12.2 2.5 2.5 4.9-5.1'/%3E%3C/svg%3E"); } /* a verdict */
+body.den-page .den-sidebar__item-icon[data-sr-icon="horse_form"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 18c.2-2 .9-2.8 2-3.6-1.3.1-2.6-.2-3.5-.9L5.6 12.4c-.5-.6-.4-1.4.2-1.9L9.4 7.4 10 4.3l1.6-1.3 1 2.1c3 .4 5.4 3 5.4 6.8V18Z'/%3E%3Cpath d='M6.5 21h11'/%3E%3Ccircle cx='10.8' cy='9' r='.5' fill='black'/%3E%3C/svg%3E"); } /* a horse (the live page's knight) */
+
+/* 5 ── the head of the room, on the paper ──────────────────────────── */
+body.den-page .den__header {
+  width: 100%;
+  max-width: var(--sr-column);
+  margin: 0 auto;
+  padding: 18px 0 12px;
+  border-bottom: 0;
+}
+body.den-page .den__avatar {
+  width: 42px; height: 42px;
+  border: 0;
+  box-shadow: 0 0 0 1.5px var(--sr-gold), 0 0 0 4px rgb(212 175 55 / 14%);
+}
+body.den-page .den__title { font-family: var(--sr-display); font-size: 25px; font-weight: 700; letter-spacing: -0.01em; color: var(--sr-ink); }
+body.den-page .den__eyebrow { font: 600 11.5px/1.3 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sr-gold-ink); }
+body.den-page .den__tier {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 700 11px/1.2 var(--sr-cond);
+  letter-spacing: 0.18em;
+  background: var(--sr-gold-wash);
+  color: var(--sr-gold-ink);
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+}
+
+/* 6 ── the next off: a race-day ticket in the night ────────────────── */
+body.den-page .den-day { width: 100%; max-width: var(--sr-column); margin: 0 auto 4px; background: none; border: 0; }
+body.den-page .den-day__next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px 8px 8px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, rgb(212 175 55 / 14%), transparent 40%),
+    linear-gradient(180deg, #1A202D 0%, var(--sr-midnight) 100%);
+  color: var(--sr-cream);
+  text-decoration: none;
+  box-shadow: var(--sr-night-shadow), inset 0 0 0 1px rgb(212 175 55 / 28%);
+  transition: transform 0.18s var(--sr-ease), box-shadow 0.18s;
+}
+body.den-page .den-day__next:hover { transform: translateY(-1px); box-shadow: var(--sr-night-shadow), inset 0 0 0 1px var(--sr-gold); }
+body.den-page .den-day__clock {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  line-height: 1;
+  gap: 8px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  background: rgb(212 175 55 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 24%);
+}
+body.den-page .den-day__clock::before {
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--sr-live-on-night);
+  animation: sr-live 2s ease-out infinite;
+}
+@keyframes sr-live {
+  0% { box-shadow: 0 0 0 0 rgb(61 214 140 / 55%); }
+  70% { box-shadow: 0 0 0 8px rgb(61 214 140 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(61 214 140 / 0%); }
+}
+body.den-page .den-day__lbl { font: 600 11px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; color: var(--sr-cream-2); }
+body.den-page .den-day__val { font: 700 17px/1 var(--sr-sans); font-variant-numeric: tabular-nums; color: var(--sr-gold-hi); }
+body.den-page .den-day__race { font-weight: 700; font-size: 14.5px; color: var(--sr-cream); }
+body.den-page .den-day__meta { color: var(--sr-cream-3); font-size: 12.5px; }
+body.den-page .den-day__go {
+  display: inline-grid; place-items: center;
+  margin-left: auto; width: 32px; height: 32px; border-radius: 50%;
+  color: var(--sr-gold-hi);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 30%);
+}
+
+/* 7 ── the conversation: one column down the middle ────────────────── */
+body.den-page .den__thread { gap: 26px; padding: 22px max(4px, calc((100% - var(--sr-column)) / 2)) 22px; }
+
+/* the welcome: LLaMa in the night, then the starters, then what's free */
+body.den-page .den__welcome { display: flex; flex-direction: column; max-width: none; padding: 14px 0 8px; }
+body.den-page .den__hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  min-height: 0;
+  margin: 0 0 16px;
+  padding: 28px 32px;
+  border-radius: 22px;
+  background:
+    radial-gradient(420px 260px at 88% 40%, rgb(212 175 55 / 20%), transparent 70%),
+    linear-gradient(160deg, #1A2030 0%, var(--sr-midnight) 58%, var(--sr-night) 100%);
+  box-shadow: var(--sr-night-shadow), inset 0 0 0 1px rgb(212 175 55 / 24%);
+  overflow: hidden;
+  animation: sr-rise 0.55s var(--sr-ease) both;
+}
+body.den-page .den__hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(212 175 55 / 75%), transparent);
+}
+/* the light passes over LLaMa's card once */
+body.den-page .den__hero::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -30%;
+  width: 26%;
+  background: linear-gradient(100deg, transparent, rgb(255 236 170 / 10%), transparent);
+  transform: skewX(-18deg);
+  animation: sr-sheen 2.4s 0.5s var(--sr-ease) both;
+  pointer-events: none;
+}
+@keyframes sr-sheen { from { left: -30%; } to { left: 130%; } }
+@keyframes sr-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+body.den-page .den__hero-eyebrow { margin: 0 0 12px; font: 600 12px/1.3 var(--sr-cond); letter-spacing: 0.2em; color: var(--sr-gold-on-night); }
+body.den-page .den__welcome-title {
+  margin: 0;
+  font-family: var(--sr-display);
+  font-size: clamp(30px, 2.7vw, 40px);
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--sr-cream);
+}
+body.den-page .den__hero-rule { display: block; width: 56px; height: 3px; margin: 16px 0 14px; border-radius: 2px; background: var(--sr-gold-metal); }
+body.den-page .den__welcome-body { margin: 0; max-width: 52ch; color: var(--sr-cream-2); font-size: 15.5px; line-height: 1.65; }
+body.den-page .den__hero-art {
+  position: relative;
+  width: 158px; height: 186px;
+  border-radius: 92px 92px 16px 16px;
+  overflow: hidden;
+  background: radial-gradient(120px 140px at 50% 35%, rgb(212 175 55 / 24%), transparent 72%), #0E121A;
+  box-shadow: inset 0 0 0 1px var(--sr-ring), 0 18px 40px -20px rgb(0 0 0 / 90%);
+}
+body.den-page .den__hero-img {
+  position: absolute; inset: auto 0 0 50%;
+  width: 100%; height: 100%;
+  object-fit: contain; object-position: 50% 100%;
+  transform: translateX(-50%);
+}
+/* Start My Day, from the sidebar, as the welcome's own first step (den_premium.js) */
+body.den-page .sr-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 10px 18px 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sr-gold-metal);
+  color: var(--sr-ink);
+  font: 700 14.5px/1.1 var(--sr-sans);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 45%) inset, 0 12px 26px -12px rgb(212 175 55 / 75%);
+  transition: transform 0.16s var(--sr-ease), filter 0.16s;
+}
+body.den-page .sr-hero-cta:hover { transform: translateY(-1px); filter: brightness(1.05); }
+body.den-page .sr-hero-cta:active { transform: translateY(0); }
+body.den-page .sr-hero-cta__mark {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--sr-midnight); color: var(--sr-gold-hi); font-size: 14px;
+}
+body.den-page .sr-hero-cta__words { display: flex; flex-direction: column; }
+body.den-page .sr-hero-cta .sr-hero-cta__title { font: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
+body.den-page .sr-hero-cta__sub { display: block; margin-top: 3px; font-weight: 500; font-size: 12px; color: #3B3320; }
+body.den-page .den__welcome-tier {
+  order: 2;
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--sr-gold-wash);
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+  color: var(--sr-ink-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+  animation: sr-rise 0.5s 0.4s var(--sr-ease) both;
+}
+body.den-page .den__welcome-tier strong,
+body.den-page .den__welcome-tier a { color: var(--sr-gold-ink); font-weight: 700; }
+body.den-page .den__welcome-tier a { text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+
+/* the starters: white cards, each with today's own answer on it */
+body.den-page .den__starters { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+body.den-page .den__starter {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 14px 15px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--sr-rule);
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  text-align: left;
+  box-shadow: var(--sr-card-shadow);
+  overflow: hidden;
+  animation: sr-rise 0.5s var(--sr-ease) both;
+  transition: transform 0.18s var(--sr-ease), border-color 0.18s, box-shadow 0.18s;
+}
+body.den-page .den__starter:nth-child(1) { animation-delay: 0.08s; }
+body.den-page .den__starter:nth-child(2) { animation-delay: 0.14s; }
+body.den-page .den__starter:nth-child(3) { animation-delay: 0.2s; }
+body.den-page .den__starter:nth-child(4) { animation-delay: 0.26s; }
+body.den-page .den__starter:nth-child(5) { animation-delay: 0.32s; }
+body.den-page .den__starter::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--sr-gold-metal);
+  transform: scaleY(0.35);
+  transform-origin: 50% 50%;
+  opacity: 0.55;
+  transition: transform 0.22s var(--sr-ease), opacity 0.22s;
+}
+body.den-page .den__starter:hover,
+body.den-page .den__starter:focus-visible { transform: translateY(-2px); border-color: var(--sr-gold-line); box-shadow: var(--sr-card-shadow-up); }
+body.den-page .den__starter:hover::before,
+body.den-page .den__starter:focus-visible::before { transform: scaleY(1); opacity: 1; }
+body.den-page .den__starter:last-child:nth-child(odd) { grid-column: 1 / -1; }
+body.den-page .den__starter-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+body.den-page .den__starter-title { font: 600 11.5px/1.2 var(--sr-cond); letter-spacing: 0.18em; text-transform: uppercase; color: var(--sr-gold-ink); }
+body.den-page .den__starter-live { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.den-page .den__starter-horse {
+  font-family: var(--sr-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--sr-ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.den-page .den__starter-horse--in::after,
+body.den-page .den__starter-horse--lost::after {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px; margin: 0 0 3px 8px; border-radius: 50%;
+  background: var(--sr-live);
+  vertical-align: middle;
+}
+body.den-page .den__starter-horse--lost::after { background: var(--sr-red); }
+body.den-page .den__starter-meta { color: var(--sr-ink-3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .den__starter-go {
+  display: inline-grid; place-items: center;
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  color: var(--sr-gold-ink);
+  font-size: 20px; line-height: 1;
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+}
+body.den-page .den__starter:hover .den__starter-go { background: var(--sr-gold-metal); color: var(--sr-ink); box-shadow: none; }
+
+/* a turn: what you asked, in the night; LLaMa's answer, on the paper */
+body.den-page .den__turn { animation: sr-rise 0.32s var(--sr-ease) both; }
+body.den-page .den__turn--user .den__turn-body {
+  padding: 11px 17px;
+  border-radius: 20px 20px 6px 20px;
+  background: linear-gradient(180deg, #1F2638 0%, var(--sr-midnight) 100%);
+  border: 0;
+  color: var(--sr-cream);
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 26%), 0 12px 26px -18px rgb(17 21 31 / 70%);
+}
+body.den-page .den__turn-avatar {
+  width: 34px; height: 34px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--sr-gold), 0 0 0 4px rgb(212 175 55 / 14%);
+}
+body.den-page .den__turn--assistant .den__turn-body { color: var(--sr-ink-2); font-size: 15.5px; line-height: 1.72; }
+body.den-page .den__turn--assistant .den__turn-body strong { color: var(--sr-ink); }
+body.den-page .den__turn--assistant .den__turn-body :is(h1, h2, h3) { font-family: var(--sr-display); color: var(--sr-ink); }
+/* gold for links in what LLaMa writes; the cards' own buttons and chips keep their colours */
+body.den-page .den__turn--assistant .den__turn-body a:not([class]) { color: var(--sr-gold-ink); text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+/* while LLaMa fetches: three gold beats */
+body.den-page .den__turn--pending .den__turn-body { color: var(--sr-ink-3); font-style: normal; }
+body.den-page .den__turn--pending .den__turn-body::after {
+  content: "";
+  display: inline-block;
+  width: 26px; height: 8px; margin-left: 10px; vertical-align: middle;
+  background:
+    radial-gradient(circle 3px, var(--sr-gold) 98%, transparent) 0 50% / 9px 8px no-repeat,
+    radial-gradient(circle 3px, var(--sr-gold) 98%, transparent) 9px 50% / 9px 8px no-repeat,
+    radial-gradient(circle 3px, var(--sr-gold) 98%, transparent) 18px 50% / 9px 8px no-repeat;
+  animation: sr-beats 1s steps(3) infinite;
+}
+@keyframes sr-beats { 0% { opacity: 0.35; } 50% { opacity: 1; } 100% { opacity: 0.35; } }
+/* what comes with an answer: what to ask next, its sources */
+body.den-page .den__followups { gap: 8px; }
+body.den-page .den__followup {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--sr-card);
+  border: 1px solid var(--sr-gold-line);
+  color: var(--sr-ink);
+  font: 500 13.5px/1.3 var(--sr-sans);
+  box-shadow: 0 1px 2px rgb(17 21 31 / 5%);
+  transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.15s var(--sr-ease);
+}
+body.den-page .den__followup:hover { border-color: var(--sr-gold); background: var(--sr-gold-wash); color: var(--sr-gold-ink); transform: translateY(-1px); }
+body.den-page .den__source { border-radius: 999px; border-color: var(--sr-rule-2); color: var(--sr-ink-2); background: var(--sr-card); }
+
+/* 8 ── the quick asks: one tap, above the composer (den_premium.js) ── */
+body.den-page .sr-quick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--sr-column);
+  margin: 6px auto 0;
+  min-width: 0;
+}
+/* the conversation dissolves into the quick asks rather than ending on a cut
+   (the fade den.css draws over the composer moves up to here) */
+body.den-page .sr-quick::before {
+  content: "";
+  position: absolute;
+  inset: -30px -24px auto;
+  height: 30px;
+  background: linear-gradient(to top, #F6F3EA, rgb(246 243 234 / 0%));
+  pointer-events: none;
+}
+body.den-page .sr-quick + .den__composer::before { content: none; }
+body.den-page .sr-quick__label { flex: none; font: 600 11px/1 var(--sr-cond); letter-spacing: 0.18em; text-transform: uppercase; color: var(--sr-gold-ink); }
+body.den-page .sr-quick__track {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 28px 4px 2px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+}
+body.den-page .sr-quick__track::-webkit-scrollbar { display: none; }
+body.den-page .sr-quick__chip {
+  flex: none;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--sr-rule-2);
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  font: 600 13px/1.2 var(--sr-sans);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(17 21 31 / 5%);
+  transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.15s var(--sr-ease);
+}
+body.den-page .sr-quick__chip:hover,
+body.den-page .sr-quick__chip:focus-visible { border-color: var(--sr-gold); background: var(--sr-gold-wash); color: var(--sr-gold-ink); }
+body.den-page .sr-quick__chip:active { transform: scale(0.98); }
+
+/* 9 ── the composer: a white pill that floats at the foot ──────────── */
+body.den-page .den__composer {
+  width: 100%;
+  max-width: var(--sr-column);
+  margin: 0 auto;
+  padding: 10px 0 12px;
+  background: transparent;
+  border-top: 0;
+}
+body.den-page .den__composer-inner {
+  border-radius: 24px;
+  border: 1px solid var(--sr-rule-2);
+  background: var(--sr-card);
+  box-shadow: 0 1px 2px rgb(17 21 31 / 6%), 0 18px 40px -24px rgb(17 21 31 / 40%);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+body.den-page .den__composer-inner:focus-within {
+  border-color: var(--sr-gold);
+  box-shadow: 0 1px 2px rgb(17 21 31 / 6%), 0 18px 40px -24px rgb(17 21 31 / 40%), 0 0 0 4px rgb(212 175 55 / 16%);
+}
+body.den-page .den__input { color: var(--sr-ink); font-family: var(--sr-sans); font-size: 15.5px; }
+body.den-page .den__input::placeholder { color: var(--sr-ink-3); opacity: 1; transition: opacity 0.35s; }
+body.den-page .den__input.sr-ph-out::placeholder { opacity: 0; }
+body.den-page .den__slash {
+  border-radius: 10px;
+  color: var(--sr-gold-ink);
+  background: var(--sr-gold-wash);
+  border: 1px solid var(--sr-gold-line);
+  font-family: var(--sr-sans);
+  font-weight: 700;
+}
+body.den-page .den__slash:hover { border-color: var(--sr-gold); }
+body.den-page .den__send {
+  background: var(--sr-gold-metal);
+  color: var(--sr-ink);
+  border: 0;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 45%) inset, 0 8px 18px -8px rgb(212 175 55 / 70%);
+  transition: transform 0.15s var(--sr-ease), filter 0.15s;
+}
+body.den-page .den__send:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+body.den-page .den__send:disabled { background: var(--sr-paper-2); color: #8E9298; box-shadow: none; }
+body.den-page .den__composer-hint { color: var(--sr-ink-3); font-size: 11.5px; }
+body.den-page .den__composer-hint kbd,
+body.den-page .den__palette-hint kbd {
+  background: var(--sr-card);
+  color: var(--sr-ink-2);
+  border: 1px solid var(--sr-rule-2);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+/* the "/" commands, in a white sheet */
+body.den-page .den__palette {
+  border-radius: 18px;
+  border: 1px solid var(--sr-rule);
+  background: var(--sr-card);
+  box-shadow: 0 30px 60px -24px rgb(17 21 31 / 45%);
+}
+body.den-page .den__palette-title { font: 600 11.5px/1.2 var(--sr-cond); letter-spacing: 0.18em; text-transform: uppercase; color: var(--sr-gold-ink); }
+body.den-page .den__palette-row { border-radius: 10px; }
+body.den-page .den__palette-row:hover,
+body.den-page .den__palette-row[aria-selected="true"] { background: var(--sr-gold-wash); }
+
+/* 10 ── phones and small tablets ────────────────────────────────────── */
+@media (max-width: 780px) {
+  body.den-page .den__frame { padding: 0 14px; }
+  body.den-page .den__header { padding: 12px 0 8px; }
+  body.den-page .den__avatar { width: 34px; height: 34px; }
+  body.den-page .den__title { font-size: 21px; }
+  body.den-page .den__eyebrow { font-size: 10.5px; letter-spacing: 0.12em; }
+  body.den-page .den__sidebar-toggle {
+    border-radius: 999px;
+    color: var(--sr-gold-ink);
+    background: var(--sr-gold-wash);
+    border: 1px solid var(--sr-gold-line);
+    font-family: var(--sr-sans);
+    font-weight: 700;
+  }
+  body.den-page .den-day__next { gap: 10px; padding: 6px 8px 6px 6px; }
+  body.den-page .den-day__clock { padding: 5px 11px 5px 10px; gap: 7px; }
+  body.den-page .den-day__val { font-size: 15px; }
+  body.den-page .den-day__race { font-size: 13.5px; }
+  body.den-page .den-day__meta { font-size: 11.5px; }
+  body.den-page .den-day__go { width: 28px; height: 28px; }
+  body.den-page .den__thread { padding: 14px 2px 16px; gap: 20px; }
+  body.den-page .den__welcome { padding-top: 4px; }
+  body.den-page .den__hero { grid-template-columns: minmax(0, 1fr) 96px; gap: 14px; padding: 20px 18px; border-radius: 18px; }
+  body.den-page .den__hero-eyebrow { font-size: 10.5px; letter-spacing: 0.16em; margin-bottom: 8px; }
+  body.den-page .den__welcome-title { font-size: 29px; }
+  body.den-page .den__hero-rule { margin: 12px 0 10px; width: 44px; }
+  body.den-page .den__welcome-body { font-size: 14px; line-height: 1.55; }
+  body.den-page .den__hero-art { width: 96px; height: 124px; align-self: end; border-radius: 60px 60px 12px 12px; }
+  body.den-page .sr-hero-cta { margin-top: 16px; font-size: 14px; }
+  body.den-page .den__welcome-tier { font-size: 12.5px; padding: 10px 13px; }
+  body.den-page .den__starters { grid-template-columns: 1fr; gap: 10px; }
+  body.den-page .den__starter:last-child:nth-child(odd) { grid-column: auto; }
+  body.den-page .den__starter { padding: 13px 12px 13px 15px; }
+  body.den-page .den__starter-horse { font-size: 17px; }
+  body.den-page .sr-quick { margin-top: 4px; }
+  body.den-page .sr-quick__label { display: none; }
+  body.den-page .den__composer { padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
+  body.den-page .den__composer-inner { border-radius: 22px; }
+  /* the features' sheet waits below the screen: its shadow only when it is up */
+  body.den-page .den-sidebar { box-shadow: none; }
+  body.den-page .den.is-sidebar-open .den-sidebar { box-shadow: 0 -18px 50px -18px rgb(17 21 31 / 40%); }
+}
+/* A phone: LLaMa is already in the head of the room, so the card is the words alone
+   and the starters come up from the top. */
+@media (max-width: 560px) {
+  body.den-page .den__hero { grid-template-columns: 1fr; padding: 18px 18px 20px; margin-bottom: 12px; }
+  body.den-page .den__hero-art { display: none; }
+  body.den-page .den__welcome-title { font-size: 27px; }
+  body.den-page .den__welcome-body { max-width: none; }
+  body.den-page .sr-hero-cta { width: 100%; justify-content: flex-start; }
+}
+
+/* Past the off, den.js's own words say it ("off 12m ago"): "Off in" beside them would be wrong. */
+body.den-page .den-day__clock:has(.nx__clock-val--gone) .den-day__lbl { display: none; }
+
+/* 11 ── a phone, while reading ────────────────────────────────────────
+   The head of the room slimmer and the next off on one line; once the
+   conversation is scrolled, both fold away (den_premium.js sets
+   .sr-reading) and come back at its top. What you type stays at full
+   size, so the phone never zooms in on the box. */
+@media (max-width: 640px) {
+  body.den-page .den__header { padding: 10px 0 6px; transition: padding 0.28s var(--sr-ease); }
+  body.den-page .den__avatar { width: 32px; height: 32px; transition: width 0.28s var(--sr-ease), height 0.28s var(--sr-ease); }
+  body.den-page .den__title { font-size: 19px; transition: font-size 0.28s var(--sr-ease); }
+  body.den-page .den__eyebrow { max-height: 16px; overflow: hidden; transition: max-height 0.28s var(--sr-ease), opacity 0.2s; }
+  body.den-page .den-day__meta { display: none; }
+  body.den-page .den-day__where { min-width: 0; }
+  body.den-page .den-day__race { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.den-page .den-day {
+    max-height: 64px;
+    overflow: clip;
+    overflow-clip-margin: 24px;
+    transition: max-height 0.3s var(--sr-ease), opacity 0.22s, margin 0.3s var(--sr-ease), visibility 0s;
+  }
+  body.den-page .den.sr-reading .den-day {
+    max-height: 0;
+    margin-bottom: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: max-height 0.3s var(--sr-ease), opacity 0.22s, margin 0.3s var(--sr-ease), visibility 0s 0.3s;
+  }
+  body.den-page .den.sr-reading .den__header { padding: 6px 0 4px; }
+  body.den-page .den.sr-reading .den__avatar { width: 26px; height: 26px; }
+  body.den-page .den.sr-reading .den__title { font-size: 17px; }
+  body.den-page .den.sr-reading .den__eyebrow { max-height: 0; opacity: 0; }
+  body.den-page .den__input { font-size: 16px; }
+}
+/* On a touch screen, a tap presses in. */
+@media (hover: none) {
+  body.den-page :is(.den__starter, .sr-quick__chip, .den-day__next, .sr-hero-cta, .den__followup, .den__send):active { transform: scale(0.98); }
+  body.den-page .srp :is(.srp-ticket, .srp-next, .srp-order__row, .srp-win, .srp-shock, .srp-slot, .srp-parade__item, .srp-jump__btn, .srp-trace__runner, .srp-letter__link, .srp-seg__btn, .srp-gold, .srp-ghost, .srp-tab, .srp-more, .srp-then__link, .srp-flag, .srp-spectrum__band):active { transform: scale(0.98); }
+}
+
+/* Motion only where it is welcome. */
+@media (prefers-reduced-motion: reduce) {
+  body.den-page :is(.den-day, .den__header, .den__avatar, .den__title, .den__eyebrow) { transition: none; }
+  body.den-page :is(.den__turn, .den__hero, .den__starter, .den__welcome-tier),
+  body.den-page .den__hero::before,
+  body.den-page .den-day__clock::before,
+  body.den-page .den__turn--pending .den__turn-body::after { animation: none; }
+  body.den-page :is(.den__starter, .den-sidebar__new, .den-sidebar__hero, .den__send, .sr-hero-cta, .sr-quick__chip, .den__followup) { transition: none; }
+}
+
+/* 12 ── Today's Picks and Today's Racing: a card of its own for each ──
+   den_premium.js rebuilds every answer of Today's Picks and Today's
+   Racing from the card the server sends. One family: each card opens on
+   a head in the night (the "poster": no picture, so an answer never
+   reads as an advert) with its words and figures and a gold rule at its
+   foot; white paper below; Playfair for horses and races, condensed
+   capitals for labels, every figure the same width, prices as a board
+   shows them. Below the head each card has a shape of its own. */
+body.den-page .srp,
+body.den-page .srp * { box-sizing: border-box; }
+body.den-page .srp {
+  position: relative;
+  max-width: 720px;
+  margin: 14px 0 6px;
+  padding: 0;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  border: 1px solid var(--sr-rule);
+  border-radius: 18px;
+  box-shadow: var(--sr-card-shadow);
+  overflow: hidden;
+  font: 400 14.5px/1.5 var(--sr-sans);
+  text-align: left;
+}
+/* the cloth's gold top rule: here the poster carries the gold */
+body.den-page .srp::before { content: none; }
+body.den-page .srp--in { animation: sr-rise 0.45s var(--sr-ease) both; }
+/* the answer's prose spacing (den.css) left at the door; :where keeps this below each part's own rules */
+body.den-page .srp :where(p, h3, h4, ol, ul, li, dl, dt, dd) { margin: 0; padding: 0; }
+body.den-page .srp :where(ol, ul) { list-style: none; }
+body.den-page .srp li { line-height: inherit; }
+body.den-page .srp a { border-bottom: 0; }
+body.den-page .srp [hidden] { display: none !important; }
+body.den-page .srp :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--sr-gold); outline-offset: 2px; }
+body.den-page .srp-vh {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── the head: the night, as LLaMa's welcome wears it ── */
+body.den-page .srp-poster {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 22px 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(520px 220px at 100% 0%, rgb(212 175 55 / 13%), transparent 70%),
+    linear-gradient(160deg, #1A2030 0%, var(--sr-midnight) 55%, var(--sr-night) 100%);
+  color: var(--sr-cream);
+}
+/* the gold rule at its foot */
+body.den-page .srp-poster::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sr-gold) 0%, rgb(212 175 55 / 55%) 45%, rgb(212 175 55 / 0%) 100%);
+}
+body.den-page .srp-poster__bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+body.den-page .srp-poster__by { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0; }
+body.den-page .srp-poster__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 600px;
+}
+body.den-page .srp-poster__body--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 28px;
+  max-width: none;
+}
+body.den-page .srp-poster__main { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; max-width: 470px; }
+body.den-page .srp :is(h3, p).srp-poster__title {
+  color: #FFFDF6;
+  font: 700 38px/1.06 var(--sr-display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+body.den-page .srp-poster__soft { color: var(--sr-cream-2); font-size: 0.62em; font-weight: 400; letter-spacing: 0; }
+body.den-page .srp-poster__race { color: var(--sr-cream-2); font-size: 15px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-poster__race b { color: var(--sr-gold-on-night); font-weight: 700; }
+body.den-page .srp-poster__sub { max-width: 46ch; color: var(--sr-cream-2); font-size: 14.5px; line-height: 1.5; }
+body.den-page .srp-poster__kicker { color: var(--sr-gold-on-night); font: 600 12.5px/1.3 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp a.srp-poster__link {
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(var(--sr-gold), var(--sr-gold)) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.25s var(--sr-ease);
+}
+body.den-page .srp a.srp-poster__link:hover { background-size: 100% 2px; }
+body.den-page .srp-poster__aside { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* what sits in the night: a faint panel with a hairline */
+body.den-page :is(.srp-leader, .srp-clock, .srp-day, .srp-stat, .srp-poster .srp-facts, .srp-poster .srp-tabs) {
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+body.den-page .srp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+body.den-page .srp-tags li {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--sr-cream);
+  font: 600 12.5px/1.1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+}
+/* each card's own colour in the rule at its foot, where it has one */
+body.den-page .srp-poster--lod::after { background: linear-gradient(90deg, #D6606A 0%, rgb(212 175 55 / 45%) 50%, rgb(212 175 55 / 0%) 100%); }
+body.den-page .srp-poster--rr::after { background: linear-gradient(90deg, #4FC3C9 0%, rgb(212 175 55 / 50%) 50%, rgb(212 175 55 / 0%) 100%); }
+body.den-page .srp-poster--stm::after { background: linear-gradient(90deg, #4FC3C9 0%, rgb(212 175 55 / 50%) 50%, rgb(212 175 55 / 0%) 100%); }
+body.den-page .srp-poster--mkt::after { background: linear-gradient(90deg, #8FA4D8 0%, rgb(212 175 55 / 55%) 50%, rgb(212 175 55 / 0%) 100%); }
+body.den-page .srp-poster--sig::after { background: linear-gradient(90deg, #EE8C5A 0%, rgb(212 175 55 / 55%) 50%, rgb(212 175 55 / 0%) 100%); }
+/* as a card lands, the gold rule draws itself in */
+body.den-page .srp--in .srp-poster::after { transform-origin: 0 50%; animation: srp-rule 1.2s 0.2s var(--sr-ease) both; }
+@keyframes srp-rule { from { transform: scaleX(0); } }
+
+/* the poster's small print: who, where it stands, how many */
+body.den-page .srp__eyebrow {
+  font: 600 12.5px/1.2 var(--sr-cond);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sr-gold-on-night);
+}
+body.den-page .srp-by { display: inline-flex; align-items: center; gap: 8px; color: var(--sr-cream-2); font-size: 13px; font-weight: 600; }
+body.den-page .srp-by::before { content: ""; width: 1px; height: 14px; margin-right: 2px; background: var(--sr-line-night-2); }
+body.den-page .srp-by img {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px var(--sr-gold), 0 0 0 3.5px rgb(212 175 55 / 16%);
+}
+body.den-page .srp-status,
+body.den-page .srp__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  font: 600 12px/1 var(--sr-cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sr-cream);
+  background: rgb(255 255 255 / 5%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+}
+body.den-page .srp__count { padding: 6px 12px; color: var(--sr-gold-on-night); background: rgb(212 175 55 / 8%); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 42%); }
+body.den-page .srp-status__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sr-gold-on-night); flex: none; }
+body.den-page .srp-status--live .srp-status__dot { animation: srp-wait 1.8s ease-out infinite; }
+body.den-page .srp-status--won { color: #C4F1D9; box-shadow: inset 0 0 0 1px rgb(61 214 140 / 48%); }
+body.den-page .srp-status--won .srp-status__dot { background: var(--sr-live-on-night); }
+body.den-page .srp-status--lost { color: #F7CDC3; box-shadow: inset 0 0 0 1px rgb(232 120 98 / 52%); }
+body.den-page .srp-status--lost .srp-status__dot { background: #E87862; }
+body.den-page .srp-status--placed { color: var(--sr-gold-on-night); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 50%); }
+@keyframes srp-wait {
+  0% { box-shadow: 0 0 0 0 rgb(227 197 107 / 60%); }
+  70% { box-shadow: 0 0 0 7px rgb(227 197 107 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(227 197 107 / 0%); }
+}
+body.den-page .srp a.srp__head-link {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(212 175 55 / 8%);
+  color: var(--sr-gold-on-night);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 42%);
+  transition: color 0.15s, box-shadow 0.15s;
+}
+body.den-page .srp a.srp__head-link:hover { color: var(--sr-cream); box-shadow: inset 0 0 0 1px var(--sr-gold); }
+
+/* ── what every card shares ── */
+body.den-page .srp-conv { display: inline-flex; align-items: center; gap: 9px; color: var(--sr-ink-2); font-size: 12.5px; font-weight: 600; }
+body.den-page .srp-conv__pips { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+body.den-page .srp-conv__pips i { width: 5px; border-radius: 2px; background: var(--sr-rule-2); }
+body.den-page .srp-conv__pips i:nth-child(1) { height: 7px; }
+body.den-page .srp-conv__pips i:nth-child(2) { height: 10.5px; }
+body.den-page .srp-conv__pips i:nth-child(3) { height: 14px; }
+body.den-page .srp-conv__pips i.on { background: linear-gradient(180deg, #E8C654, #B8901E); }
+body.den-page .srp-poster .srp-conv { color: var(--sr-cream-2); }
+body.den-page .srp-poster .srp-conv__pips i:not(.on) { background: rgb(255 255 255 / 20%); }
+/* a price as the board shows it; a big one in gold */
+body.den-page .srp-odds {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 50px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-cream);
+  font: 700 13.5px/1.15 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 26%);
+}
+body.den-page .srp-odds--big { background: var(--sr-gold-metal); color: var(--sr-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 6px 12px -8px rgb(133 101 16 / 75%); }
+body.den-page .srp-fav {
+  display: inline-block;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--sr-midnight);
+  color: var(--sr-gold-on-night);
+  font: 700 10.5px/1 var(--sr-cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.den-page .srp-res {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 700 11.5px/1.1 var(--sr-cond);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.den-page .srp-res--won { background: #E3F3EA; color: #11653A; border-color: #BFE3CD; }
+body.den-page .srp-res--second { background: linear-gradient(180deg, #F6F7F9, #E5E8ED); color: #3E4550; border-color: #D2D7DE; }
+body.den-page .srp-res--third { background: linear-gradient(180deg, #FAEEE2, #F0DCC6); color: #774B1F; border-color: #E5C8A8; }
+body.den-page .srp-res--placed { background: var(--sr-gold-wash); color: var(--sr-gold-ink); border-color: var(--sr-gold-line); }
+body.den-page .srp-res--lost { background: #FBE8E4; color: #93301F; border-color: #F1C6BD; }
+body.den-page .srp-res--unplaced { background: #F3F1EB; color: var(--sr-ink-3); border-color: #E6E1D5; }
+body.den-page .srp-res--pending { background: transparent; color: var(--sr-ink-3); border: 1px dashed var(--sr-rule-2); }
+body.den-page .srp-res--pick { background: var(--sr-gold-metal); color: var(--sr-ink); border-color: transparent; box-shadow: 0 4px 10px -6px rgb(133 101 16 / 70%); }
+/* a share of the best, as a bar */
+body.den-page .srp-bar { position: relative; display: block; height: 6px; border-radius: 999px; background: #EFEADD; overflow: hidden; }
+body.den-page .srp-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #EBD27E, var(--sr-gold) 70%, #B8901E);
+}
+body.den-page .srp-bar--lay::before { background: linear-gradient(90deg, #DC9486, #A3303F); }
+body.den-page .srp--in :is(.srp-bar, .srp-tally__bar, .srp-stat__bar)::before { animation: srp-grow 0.9s 0.25s var(--sr-ease) both; }
+@keyframes srp-grow { from { width: 0; } }
+/* a figure in a ring */
+body.den-page .srp-gauge { position: relative; display: inline-grid; place-items: center; flex: none; width: 76px; height: 76px; border-radius: 50%; }
+body.den-page .srp-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+body.den-page .srp-ring__track { fill: none; stroke: #EFEADD; stroke-width: 5; }
+body.den-page .srp-ring__bar { fill: none; stroke: var(--sr-gold); stroke-width: 5; stroke-linecap: round; }
+body.den-page .srp--in .srp-ring__bar { animation: srp-ring 1.1s 0.3s var(--sr-ease) both; }
+@keyframes srp-ring { from { stroke-dasharray: 0 100; } }
+body.den-page .srp-gauge__v { position: relative; display: inline-flex; align-items: baseline; gap: 1px; color: var(--sr-ink); font: 700 18px/1 var(--sr-sans); font-variant-numeric: tabular-nums; }
+body.den-page .srp-gauge__v small { color: var(--sr-ink-3); font-size: 10.5px; font-weight: 600; }
+body.den-page .srp-gauge__k { font: 600 11.5px/1.25 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sr-ink-3); text-align: center; }
+/* a ring in the night: a faint disc behind it, the bar lit */
+body.den-page .srp-poster .srp-gauge {
+  width: 100px; height: 100px;
+  background: rgb(255 255 255 / 4%);
+}
+body.den-page .srp-poster .srp-ring__track { stroke: rgb(255 255 255 / 14%); }
+body.den-page .srp-poster .srp-ring__bar { stroke: var(--sr-gold-hi); filter: drop-shadow(0 0 5px rgb(232 198 84 / 50%)); }
+body.den-page .srp-poster .srp-gauge__v { color: #FFFDF6; font-size: 26px; }
+body.den-page .srp-poster .srp-gauge__v small { color: var(--sr-cream-3); font-size: 13px; }
+body.den-page .srp-poster .srp-gauge__k { color: var(--sr-cream-2); }
+body.den-page .srp-poster .srp-gauge--lay .srp-ring__bar { stroke: #EC7C86; filter: drop-shadow(0 0 5px rgb(236 124 134 / 50%)); }
+/* labels, the small print, the foot */
+body.den-page .srp-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font: 700 12.5px/1.25 var(--sr-cond);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sr-ink);
+}
+body.den-page .srp-label__more { color: var(--sr-gold-ink); font-weight: 600; letter-spacing: 0.08em; }
+body.den-page .srp-sub { color: var(--sr-ink-3); font-size: 13px; line-height: 1.45; }
+body.den-page .srp__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--sr-rule);
+  background: #FBFAF5;
+}
+body.den-page .srp-record { color: var(--sr-ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+body.den-page .srp a.srp-link { color: var(--sr-gold-ink); font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+body.den-page .srp a.srp-link:hover { text-decoration: underline; text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+body.den-page .srp :is(.srp-ghost, .srp-gold) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 700 13.5px/1 var(--sr-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s var(--sr-ease), box-shadow 0.15s, filter 0.15s, color 0.15s;
+}
+body.den-page .srp .srp-ghost { background: var(--sr-card); color: var(--sr-ink); box-shadow: inset 0 0 0 1px var(--sr-rule-2); }
+body.den-page .srp .srp-ghost:hover { color: var(--sr-gold-ink); box-shadow: inset 0 0 0 1px var(--sr-gold); }
+body.den-page .srp .srp-gold { background: var(--sr-gold-metal); color: var(--sr-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 8px 16px -10px rgb(133 101 16 / 70%); }
+body.den-page .srp .srp-gold:hover { filter: brightness(1.05); transform: translateY(-1px); }
+body.den-page .srp-note { flex: 1 1 260px; color: var(--sr-ink-3); font-size: 12.5px; line-height: 1.5; }
+body.den-page .srp .srp-note a { color: var(--sr-gold-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+body.den-page .srp-note--key .srp-fav { margin-right: 2px; vertical-align: 1px; }
+body.den-page .srp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+body.den-page .srp-chev { flex: none; color: var(--sr-gold-ink); font: 700 15px/1 var(--sr-sans); transition: transform 0.15s var(--sr-ease); }
+body.den-page .srp :is(button, a):hover > .srp-chev { transform: translateX(3px); }
+/* a meeting's colour, as a small mark: gold, teal, claret, blue */
+body.den-page .srp-tone-0 { --tone: #D4AF37; }
+body.den-page .srp-tone-1 { --tone: #4FB3B9; }
+body.den-page .srp-tone-2 { --tone: #D07A6A; }
+body.den-page .srp-tone-3 { --tone: #8FA4D8; }
+body.den-page .srp-mark { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--sr-gold)); }
+body.den-page .srp-going {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #E6F1E3;
+  color: #2E662E;
+  font: 700 11px/1 var(--sr-cond);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.den-page .srp-going--good-to-soft { background: #EDEFD8; color: #55601E; }
+body.den-page :is(.srp-going--soft, .srp-going--yielding) { background: #F3E8D8; color: #77521F; }
+body.den-page :is(.srp-going--heavy, .srp-going--soft-to-heavy) { background: #EFE0D3; color: #6A3F1D; }
+body.den-page :is(.srp-going--good-to-firm, .srp-going--firm) { background: #F4F0D4; color: #6B5E1C; }
+body.den-page :is(.srp-going--standard, .srp-going--standard-to-slow, .srp-going--slow) { background: #EEF0F3; color: #47505C; }
+/* a choice of view: which meeting, which order */
+body.den-page .srp-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 18px 22px 4px; }
+body.den-page .srp-seg { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+body.den-page .srp .srp-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sr-card);
+  color: var(--sr-ink-2);
+  cursor: pointer;
+  font: 600 13.5px/1 var(--sr-sans);
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--sr-rule-2);
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+body.den-page .srp .srp-seg__btn:hover { color: var(--sr-ink); box-shadow: inset 0 0 0 1px var(--sr-gold); }
+body.den-page .srp .srp-seg__btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-cream);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 42%), 0 8px 16px -12px rgb(17 21 31 / 70%);
+}
+body.den-page .srp-seg__n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px; height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--sr-paper-2);
+  color: var(--sr-ink-2);
+  font: 700 11.5px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+}
+body.den-page .srp-seg__btn[aria-pressed="true"] .srp-seg__n { background: rgb(212 175 55 / 22%); color: var(--sr-gold-on-night); }
+body.den-page .srp-seg--toggle { flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sr-paper); box-shadow: inset 0 0 0 1px var(--sr-rule-2); }
+body.den-page .srp .srp-seg--toggle .srp-seg__btn { min-height: 32px; padding: 6px 14px; background: transparent; box-shadow: none; }
+body.den-page .srp .srp-seg--toggle .srp-seg__btn:hover { background: rgb(255 255 255 / 75%); color: var(--sr-ink); box-shadow: none; }
+body.den-page .srp .srp-seg--toggle .srp-seg__btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-cream);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 42%), 0 6px 12px -8px rgb(17 21 31 / 70%);
+}
+
+/* ── Bet of the Day: a bet slip laid over the foot of the head ── */
+body.den-page .srp--bod .srp-poster { padding-bottom: 66px; }
+body.den-page .srp-slip {
+  position: relative;
+  z-index: 1;
+  margin: -46px 22px 0;
+  filter: drop-shadow(0 16px 20px rgb(17 21 31 / 20%)) drop-shadow(0 2px 3px rgb(17 21 31 / 12%));
+}
+body.den-page .srp-slip__paper {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  border-radius: 14px;
+  background:
+    radial-gradient(240px 110px at 0% 0%, rgb(212 175 55 / 16%), transparent 70%),
+    linear-gradient(180deg, #FFFEFA, #FBF8EF);
+  /* the slip's notches, like a ticket's */
+  -webkit-mask:
+    radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+/* each cell its key over its figure: the keys on one line across the slip, the figures
+   centred on one line under them, whatever their height */
+body.den-page .srp-slip__cell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 124px;
+  padding: 16px 12px;
+  text-align: center;
+}
+body.den-page .srp-slip__cell + .srp-slip__cell { border-left: 1.5px dashed var(--sr-rule-2); }
+body.den-page .srp-slip__k { align-self: start; color: var(--sr-ink-3); font: 600 11.5px/1 var(--sr-cond); letter-spacing: 0.18em; text-transform: uppercase; }
+/* (a strong in an answer is otherwise ink at body size: den_premium.css section 7) */
+body.den-page .srp strong.srp-slip__v {
+  display: inline-grid;
+  place-items: center;
+  min-height: 72px;
+  color: var(--sr-ink);
+  font: 700 44px/1 var(--sr-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* the score: its figure in the slip's own serif, clear inside a finer ring, the "/10" set
+   under it (a "10.00" a size down) */
+body.den-page .srp-gauge--slip { width: 80px; height: 80px; }
+body.den-page .srp-gauge--slip :is(.srp-ring__track, .srp-ring__bar) { stroke-width: 4.5; }
+body.den-page .srp-gauge--slip .srp-gauge__v { display: block; translate: 0 -3px; font: 700 22px/1 var(--sr-display); font-variant-numeric: lining-nums tabular-nums; }
+body.den-page .srp-gauge--slip .srp-gauge__v small { position: absolute; top: 100%; left: 50%; translate: -50% 0; margin-top: 4px; color: var(--sr-ink-3); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.08em; }
+body.den-page .srp-gauge--slip.srp-gauge--long .srp-gauge__v { font-size: 18px; }
+body.den-page .srp-slip .srp-conv { flex-direction: column; gap: 10px; color: var(--sr-ink); font: 700 17px/1 var(--sr-sans); }
+body.den-page .srp-slip .srp-conv__pips { gap: 4px; height: 30px; }
+body.den-page .srp-slip .srp-conv__pips i { width: 9px; border-radius: 3px; }
+body.den-page .srp-slip .srp-conv__pips i:nth-child(1) { height: 13px; }
+body.den-page .srp-slip .srp-conv__pips i:nth-child(2) { height: 21px; }
+body.den-page .srp-slip .srp-conv__pips i:nth-child(3) { height: 30px; }
+/* the tipster's case, in his words */
+body.den-page .srp-quote {
+  position: relative;
+  margin: 20px 22px 8px;
+  padding: 16px 18px 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #FDFBF5, var(--sr-paper));
+  box-shadow: inset 3px 0 0 var(--sr-gold), inset 0 0 0 1px var(--sr-rule);
+}
+body.den-page .srp-quote::before {
+  content: "\201C" / "";
+  position: absolute;
+  top: 4px; right: 16px;
+  color: rgb(212 175 55 / 42%);
+  font: 700 68px/1 var(--sr-display);
+}
+body.den-page .srp-quote__by { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; color: var(--sr-gold-ink); font: 700 12.5px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+body.den-page .srp-quote__by img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--sr-gold), 0 0 0 3.5px var(--sr-gold-wash); }
+body.den-page .srp h4.srp-quote__head { max-width: 92%; margin-bottom: 5px; color: var(--sr-ink); font: 700 18px/1.3 var(--sr-display); }
+body.den-page .srp-quote__text { color: var(--sr-ink-2); font-size: 14.5px; line-height: 1.62; }
+/* the field: the pick in its place by score */
+body.den-page .srp-field { padding: 8px 22px 16px; }
+body.den-page .srp-field > .srp-label { margin: 2px 0 8px; }
+body.den-page .srp-field__list { display: grid; }
+body.den-page .srp-field__row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto 124px 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-top: 1px solid #F0ECE1;
+  border-radius: 10px;
+}
+body.den-page .srp-field__row:first-child,
+body.den-page .srp-field__row.is-pick,
+body.den-page .srp-field__row.is-pick + .srp-field__row { border-top-color: transparent; }
+body.den-page .srp-field__row.is-pick {
+  background: linear-gradient(90deg, var(--sr-gold-wash), #FFFBEF 75%);
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+}
+body.den-page .srp-field__row--lay { grid-template-columns: minmax(0, 1fr) auto 124px 82px; }
+body.den-page .srp-field__rank {
+  display: inline-grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  color: var(--sr-ink-3);
+  font: 700 12.5px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px var(--sr-rule-2);
+}
+body.den-page .srp-field__row.is-pick .srp-field__rank { background: var(--sr-gold-metal); color: var(--sr-ink); box-shadow: none; }
+body.den-page .srp-field__who { display: flex; flex-direction: column; min-width: 0; }
+body.den-page .srp-field__who b { overflow: hidden; color: var(--sr-ink); font-size: 14.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .srp-field__who small { color: var(--sr-ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-field__score { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+body.den-page .srp-field__num { min-width: 34px; color: var(--sr-ink-2); font: 700 13px/1 var(--sr-sans); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ── Horses to Watch: the parade, then each horse on its saddle cloth ── */
+body.den-page .srp--htw .srp-poster__body { max-width: none; }
+body.den-page .srp-parade { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 6px; }
+body.den-page .srp-parade::-webkit-scrollbar { display: none; }
+body.den-page .srp-parade li { flex: none; scroll-snap-align: start; }
+body.den-page .srp .srp-parade__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 14px 6px 7px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--sr-cream);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+  transition: transform 0.18s var(--sr-ease), box-shadow 0.18s, background 0.18s;
+}
+body.den-page .srp .srp-parade__item:hover { transform: translateY(-2px); background: rgb(212 175 55 / 10%); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 62%); }
+body.den-page .srp .srp-parade__item.is-agreed { box-shadow: inset 0 0 0 1px rgb(212 175 55 / 58%); }
+body.den-page .srp-parade__cloth {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px; height: 36px;
+  border-radius: 5px 5px 10px 10px;
+  background: #1A3A6B;
+  color: #FFFFFF;
+  font: 700 14px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -8px 12px -8px rgb(0 0 0 / 45%), inset 0 0 0 1px rgb(255 255 255 / 16%);
+}
+body.den-page .srp-parade__item.is-agreed .srp-parade__cloth { background: var(--sr-gold-metal); color: var(--sr-ink); }
+body.den-page .srp-parade__words { display: flex; flex-direction: column; gap: 3px; }
+body.den-page .srp-parade__words b { color: #FFFDF6; font: 700 15px/1.15 var(--sr-display); white-space: nowrap; }
+body.den-page .srp-parade__words small { color: var(--sr-cream-2); font: 600 12px/1 var(--sr-sans); font-variant-numeric: tabular-nums; }
+body.den-page .srp-htw__group { padding: 18px 22px 8px; }
+body.den-page .srp-htw__group + .srp-htw__group { margin-top: 8px; border-top: 1px solid var(--sr-rule); }
+body.den-page .srp-htw__group .srp-sub { margin: 3px 0 12px; }
+body.den-page .srp-htw__group .srp-label__more {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px; height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sr-midnight);
+  color: var(--sr-gold-on-night);
+  font: 700 12px/1 var(--sr-sans);
+  letter-spacing: 0;
+}
+body.den-page .srp-deck { display: grid; gap: 12px; }
+body.den-page .srp-htw__group--radar .srp-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.den-page .srp-runner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-areas: "cloth main" "cloth figs";
+  align-content: start;
+  gap: 0 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule), 0 1px 2px rgb(17 21 31 / 4%);
+  scroll-margin: 90px 0;
+  transition: box-shadow 0.18s, transform 0.18s var(--sr-ease);
+}
+body.den-page .srp-runner:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 12px 26px -18px rgb(17 21 31 / 40%); }
+body.den-page .srp-runner.is-flash { animation: srp-flash 1.5s ease-out; }
+@keyframes srp-flash {
+  0% { box-shadow: inset 0 0 0 2px var(--sr-gold), 0 0 0 0 rgb(212 175 55 / 55%); }
+  100% { box-shadow: inset 0 0 0 1px var(--sr-rule), 0 0 0 16px rgb(212 175 55 / 0%); }
+}
+body.den-page .srp-htw__group--confirmed .srp-runner {
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  grid-template-areas: "cloth main figs";
+  padding: 16px;
+  background: linear-gradient(180deg, #FFFDF6 0%, var(--sr-gold-wash) 100%);
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 10px 24px -18px rgb(133 101 16 / 55%);
+}
+body.den-page .srp-cloth {
+  grid-area: cloth;
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 46px; height: 54px;
+  border-radius: 7px 7px 14px 14px;
+  background: var(--silk, #1A3A6B);
+  color: var(--silk2, #FFFFFF);
+  font: 700 20px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -12px 18px -12px rgb(0 0 0 / 40%), 0 7px 14px -8px rgb(17 21 31 / 60%);
+}
+body.den-page .srp-cloth::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgb(255 255 255 / 38%);
+  border-radius: 5px 5px 11px 11px;
+}
+body.den-page .srp-htw__group--confirmed .srp-cloth { width: 54px; height: 62px; font-size: 23px; background: var(--sr-gold-metal); color: var(--sr-ink); }
+body.den-page .srp-htw__group--confirmed .srp-cloth::after { border-color: rgb(17 21 31 / 25%); }
+body.den-page .srp-runner__main { grid-area: main; min-width: 0; }
+body.den-page .srp-runner__top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+body.den-page .srp a.srp-runner__name { color: var(--sr-ink); font: 700 19px/1.2 var(--sr-display); text-decoration: none; }
+body.den-page .srp a.srp-runner__name:hover { color: var(--sr-gold-ink); }
+body.den-page .srp .srp-htw__group--confirmed a.srp-runner__name { font-size: 22px; }
+body.den-page .srp-signal {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--sr-cond);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.den-page .srp-signal--amber { background: var(--sr-gold-wash); color: var(--sr-gold-ink); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp-signal--green { background: #E3F3EA; color: #11653A; box-shadow: inset 0 0 0 1px #BFE3CD; }
+body.den-page .srp-signal--slate { background: #EEF0F3; color: #47505C; box-shadow: inset 0 0 0 1px #DADEE4; }
+body.den-page .srp-runner__race { margin-top: 3px; color: var(--sr-ink-3); font-size: 13px; }
+body.den-page .srp a.srp-runner__race-link { color: var(--sr-gold-ink); font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; }
+body.den-page .srp a.srp-runner__race-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+body.den-page .srp-runner__why { margin-top: 8px; color: var(--sr-ink-2); font-size: 13.5px; line-height: 1.55; }
+body.den-page .srp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+body.den-page .srp-chips li {
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: var(--sr-paper);
+  color: var(--sr-ink-2);
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+}
+body.den-page .srp-htw__group--confirmed .srp-chips li { background: rgb(255 255 255 / 70%); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp-runner__figs { grid-area: figs; display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+body.den-page .srp-htw__group--confirmed .srp-runner__figs { flex-direction: column; align-items: flex-end; margin-top: 0; }
+body.den-page .srp-sr {
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--sr-gold-wash);
+  color: var(--sr-gold-ink);
+  font: 700 12px/1.1 var(--sr-cond);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+}
+
+/* ── Top Rated: the leader in the night, a tab for each way of rating, the board ── */
+body.den-page .srp-leader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  min-width: 150px;
+  min-height: 92px;
+  padding: 12px 18px;
+  border-radius: 14px;
+}
+body.den-page .srp-leader .srp-metric { flex-direction: column; align-items: flex-end; gap: 6px; }
+body.den-page .srp-leader .srp-metric b { color: var(--sr-gold-hi); font: 700 46px/0.95 var(--sr-display); font-variant-numeric: lining-nums tabular-nums; }
+body.den-page .srp-leader .srp-metric--sr b { color: #7FE3AE; }
+body.den-page .srp-leader .srp-metric small { color: var(--sr-cream-2); }
+body.den-page .srp-leader .srp-pips { gap: 5px; margin: 0; }
+body.den-page .srp-leader .srp-pips i { width: 12px; height: 12px; background: #4FC3C9; box-shadow: 0 0 0 3px rgb(79 195 201 / 18%); }
+body.den-page .srp-leader .srp-metric--move { padding: 8px 10px; background: rgb(232 120 98 / 16%); box-shadow: inset 0 0 0 1px rgb(232 120 98 / 42%); }
+body.den-page .srp-leader .srp-metric--move small { color: #F7CDC3; font-size: 13px; }
+body.den-page .is-swap { animation: srp-swap 0.5s var(--sr-ease) both; }
+@keyframes srp-swap { from { opacity: 0; transform: translateY(6px); } }
+body.den-page .srp-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border-radius: 14px;
+}
+body.den-page .srp .srp-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sr-cream-2);
+  cursor: pointer;
+  font: 600 13.5px/1.1 var(--sr-sans);
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+body.den-page .srp .srp-tab:hover { background: rgb(255 255 255 / 8%); color: var(--sr-cream); }
+body.den-page .srp .srp-tab[aria-selected="true"] {
+  background: var(--sr-gold-metal);
+  color: var(--sr-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 8px 18px -12px rgb(133 101 16 / 80%);
+}
+body.den-page .srp-tab__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--sr-gold-hi)); }
+body.den-page .srp-tab--sr { --dot: #3DD68C; }
+body.den-page .srp-tab--or { --dot: #E8C654; }
+body.den-page .srp-tab--consensus { --dot: #4FC3C9; }
+body.den-page .srp-tab--steamer { --dot: #F08A73; }
+body.den-page .srp-tab[aria-selected="true"] .srp-tab__dot { background: var(--sr-ink); }
+body.den-page .srp-tr__panel { padding: 16px 22px 18px; }
+body.den-page .srp-tr__panel:focus-visible { outline: 2px solid var(--sr-gold); outline-offset: -4px; border-radius: 14px; }
+body.den-page .srp-tr__panel > .srp-sub { margin-bottom: 10px; }
+body.den-page .srp-board { display: grid; gap: 10px; }
+body.den-page .srp-board__row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto 76px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+}
+body.den-page .srp-board__row:first-child { background: linear-gradient(90deg, var(--sr-gold-wash), #FFFDF7 65%); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp-board__pos {
+  display: inline-grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  color: var(--sr-ink-3);
+  font: 700 17px/1 var(--sr-display);
+  font-variant-numeric: lining-nums;
+  box-shadow: inset 0 0 0 1px var(--sr-rule-2);
+}
+body.den-page .srp-board__pos--1 { background: var(--sr-gold-metal); color: var(--sr-ink); box-shadow: 0 6px 14px -8px rgb(133 101 16 / 75%); }
+body.den-page .srp-board__pos--2 { background: linear-gradient(180deg, #F7F8FA, #D9DDE3); color: #3E4550; box-shadow: inset 0 0 0 1px #CDD2DA; }
+body.den-page .srp-board__pos--3 { background: linear-gradient(180deg, #F8E7D5, #E2BE98); color: #66401A; box-shadow: inset 0 0 0 1px #D9B28A; }
+body.den-page .srp-board__who { display: flex; flex-direction: column; min-width: 0; }
+body.den-page .srp-board__who b { overflow: hidden; color: var(--sr-ink); font: 700 17px/1.25 var(--sr-display); text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .srp-board__who small { color: var(--sr-ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-metric { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+body.den-page .srp-metric b { color: var(--sr-ink); font: 700 22px/1 var(--sr-sans); font-variant-numeric: tabular-nums; }
+body.den-page .srp-metric small { color: var(--sr-ink-3); font: 600 11.5px/1.1 var(--sr-cond); letter-spacing: 0.12em; text-transform: uppercase; }
+body.den-page .srp-metric--sr b { color: #11653A; }
+body.den-page .srp-metric--or b { color: var(--sr-gold-ink); }
+body.den-page .srp-metric--consensus { align-items: center; }
+body.den-page .srp-pips { display: inline-flex; align-items: center; gap: 3px; margin-right: 2px; }
+body.den-page .srp-pips i { width: 8px; height: 8px; border-radius: 50%; background: #1F7A80; box-shadow: 0 0 0 2px #E2F1F1; }
+body.den-page .srp-metric--move { align-items: center; padding: 6px 9px; border-radius: 8px; background: #FBEAE6; }
+body.den-page .srp-metric--move small { color: #93301F; font-size: 12px; letter-spacing: 0.06em; }
+
+/* ── Lay of the Day: the favourite to oppose, in claret light ── */
+body.den-page .srp-lod__verb {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #B33C49, #7E1F2B);
+  color: #FCEFEA;
+  font: 700 12px/1 var(--sr-cond);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 14px -8px rgb(126 31 43 / 85%), inset 0 0 0 1px rgb(255 255 255 / 14%);
+}
+body.den-page .srp--lod .srp-poster__main .srp-conv { margin-top: 4px; }
+body.den-page .srp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 18px 22px 14px; }
+body.den-page .srp-tile { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border-radius: 12px; background: var(--sr-paper); box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-tile__k { color: var(--sr-ink-3); font: 600 11.5px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp-tile__v { color: var(--sr-ink); font: 700 21px/1.1 var(--sr-sans); font-variant-numeric: tabular-nums; }
+body.den-page .srp-tile__v small { margin-left: 5px; color: var(--sr-ink-3); font-size: 12.5px; font-weight: 600; }
+body.den-page .srp-verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 22px 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--sr-paper);
+  color: var(--sr-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+body.den-page .srp-verdict::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+body.den-page .srp-verdict--lost { background: #FBE8E4; color: #8A2C1E; box-shadow: inset 0 0 0 1px #F1C6BD; }
+body.den-page .srp-verdict--won { background: #E3F3EA; color: #11653A; box-shadow: inset 0 0 0 1px #BFE3CD; }
+body.den-page .srp-lod__why { margin: 0 22px 16px; color: var(--sr-ink-2); font-size: 14.5px; line-height: 1.6; }
+
+/* ── Pick Winner: the day as a racecard to pick from ── */
+body.den-page .srp-facts { display: flex; border-radius: 12px; }
+body.den-page .srp-facts__item { display: flex; flex-direction: column; gap: 5px; padding: 10px 14px; }
+body.den-page .srp-facts__item + .srp-facts__item { border-left: 1px solid var(--sr-line-night-2); }
+body.den-page .srp-facts dt { color: var(--sr-cream-3); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+body.den-page .srp-facts dd { color: var(--sr-cream); font: 700 15px/1.1 var(--sr-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.den-page .srp .srp-next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% - 44px);
+  margin: 18px 22px 4px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sr-gold-metal);
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 12px 24px -14px rgb(133 101 16 / 75%);
+  transition: transform 0.18s var(--sr-ease), filter 0.18s;
+}
+body.den-page .srp .srp-next:hover { transform: translateY(-1px); filter: brightness(1.04); }
+body.den-page .srp-next__lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--sr-midnight);
+  color: var(--sr-cream);
+  font: 600 11.5px/1 var(--sr-cond);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.den-page .srp-next__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--sr-live-on-night); animation: sr-live 2s ease-out infinite; }
+body.den-page .srp-next__race { min-width: 0; color: var(--sr-ink); font: 700 20px/1.15 var(--sr-display); font-variant-numeric: lining-nums; }
+body.den-page .srp-next__go { margin-left: auto; font: 700 14px/1 var(--sr-sans); white-space: nowrap; }
+body.den-page .srp-meets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 22px 18px; }
+body.den-page .srp-meet { padding: 14px; border-radius: 14px; background: linear-gradient(180deg, #FFFFFF, #FBF9F3); box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-meet__head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; }
+body.den-page .srp h4.srp-meet__course { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; color: var(--sr-ink); font: 700 18px/1.2 var(--sr-display); }
+body.den-page .srp-meet__count { color: var(--sr-ink-3); font-size: 12.5px; white-space: nowrap; }
+body.den-page .srp-meet__slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
+body.den-page .srp .srp-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 66px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: 700 14px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px var(--sr-rule-2), 0 1px 2px rgb(17 21 31 / 5%);
+  transition: box-shadow 0.15s, transform 0.15s var(--sr-ease), background 0.15s;
+}
+body.den-page .srp .srp-slot:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1.5px var(--sr-gold), 0 8px 16px -12px rgb(133 101 16 / 60%); }
+/* a race already run: on the paper, quieter, its dot for how the pick did */
+body.den-page .srp .srp-slot:is(.srp-slot--lost, .srp-slot--won, .srp-slot--placed) { background: #F5F2EA; color: var(--sr-ink-3); font-weight: 600; box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-slot__dot { width: 6px; height: 6px; border-radius: 50%; background: #C25A47; }
+body.den-page .srp-slot--won .srp-slot__dot { background: var(--sr-live); }
+body.den-page .srp-slot--placed .srp-slot__dot { background: var(--sr-gold); }
+body.den-page .srp .srp-slot.is-next {
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-cream);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 50%), 0 8px 18px -10px rgb(17 21 31 / 60%);
+}
+body.den-page .srp .srp-slot.is-next::after {
+  content: "";
+  position: absolute;
+  top: -3px; right: -3px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--sr-live-on-night);
+  box-shadow: 0 0 0 2px var(--sr-card);
+}
+/* the key to a card's times */
+body.den-page .srp-key { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--sr-ink-3); font-size: 12.5px; }
+body.den-page .srp-key li { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+body.den-page .srp-key i {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 22px; height: 14px;
+  border-radius: 4px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule-2);
+}
+body.den-page .srp-key i::after { content: ""; width: 5px; height: 5px; border-radius: 50%; }
+body.den-page .srp-key__item--next i { background: var(--sr-midnight); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 50%); }
+body.den-page .srp-key__item--next i::after { background: var(--sr-live-on-night); }
+body.den-page :is(.srp-key__item--lost, .srp-key__item--won, .srp-key__item--placed, .srp-key__item--run) i { background: #F5F2EA; box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-key__item--lost i::after { background: #C25A47; }
+body.den-page .srp-key__item--won i::after { background: var(--sr-live); }
+body.den-page .srp-key__item--placed i::after { background: var(--sr-gold); }
+body.den-page .srp-key__item--open i { box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+
+/* Pick Winner's answer: the pick and its race in the night, its confidence, the top three */
+body.den-page .srp-pwr__title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+body.den-page .srp-pwr__result {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--sr-cream);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+}
+body.den-page .srp-pwr__result::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 0; border-radius: 50%; background: currentColor; vertical-align: middle; }
+body.den-page .srp-pwr__result--won { color: #C4F1D9; box-shadow: inset 0 0 0 1px rgb(61 214 140 / 50%); }
+body.den-page .srp-pwr__result--placed { color: var(--sr-gold-on-night); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 50%); }
+body.den-page :is(.srp-pwr__result--lost, .srp-pwr__result--unplaced) { color: #F7CDC3; box-shadow: inset 0 0 0 1px rgb(232 120 98 / 52%); }
+body.den-page .srp .srp-pwr__result strong { color: inherit; font-weight: 800; }
+body.den-page .srp-podium { display: grid; gap: 8px; padding: 18px 22px 16px; }
+body.den-page .srp-podium__row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto 76px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+}
+body.den-page .srp-podium__row.is-pick {
+  background: linear-gradient(90deg, var(--sr-gold-wash), #FFFDF6 70%);
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line), inset 3px 0 0 var(--sr-gold);
+}
+body.den-page .srp-podium__rank {
+  display: inline-grid;
+  place-items: center;
+  width: 34px; height: 40px;
+  border-radius: 6px 6px 12px 12px;
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-cream);
+  font: 700 16px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 12px -8px rgb(17 21 31 / 70%);
+}
+body.den-page .srp-podium__row.is-pick .srp-podium__rank { background: var(--sr-gold-metal); color: var(--sr-ink); box-shadow: 0 6px 12px -8px rgb(133 101 16 / 75%); }
+body.den-page .srp-podium__who { display: flex; flex-direction: column; min-width: 0; }
+body.den-page .srp a.srp-podium__name { overflow: hidden; color: var(--sr-ink); font: 700 17px/1.25 var(--sr-display); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .srp a.srp-podium__name:hover { color: var(--sr-gold-ink); }
+body.den-page .srp-podium__who small { color: var(--sr-ink-3); font-size: 12.5px; }
+body.den-page .srp-upsell { margin: 0 22px 16px; padding: 10px 14px; border-radius: 12px; background: var(--sr-paper); color: var(--sr-ink-2); font-size: 13px; line-height: 1.5; box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp .srp-upsell strong { color: var(--sr-gold-ink); }
+/* a link inside a sentence is underlined, not told apart by colour alone */
+body.den-page .srp .srp-upsell a { color: var(--sr-gold-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+
+/* ── Today's Card: the day's running order ── */
+body.den-page .srp--tc .srp-poster__body { max-width: none; }
+body.den-page .srp--tc .srp-poster__sub { max-width: 52ch; }
+body.den-page .srp-day { display: grid; gap: 7px; width: 100%; margin-top: 8px; padding: 12px 16px 9px; border-radius: 14px; }
+body.den-page .srp-day__lane { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 14px; transition: opacity 0.2s; }
+body.den-page .srp-day__lane.is-dim { opacity: 0.26; }
+body.den-page .srp-day__name { color: var(--sr-cream-2); font: 600 12px/1.15 var(--sr-cond); letter-spacing: 0.1em; text-transform: uppercase; overflow-wrap: break-word; }
+body.den-page .srp-day__track { position: relative; height: 14px; margin: 0 7px; }
+body.den-page .srp-day__track::before { content: ""; position: absolute; inset: 50% -7px auto; height: 1px; background: rgb(255 255 255 / 14%); }
+body.den-page .srp-day__dot {
+  position: absolute;
+  top: 50%;
+  width: 10px; height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #0B0E15;
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
+body.den-page .srp-day__dot.is-run { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--tone); box-shadow: none; opacity: 0.5; }
+body.den-page .srp-day__dot.is-next {
+  z-index: 1;
+  width: 14px; height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--sr-live-on-night);
+  box-shadow: 0 0 0 3px rgb(61 214 140 / 25%);
+  animation: sr-live 2s ease-out infinite;
+}
+body.den-page .srp-day__lane--hours .srp-day__track { height: 14px; }
+body.den-page .srp-day__lane--hours .srp-day__track::before { content: none; }
+body.den-page .srp-day__hour { position: absolute; top: 1px; transform: translateX(-50%); color: var(--sr-cream-3); font: 600 11px/1 var(--sr-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.den-page .srp-tally { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; width: 100%; color: var(--sr-cream-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-tally b { color: #FFFDF6; font: 700 21px/1 var(--sr-display); font-variant-numeric: lining-nums tabular-nums; }
+body.den-page .srp-tally__bar { position: relative; flex: 1 1 120px; max-width: 220px; height: 4px; border-radius: 999px; background: rgb(255 255 255 / 16%); overflow: hidden; }
+body.den-page .srp-tally__bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--sr-gold), var(--sr-gold-hi)); }
+body.den-page .srp-order-wrap { display: grid; gap: 8px; padding: 12px 22px 18px; }
+body.den-page .srp-order { display: grid; gap: 6px; }
+body.den-page .srp .srp-order__row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--sr-rule), 0 1px 2px rgb(17 21 31 / 4%);
+  transition: transform 0.15s var(--sr-ease), box-shadow 0.15s;
+}
+body.den-page .srp .srp-order__row:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 10px 22px -16px rgb(17 21 31 / 45%); }
+body.den-page .srp-order__time { color: var(--sr-ink); font: 700 17px/1 var(--sr-sans); font-variant-numeric: tabular-nums; }
+body.den-page .srp-order__main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+body.den-page .srp-order__course { display: inline-flex; align-items: center; gap: 7px; color: var(--sr-ink-3); font: 600 11.5px/1.2 var(--sr-cond); letter-spacing: 0.12em; text-transform: uppercase; }
+body.den-page .srp-order__name { overflow: hidden; color: var(--sr-ink); font: 600 14.5px/1.3 var(--sr-sans); text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .srp-order__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font: 700 11px/1 var(--sr-cond);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.den-page .srp-order__go--open { background: var(--sr-gold-wash); color: var(--sr-gold-ink); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp-order__go--run { background: #F1EEE6; color: var(--sr-ink-3); box-shadow: inset 0 0 0 1px #E6E1D5; }
+body.den-page .srp-order__go--next { background: rgb(61 214 140 / 14%); color: #C4F1D9; box-shadow: inset 0 0 0 1px rgb(61 214 140 / 45%); }
+body.den-page .srp .srp-order__row--run { background: #FAF8F2; box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-order__row--run .srp-order__time { color: var(--sr-ink-3); font-weight: 600; }
+body.den-page .srp .srp-order__row--next {
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-cream);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 50%), 0 10px 22px -14px rgb(17 21 31 / 70%);
+}
+body.den-page .srp-order__row--next .srp-order__time { color: var(--sr-gold-hi); }
+body.den-page .srp-order__row--next .srp-order__name { color: var(--sr-cream); }
+body.den-page .srp-order__row--next .srp-order__course { color: var(--sr-cream-2); }
+body.den-page .srp-order__row--next .srp-chev { color: var(--sr-gold-hi); }
+body.den-page .srp .srp-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px dashed var(--sr-rule-2);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sr-ink-2);
+  cursor: pointer;
+  font: 600 13.5px/1 var(--sr-sans);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+body.den-page .srp .srp-more:hover { color: var(--sr-gold-ink); border-color: var(--sr-gold); background: #FFFDF6; }
+body.den-page .srp-more__chev { width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s var(--sr-ease), margin 0.2s; }
+body.den-page .srp-more[aria-expanded="true"] .srp-more__chev { margin-top: 4px; transform: rotate(-135deg); }
+
+/* ── Next Off: the race, its clock, Pick Winner's call, what runs after ── */
+body.den-page .srp-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  min-width: 150px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  text-align: right;
+}
+body.den-page .srp-clock__k { color: var(--sr-cream-3); font: 600 11.5px/1 var(--sr-cond); letter-spacing: 0.18em; text-transform: uppercase; }
+body.den-page .srp-clock .nx__clock-val { color: #FFFDF6; font: 700 42px/1 var(--sr-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+body.den-page .srp-clock .nx__clock-val--imminent { color: var(--sr-gold-hi); text-shadow: 0 0 18px rgb(232 198 84 / 45%); }
+body.den-page .srp-clock .nx__clock-val--gone { color: var(--sr-cream-2); font-size: 17px; font-weight: 600; letter-spacing: 0; }
+/* past the off, "Off in" would be wrong: den.js's own words ("off 12m ago") say it */
+body.den-page .srp-clock:has(.nx__clock-val--gone) .srp-clock__k { display: none; }
+body.den-page .srp-call { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+body.den-page .srp-call--nx {
+  margin: 18px 22px 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--sr-gold-wash), #FFFDF6 70%);
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line);
+}
+body.den-page .srp-call__mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sr-gold-metal); color: var(--sr-ink); font-size: 14px; box-shadow: 0 6px 12px -8px rgb(133 101 16 / 80%); }
+body.den-page .srp-call__words { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+body.den-page .srp-call__src { color: var(--sr-gold-ink); font: 700 11.5px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp-call__horse { color: var(--sr-ink); font: 700 20px/1.2 var(--sr-display); }
+body.den-page .srp-then { padding: 16px 22px 18px; }
+body.den-page .srp-then > .srp-label { margin-bottom: 10px; }
+body.den-page .srp-then__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+body.den-page .srp a.srp-then__link {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+  transition: transform 0.15s var(--sr-ease), box-shadow 0.15s;
+}
+body.den-page .srp a.srp-then__link:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 10px 22px -16px rgb(17 21 31 / 45%); }
+body.den-page .srp-then__link b { color: var(--sr-gold-ink); font: 700 18px/1 var(--sr-sans); font-variant-numeric: tabular-nums; }
+body.den-page .srp-then__link span { color: var(--sr-ink-2); font-size: 13.5px; font-weight: 600; }
+
+/* ── The day's results: a winners' board ── */
+body.den-page .srp-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+body.den-page .srp-stat { display: flex; flex-direction: column; gap: 6px; min-width: 108px; padding: 11px 14px; border-radius: 12px; }
+body.den-page .srp-stat__v { order: -1; color: #FFFDF6; font: 700 27px/1 var(--sr-display); font-variant-numeric: lining-nums tabular-nums; }
+body.den-page .srp-stat__k { color: var(--sr-cream-2); font: 600 11.5px/1.1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+body.den-page .srp-stat__bar { position: relative; height: 3px; border-radius: 999px; background: rgb(255 255 255 / 16%); overflow: hidden; }
+body.den-page .srp-stat__bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); border-radius: inherit; background: var(--sr-gold-hi); }
+body.den-page .srp .srp-shock {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 16px;
+  width: calc(100% - 44px);
+  margin: 18px 22px 4px;
+  padding: 14px 18px 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background:
+    radial-gradient(280px 120px at 0% 0%, rgb(212 175 55 / 24%), transparent 70%),
+    linear-gradient(180deg, #FFFDF6, var(--sr-gold-wash));
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 12px 26px -18px rgb(133 101 16 / 60%);
+  transition: transform 0.18s var(--sr-ease), box-shadow 0.18s;
+}
+body.den-page .srp .srp-shock:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--sr-gold), 0 16px 30px -18px rgb(133 101 16 / 70%); }
+body.den-page .srp-rosette { width: 40px; height: 54px; overflow: visible; filter: drop-shadow(0 4px 6px rgb(133 101 16 / 35%)); }
+body.den-page .srp-rosette__tail { fill: #A3303F; }
+body.den-page .srp-rosette__tail--r { fill: #7E1F2B; }
+body.den-page .srp-rosette__ring { fill: #D4AF37; }
+body.den-page .srp-rosette__disc { fill: #F1D978; }
+body.den-page .srp-rosette__eye { fill: #11151F; }
+body.den-page .srp-shock__words { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+body.den-page .srp-shock__k { color: var(--sr-gold-ink); font: 700 11.5px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp-shock__horse { color: var(--sr-ink); font: 700 23px/1.15 var(--sr-display); }
+body.den-page .srp-shock__where { color: var(--sr-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-shock__price { color: var(--sr-gold-ink); font: 700 36px/1 var(--sr-display); font-variant-numeric: lining-nums tabular-nums; }
+body.den-page .srp-wins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; padding: 12px 22px 18px; }
+body.den-page .srp-wins > .srp-wins__list { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+body.den-page .srp-wins__meet { padding: 10px; border-radius: 14px; background: linear-gradient(180deg, #FFFFFF, #FBF9F3); box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-wins__head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 4px 6px 10px; }
+body.den-page .srp h4.srp-wins__course { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; color: var(--sr-ink); font: 700 17px/1.2 var(--sr-display); }
+body.den-page .srp-wins__list { display: grid; gap: 2px; }
+body.den-page .srp .srp-win {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 34px 54px 12px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+body.den-page .srp-wins > .srp-wins__list .srp-win { background: var(--sr-card); box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp .srp-win:hover { background: var(--sr-card); box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 8px 18px -14px rgb(17 21 31 / 40%); }
+body.den-page .srp-win__time { color: var(--sr-ink-3); font: 700 13.5px/1 var(--sr-sans); font-variant-numeric: tabular-nums; }
+body.den-page .srp-win__who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.den-page .srp-win__horse { color: var(--sr-ink); font: 700 14.5px/1.25 var(--sr-sans); }
+body.den-page .srp-win > .srp-win__time { grid-column: 1; }
+body.den-page .srp-win > .srp-win__who { grid-column: 2; }
+body.den-page .srp-win > .srp-fav { grid-column: 3; justify-self: end; }
+body.den-page .srp-win > .srp-odds { grid-column: 4; justify-self: end; }
+body.den-page .srp-win > .srp-chev { grid-column: 5; }
+body.den-page .srp-win__where { display: inline-flex; align-items: center; gap: 6px; color: var(--sr-ink-3); font-size: 12px; }
+body.den-page .srp-win .srp-chev { font-size: 13px; }
+
+/* ── A race's result: the first three home, how Saturday called it ── */
+body.den-page .srp-places { display: grid; gap: 8px; padding: 18px 22px 8px; }
+body.den-page .srp-place { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--sr-card); box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-place--1 { background: linear-gradient(90deg, var(--sr-gold-wash), #FFFDF7 70%); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp-place__pos { width: 46px; height: 46px; font-size: 15px; }
+body.den-page .srp-place__who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+body.den-page .srp a.srp-place__name { color: var(--sr-ink); font: 700 19px/1.2 var(--sr-display); text-decoration: none; }
+body.den-page .srp a.srp-place__name:hover { color: var(--sr-gold-ink); }
+body.den-page .srp-place--1 a.srp-place__name { font-size: 22px; }
+body.den-page .srp-place__conn { color: var(--sr-ink-3); font-size: 12.5px; }
+body.den-page .srp-place__conn .res__conn-lbl {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px; height: 16px;
+  margin-right: 5px;
+  border-radius: 4px;
+  background: var(--sr-paper-2);
+  color: var(--sr-ink-2);
+  font: 700 10px/1 var(--sr-sans);
+  letter-spacing: 0;
+  vertical-align: 1px;
+}
+body.den-page .srp-place__conn .res__conn-sep { margin: 0 8px; color: var(--sr-rule-2); }
+body.den-page .srp-place__pair { white-space: nowrap; }
+body.den-page .srp-place__figs { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+body.den-page .srp-place__btn { color: var(--sr-ink-3); font: 600 12.5px/1 var(--sr-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.den-page .srp-calls { display: grid; gap: 8px; padding: 12px 22px 18px; }
+body.den-page .srp-calls > .srp-label { margin-bottom: 2px; }
+body.den-page .srp-calls .srp-call { padding: 12px 14px; border-radius: 12px; background: var(--sr-paper); box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-calls .srp-call__horse { font-size: 18px; }
+body.den-page .srp-call__badge { padding: 5px 10px; border-radius: 999px; font: 700 11.5px/1 var(--sr-cond); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: #F3F1EB; color: var(--sr-ink-3); box-shadow: inset 0 0 0 1px #E6E1D5; }
+body.den-page .srp-call--won .srp-call__badge { background: #E3F3EA; color: #11653A; box-shadow: inset 0 0 0 1px #BFE3CD; }
+body.den-page .srp-call--placed .srp-call__badge { background: var(--sr-gold-wash); color: var(--sr-gold-ink); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page :is(.srp-call--lost, .srp-call--unplaced) .srp-call__badge { background: #FBE8E4; color: #93301F; box-shadow: inset 0 0 0 1px #F1C6BD; }
+
+/* ── A racecard: each runner in its silks ── */
+body.den-page .srp-runners { display: grid; gap: 6px; padding: 12px 22px 18px; }
+body.den-page .srp-rc__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1.25fr) minmax(0, 0.9fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+}
+body.den-page .srp-rc__row.is-fav { background: linear-gradient(90deg, var(--sr-gold-wash), #FFFDF7 70%); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp .srp-silk { display: block; width: 48px; height: 48px; padding: 4px; border-radius: 12px; background: linear-gradient(180deg, #FFFFFF, var(--sr-paper)); object-fit: contain; box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-rc__who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.den-page .srp-rc__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+body.den-page .srp-rc__num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 24px; height: 24px;
+  padding: 0 5px;
+  border-radius: 5px 5px 8px 8px;
+  background: var(--sr-midnight);
+  color: var(--sr-cream);
+  font: 700 12.5px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+}
+body.den-page .srp-rc__horse { overflow: hidden; color: var(--sr-ink); font: 700 17px/1.2 var(--sr-display); text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .srp-rc__sub { color: var(--sr-ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-rc__conns { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--sr-ink-2); font-size: 13px; font-weight: 600; }
+body.den-page .srp-rc__conns > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .srp-rc__conns small { color: var(--sr-ink-3); font-size: 12px; font-weight: 400; }
+body.den-page .srp-rc__price { display: inline-flex; align-items: center; justify-self: end; gap: 6px; }
+body.den-page .srp-move { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; font-size: 9px; line-height: 1; }
+body.den-page .srp-move--in { background: #E3F3EA; color: #11653A; }
+body.den-page .srp-move--out { background: #FBE8E4; color: #93301F; }
+body.den-page .srp-rc__row.is-nr { background: #FAF8F2; }
+body.den-page .srp-rc__row.is-nr .srp-silk { filter: grayscale(1); opacity: 0.5; }
+body.den-page .srp-rc__row.is-nr :is(.srp-rc__horse, .srp-rc__conns) { color: var(--sr-ink-3); }
+body.den-page .srp-rc__row.is-nr .srp-rc__horse { text-decoration: line-through; text-decoration-color: rgb(95 100 108 / 60%); }
+body.den-page .srp-rc__row.is-nr .srp-rc__num { background: #8C9097; }
+
+/* ── This Week's Big Race, on a quiet week: what is on instead, the way on ── */
+body.den-page .srp-jumps { padding: 18px 22px 22px; }
+body.den-page .srp-jumps > .srp-label { margin-bottom: 10px; }
+body.den-page .srp-jump { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+body.den-page .srp .srp-jump__btn {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--sr-rule), 0 1px 2px rgb(17 21 31 / 4%);
+  transition: transform 0.15s var(--sr-ease), box-shadow 0.15s;
+}
+body.den-page .srp .srp-jump__btn:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 14px 26px -18px rgb(17 21 31 / 45%); }
+body.den-page .srp-jump__icon { position: relative; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(180deg, #1D2434, var(--sr-midnight)); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 34%); }
+body.den-page .srp-jump__icon::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  background: var(--sr-gold-hi);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+body.den-page .srp-jump__btn--todays_card { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2.5'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/svg%3E"); }
+body.den-page .srp-jump__btn--race_countdown { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M12 9.5v4l2.6 1.8M9.5 2.5h5'/%3E%3C/svg%3E"); }
+body.den-page .srp-jump__btn--yesterdays_results { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='M8.6 13.8 7.2 22l4.8-2.8 4.8 2.8-1.4-8.2'/%3E%3C/svg%3E"); }
+body.den-page .srp-jump__words { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.den-page .srp .srp-jump__title { color: var(--sr-ink); font: 700 15.5px/1.2 var(--sr-display); letter-spacing: 0; text-transform: none; }
+body.den-page .srp-jump__sub { color: var(--sr-ink-3); font-size: 12.5px; line-height: 1.35; }
+
+/* 13 ── the Market (Fox Signals) and the Reading Room: a card of its own for each ──
+   The same family as section 12 (the poster, the paper, the type), each
+   with a shape of its own: a steam board, a market screen, a spectrum of
+   signals, a trace of the market, a reader's form line, race tickets, a
+   runner explorer, a front page, signals meeting at a horse. */
+
+/* what several share: figures beside their number, a price before and now, a horse that is off */
+body.den-page .srp-stat__of { margin-left: 4px; color: var(--sr-cream-3); font: 600 13px/1 var(--sr-sans); letter-spacing: 0; }
+body.den-page .srp-stat--in .srp-stat__v { color: #8BE8B9; }
+body.den-page .srp-stat--out .srp-stat__v { color: #F4A8AE; }
+body.den-page .srp-pmove { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+body.den-page .srp-pmove__was { color: var(--sr-ink-3); font: 600 13px/1 var(--sr-sans); font-variant-numeric: tabular-nums; text-decoration-color: rgb(17 21 31 / 40%); }
+body.den-page .srp-pmove__arrow { color: var(--sr-gold-ink); font-weight: 700; }
+body.den-page .srp-res--live { gap: 6px; background: #E3F3EA; color: #11653A; border-color: #BFE3CD; }
+body.den-page .srp-res__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sr-live); animation: sr-live 2s ease-out infinite; }
+body.den-page abbr.srp-conn__lbl {
+  display: inline-grid;
+  place-items: center;
+  width: 16px; height: 16px;
+  margin-right: 5px;
+  border-radius: 4px;
+  background: var(--sr-paper-2);
+  color: var(--sr-ink-3);
+  font: 700 10px/1 var(--sr-cond);
+  text-decoration: none;
+  vertical-align: 1px;
+  cursor: help;
+}
+body.den-page .srp-conn { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--sr-ink-2); font-size: 12.5px; }
+body.den-page .srp-conn__pair { white-space: nowrap; }
+body.den-page :is(.srp-kind, .srp-letter) .is-flash,
+body.den-page .srp-kind.is-flash { animation: srp-flash 1.5s ease-out; }
+
+/* ── Top Steamers: the steam board ── */
+body.den-page .srp--stm .srp-poster__main { max-width: 480px; }
+body.den-page .srp--stm .srp-stat { min-width: 96px; }
+body.den-page .srp-steam-wrap { padding: 6px 22px 18px; }
+body.den-page .srp-steam { display: flex; flex-direction: column; gap: 6px; }
+body.den-page .srp-steam__row {
+  display: grid;
+  grid-template-columns: 22px 34px minmax(0, 1fr) auto 124px 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 14px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+  transition: box-shadow 0.15s, transform 0.15s var(--sr-ease);
+}
+body.den-page .srp-steam__row:hover { box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 12px 24px -18px rgb(17 21 31 / 45%); }
+body.den-page .srp-steam__row.is-top { background: linear-gradient(90deg, rgb(79 195 201 / 12%), rgb(79 195 201 / 0%) 62%), var(--sr-card); box-shadow: inset 0 0 0 1px rgb(47 168 174 / 45%); }
+body.den-page .srp-steam__rank { color: var(--sr-ink-3); font: 700 17px/1 var(--sr-display); text-align: center; font-variant-numeric: tabular-nums; }
+body.den-page .srp-steam__row.is-top .srp-steam__rank { color: #1D7F86; }
+body.den-page .srp-steam__cloth {
+  display: grid;
+  place-items: center;
+  width: 34px; height: 38px;
+  border-radius: 6px 6px 11px 11px;
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-gold-hi);
+  font: 700 15px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 30%), 0 6px 12px -8px rgb(17 21 31 / 60%);
+}
+body.den-page .srp-steam__who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.den-page .srp b.srp-steam__horse { overflow: hidden; color: var(--sr-ink); font: 700 17px/1.2 var(--sr-display); text-overflow: ellipsis; white-space: nowrap; }
+body.den-page .srp :is(a, small).srp-steam__where { align-self: flex-start; color: var(--sr-ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; text-decoration: none; }
+body.den-page .srp a.srp-steam__where:hover { color: var(--sr-gold-ink); text-decoration: underline; text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+body.den-page .srp-steam__heat { display: flex; align-items: center; gap: 8px; min-width: 0; }
+body.den-page .srp-steam__bar { position: relative; flex: 1; height: 8px; border-radius: 999px; background: #E6F1F0; overflow: hidden; }
+body.den-page .srp-steam__bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #A6E3E5, #2FA8AE 62%, #1D7F86);
+}
+body.den-page .srp--in .srp-steam__bar::before { animation: srp-grow 0.9s 0.3s var(--sr-ease) both; }
+body.den-page .srp-steam__pct { min-width: 40px; color: #1D7F86; font: 700 13.5px/1 var(--sr-sans); text-align: right; font-variant-numeric: tabular-nums; }
+body.den-page .srp-steam__row > .srp-res { justify-self: end; min-width: 64px; }
+
+/* ── Market Pulse: the market screen, money in and money out ── */
+body.den-page .srp-mkt { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 10px 22px 20px; }
+body.den-page .srp-mkt__side--in { --mk: #1A7D4A; --mk-wash: #E3F3EA; --mk-line: #BFE3CD; }
+body.den-page .srp-mkt__side--out { --mk: #B8402F; --mk-wash: #FBE8E4; --mk-line: #F1C6BD; }
+body.den-page .srp-seg__btn--in { --tone: #1A7D4A; }
+body.den-page .srp-seg__btn--out { --tone: #C25A47; }
+body.den-page .srp-mkt__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; padding: 0 2px 9px; border-bottom: 1px solid var(--sr-rule); }
+body.den-page .srp-mkt__title { display: inline-flex; align-items: center; gap: 9px; color: var(--sr-ink); font: 700 19px/1.2 var(--sr-display); }
+body.den-page .srp-mkt__mark { width: 10px; height: 10px; border-radius: 50%; background: var(--mk); box-shadow: 0 0 0 4px var(--mk-wash); }
+body.den-page .srp-mkt__sub { color: var(--sr-ink-3); font-size: 13px; }
+body.den-page .srp-mkt__list { display: flex; flex-direction: column; gap: 6px; }
+body.den-page .srp-mkt__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 118px;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+  transition: box-shadow 0.15s;
+}
+body.den-page .srp-mkt__row:hover { box-shadow: inset 0 0 0 1px var(--mk-line), 0 12px 24px -18px rgb(17 21 31 / 40%); }
+body.den-page .srp-mkt__who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.den-page .srp b.srp-mkt__horse { color: var(--sr-ink); font: 700 17px/1.2 var(--sr-display); }
+body.den-page .srp-mkt__meta { color: var(--sr-ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-spark { display: block; width: 150px; height: 46px; overflow: visible; color: var(--mk); }
+body.den-page .srp-spark__ref { stroke: var(--sr-rule-2); stroke-width: 1; stroke-dasharray: 3 3; }
+body.den-page .srp-spark__area { fill: currentColor; fill-opacity: 0.1; stroke: none; }
+body.den-page .srp-spark__line { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+body.den-page .srp-spark__dot { fill: currentColor; stroke: #FFFFFF; stroke-width: 2; }
+body.den-page .srp--in .srp-spark__line { stroke-dasharray: 100; animation: srp-draw 1.2s 0.35s var(--sr-ease) both; }
+body.den-page .srp--in .srp-spark__area { animation: srp-fade 0.6s 1.1s ease-out both; }
+body.den-page .srp--in .srp-spark__dot { animation: srp-pop 0.4s 1.45s var(--sr-ease) both; transform-box: fill-box; transform-origin: center; }
+@keyframes srp-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes srp-fade { from { opacity: 0; } }
+@keyframes srp-pop { from { opacity: 0; transform: scale(0.2); } }
+body.den-page .srp-mkt__figs { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+body.den-page .srp-delta {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--mk-wash);
+  color: var(--mk);
+  font: 700 12.5px/1 var(--sr-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px var(--mk-line);
+}
+
+/* ── Signal Board: every live signal as one spectrum, then a tile for each kind ── */
+body.den-page .srp--sig .srp-poster__body { max-width: none; }
+body.den-page .srp--sig .srp-poster__title { max-width: 520px; }
+body.den-page .srp-sig__total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; color: var(--sr-cream-2); font-size: 14.5px; }
+body.den-page .srp-sig__total b { color: #FFFDF6; font: 700 46px/1 var(--sr-display); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+body.den-page .srp-spectrum {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 32px;
+  margin-top: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+body.den-page .srp .srp-spectrum__band {
+  flex: 1 1 0;
+  min-width: 10px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 60%), var(--k);
+  cursor: pointer;
+  transition: transform 0.15s var(--sr-ease), filter 0.15s;
+}
+body.den-page .srp .srp-spectrum__band:hover { filter: brightness(1.12); transform: scaleY(1.14); }
+body.den-page .srp .srp-spectrum__band.srp-spectrum__band--rest { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 30%) 0 4px, rgb(255 255 255 / 10%) 4px 8px); cursor: default; }
+body.den-page .srp .srp-spectrum__band.srp-spectrum__band--rest:hover { filter: none; transform: none; }
+body.den-page .srp--in .srp-spectrum__band { transform-origin: 0 50%; animation: srp-band 0.7s var(--sr-ease) both; }
+body.den-page .srp--in .srp-spectrum__band:nth-child(2) { animation-delay: 0.06s; }
+body.den-page .srp--in .srp-spectrum__band:nth-child(3) { animation-delay: 0.12s; }
+body.den-page .srp--in .srp-spectrum__band:nth-child(4) { animation-delay: 0.18s; }
+body.den-page .srp--in .srp-spectrum__band:nth-child(5) { animation-delay: 0.24s; }
+body.den-page .srp--in .srp-spectrum__band:nth-child(6) { animation-delay: 0.3s; }
+body.den-page .srp--in .srp-spectrum__band:nth-child(n+7) { animation-delay: 0.36s; }
+@keyframes srp-band { from { opacity: 0; transform: scaleX(0); } }
+body.den-page .srp-spectrum__key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--sr-cream-2); font-size: 12.5px; }
+body.den-page .srp-spectrum__key-item { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+body.den-page .srp-spectrum__key-item i { width: 14px; height: 8px; border-radius: 3px; }
+body.den-page .srp-spectrum__key-item--in i { background: linear-gradient(90deg, #3DD68C, #2FB5A8); }
+body.den-page .srp-spectrum__key-item--out i { background: linear-gradient(90deg, #E8707A, #C9505C); }
+body.den-page .srp-spectrum__key-item--neutral i { background: linear-gradient(90deg, #E3C56B, #C9A44C); }
+body.den-page .srp-spectrum__key-item--rest i { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 40%) 0 3px, rgb(255 255 255 / 12%) 3px 6px); }
+body.den-page .srp-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px 22px 20px; }
+body.den-page .srp-kind {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px 12px;
+  border-radius: 16px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule), 0 1px 2px rgb(17 21 31 / 4%);
+  overflow: hidden;
+  scroll-margin: 96px;
+}
+body.den-page .srp-kind::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--k); }
+body.den-page .srp-kind__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+body.den-page .srp-kind__title { display: inline-flex; align-items: center; gap: 9px; color: var(--sr-ink); font: 700 18px/1.2 var(--sr-display); }
+body.den-page .srp-kind__swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--k); }
+body.den-page .srp-kind__count { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+body.den-page .srp-kind__count b { color: var(--sr-ink); font: 700 24px/1 var(--sr-display); font-variant-numeric: tabular-nums; }
+body.den-page .srp-kind__count small { color: var(--sr-ink-3); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+body.den-page .srp-kind__sub { color: var(--sr-ink-3); font-size: 13px; }
+body.den-page .srp-kind--in .srp-kind__sub { color: #11653A; }
+body.den-page .srp-kind--out .srp-kind__sub { color: #93301F; }
+body.den-page .srp-kind__rows { display: flex; flex-direction: column; margin-top: 2px; }
+body.den-page .srp-kind__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--sr-rule); }
+body.den-page .srp-kind__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.den-page .srp :is(a, b).srp-kind__horse { color: var(--sr-ink); font: 700 15px/1.25 var(--sr-display); text-decoration: none; }
+body.den-page .srp a.srp-kind__horse:hover { color: var(--sr-gold-ink); text-decoration: underline; text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+body.den-page .srp a.srp-kind__horse.is-race { display: -webkit-box; overflow: hidden; font: 600 13.5px/1.35 var(--sr-sans); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.den-page .srp-kind__meet { color: var(--sr-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-kind__more { padding-top: 2px; color: var(--sr-ink-3); font-size: 12.5px; }
+body.den-page .srp-str { display: inline-flex; align-items: center; gap: 7px; flex: none; color: var(--sr-ink-3); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.12em; text-transform: uppercase; }
+body.den-page .srp-str__pips { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+body.den-page .srp-str__pips i { width: 4px; border-radius: 1.5px; background: var(--sr-rule-2); }
+body.den-page .srp-str__pips i:nth-child(1) { height: 6px; }
+body.den-page .srp-str__pips i:nth-child(2) { height: 9px; }
+body.den-page .srp-str__pips i:nth-child(3) { height: 12px; }
+body.den-page .srp-str__pips i.on { background: var(--k, var(--sr-gold)); }
+body.den-page .srp-kind--neutral .srp-str__pips i.on { background: #B8901E; }
+
+/* ── Race Trace: the market's day drawn in the night, a key to pick a horse out ── */
+body.den-page .srp--trc .srp-poster__body { max-width: none; }
+body.den-page .srp--trc .srp-poster__title,
+body.den-page .srp--trc .srp-poster__sub { max-width: 520px; }
+body.den-page .srp-trace {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  margin-top: 8px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+body.den-page .srp-trace__plot { position: absolute; inset: 18px 22px 18px 74px; }
+body.den-page .srp-trace__chart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+body.den-page .srp--in .srp-trace__chart { animation: srp-reveal 1.7s 0.35s var(--sr-ease) both; }
+@keyframes srp-reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
+body.den-page .srp-trace__guide { stroke: rgb(255 255 255 / 11%); stroke-width: 1; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
+body.den-page .srp-trace__line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.92;
+  transition: opacity 0.2s, stroke-width 0.2s;
+}
+body.den-page .srp-trace__line.is-fav { stroke-width: 3; filter: drop-shadow(0 0 5px rgb(232 198 84 / 55%)); }
+body.den-page .srp-trace__line.is-focus { stroke-width: 3.4; opacity: 1; }
+body.den-page .srp-trace.has-focus :is(.srp-trace__line, .srp-trace__end):not(.is-focus),
+body.den-page .srp-trace__plot.has-focus :is(.srp-trace__line, .srp-trace__end):not(.is-focus) { opacity: 0.14; }
+body.den-page .srp-trace__end {
+  position: absolute;
+  width: 11px; height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 3px rgb(11 14 21 / 75%), 0 0 14px var(--c);
+  transition: opacity 0.2s, transform 0.2s var(--sr-ease);
+}
+body.den-page .srp-trace__end.is-focus { transform: scale(1.25); }
+body.den-page .srp--in .srp-trace__end { animation: srp-pop 0.45s 1.8s var(--sr-ease) both; }
+body.den-page .srp-trace__axis {
+  position: absolute;
+  inset: 18px auto 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 12px;
+  border-right: 1px solid rgb(255 255 255 / 14%);
+  color: var(--sr-cream-3);
+  font: 600 10.5px/1 var(--sr-cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+body.den-page .srp-trace__runners { padding: 18px 22px 18px; }
+body.den-page .srp-trace__key { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 8px; margin-top: 10px; }
+body.den-page .srp .srp-trace__runner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+  transition: box-shadow 0.15s, transform 0.15s var(--sr-ease), background 0.15s;
+}
+body.den-page .srp .srp-trace__runner:hover,
+body.den-page .srp .srp-trace__runner:focus-visible { box-shadow: inset 0 0 0 1.5px var(--cp); }
+body.den-page .srp .srp-trace__runner[aria-pressed="true"] { background: #FFFDF6; box-shadow: inset 0 0 0 2px var(--cp), 0 12px 22px -16px rgb(17 21 31 / 50%); }
+/* a piece of the trace itself: the runner's own line on the night, so the key matches the chart */
+body.den-page .srp-trace__swatch { flex: none; width: 28px; height: 18px; border-radius: 6px; background: linear-gradient(var(--c), var(--c)) center / 16px 3px no-repeat, linear-gradient(180deg, #1A2030, #0D1017); box-shadow: 0 0 0 1px rgb(17 21 31 / 8%), inset 0 0 0 1px rgb(255 255 255 / 6%); }
+body.den-page .srp-trace__runner.is-fav .srp-trace__swatch { background-size: 16px 4px, auto; }
+body.den-page .srp-trace__who { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+body.den-page .srp-trace__num { display: inline-flex; align-items: center; gap: 6px; color: var(--sr-ink-3); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.1em; text-transform: uppercase; }
+body.den-page .srp-trace__num .srp-fav { padding: 2px 5px; font-size: 9.5px; }
+body.den-page .srp b.srp-trace__name { color: var(--sr-ink); font: 700 15px/1.2 var(--sr-display); overflow-wrap: anywhere; }
+
+/* ── The LLaMa Letters: LLaMa's form in the night, then each letter ── */
+body.den-page .srp-form {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+body.den-page .srp-form__k { color: var(--sr-gold-on-night); font: 600 11.5px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp-form__figs { display: flex; flex-wrap: wrap; gap: 5px; }
+body.den-page .srp-form__fig {
+  display: grid;
+  place-items: center;
+  width: 30px; height: 34px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 7%);
+  color: var(--sr-cream-2);
+  font: 700 18px/1 var(--sr-display);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+body.den-page .srp-form__fig--won { background: var(--sr-gold-metal); color: var(--sr-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 6px 14px -8px rgb(212 175 55 / 80%); }
+body.den-page .srp-form__fig--placed { background: rgb(212 175 55 / 16%); color: var(--sr-gold-hi); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 45%); }
+body.den-page .srp--in .srp-form__fig { animation: srp-deal 0.45s var(--sr-ease) both; }
+body.den-page .srp--in .srp-form__fig:nth-child(2) { animation-delay: 0.07s; }
+body.den-page .srp--in .srp-form__fig:nth-child(3) { animation-delay: 0.14s; }
+body.den-page .srp--in .srp-form__fig:nth-child(4) { animation-delay: 0.21s; }
+body.den-page .srp--in .srp-form__fig:nth-child(5) { animation-delay: 0.28s; }
+body.den-page .srp--in .srp-form__fig:nth-child(6) { animation-delay: 0.35s; }
+body.den-page .srp--in .srp-form__fig:nth-child(n+7) { animation-delay: 0.42s; }
+@keyframes srp-deal { from { opacity: 0; transform: translateY(8px) rotate(-5deg); } }
+body.den-page .srp-form__said { color: var(--sr-cream-2); font-size: 12.5px; }
+body.den-page .srp-seg__btn--won { --tone: var(--sr-live); }
+body.den-page .srp-letters { display: flex; flex-direction: column; gap: 8px; padding: 10px 22px 20px; }
+body.den-page .srp :is(a, div).srp-letter__link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+  overflow: hidden;
+  transition: box-shadow 0.15s, transform 0.15s var(--sr-ease);
+}
+body.den-page .srp a.srp-letter__link::before { content: ""; position: absolute; inset: 12px auto 12px 0; width: 3px; border-radius: 0 3px 3px 0; background: transparent; }
+body.den-page .srp-letter--won a.srp-letter__link::before { background: var(--sr-live); }
+body.den-page .srp-letter--placed a.srp-letter__link::before { background: var(--sr-gold); }
+body.den-page .srp a.srp-letter__link:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 14px 26px -18px rgb(17 21 31 / 45%); }
+body.den-page .srp-letter__when { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; align-self: stretch; justify-content: center; padding-right: 14px; border-right: 1px solid var(--sr-rule); }
+body.den-page .srp b.srp-letter__time { color: var(--sr-ink); font: 700 20px/1 var(--sr-display); font-variant-numeric: tabular-nums; }
+body.den-page .srp-letter__num { color: var(--sr-gold-ink); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+body.den-page .srp-letter__main { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+body.den-page .srp-letter__race { overflow: hidden; color: var(--sr-ink-3); font: 600 11.5px/1.3 var(--sr-cond); letter-spacing: 0.08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+body.den-page .srp-letter__head { color: var(--sr-ink); font: 700 18px/1.25 var(--sr-display); text-wrap: balance; }
+body.den-page .srp a.srp-letter__link:hover .srp-letter__head { text-decoration: underline; text-decoration-color: var(--sr-gold-line); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+body.den-page .srp-letter__dek { display: -webkit-box; overflow: hidden; color: var(--sr-ink-2); font-size: 13.5px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.den-page .srp-letter__pick { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 3px; }
+body.den-page .srp-letter__pick-k { color: var(--sr-ink-3); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+body.den-page .srp b.srp-letter__horse { color: var(--sr-ink); font: 700 14.5px/1.2 var(--sr-sans); }
+body.den-page .srp-letter__pill { padding: 4px 6px; border-radius: 5px; background: var(--sr-gold-wash); color: var(--sr-gold-ink); font: 700 10.5px/1 var(--sr-cond); letter-spacing: 0.12em; box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+
+/* ── Race Explorer: a meeting at a time, each race a ticket ── */
+body.den-page .srp-rx { padding: 4px 22px 20px; }
+body.den-page .srp-rx__head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 8px 2px 12px; }
+body.den-page .srp-rx__course { display: inline-flex; align-items: center; gap: 9px; color: var(--sr-ink); font: 700 21px/1.2 var(--sr-display); }
+body.den-page .srp-rx__tickets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+body.den-page .srp .srp-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 66px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sr-card);
+  color: var(--sr-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--sr-rule), 0 1px 2px rgb(17 21 31 / 4%);
+  transition: transform 0.15s var(--sr-ease), box-shadow 0.15s;
+}
+/* the ticket's perforation, notched top and bottom */
+body.den-page .srp .srp-ticket::before,
+body.den-page .srp .srp-ticket::after {
+  content: "";
+  position: absolute;
+  left: 69px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+  clip-path: inset(50% 0 0 0);
+}
+body.den-page .srp .srp-ticket::before { top: -7px; }
+body.den-page .srp .srp-ticket::after { bottom: -7px; clip-path: inset(0 0 50% 0); }
+body.den-page .srp .srp-ticket:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--sr-gold-line), 0 14px 26px -18px rgb(17 21 31 / 45%); }
+body.den-page .srp-ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: stretch;
+  border-radius: 14px 0 0 14px;
+  border-right: 1.5px dashed var(--sr-rule-2);
+  background: #FBFAF5;
+}
+body.den-page .srp-ticket__time { color: var(--sr-ink); font: 700 19px/1 var(--sr-display); font-variant-numeric: tabular-nums; }
+body.den-page .srp-ticket__state { display: inline-flex; align-items: center; gap: 5px; color: var(--sr-ink-3); font: 600 10.5px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+/* margins, not padding: a clamped box's padding would show the top of the line it hides */
+body.den-page .srp-ticket__name { display: -webkit-box; overflow: hidden; margin: 10px 12px 10px 18px; color: var(--sr-ink); font: 600 14.5px/1.4 var(--sr-sans); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.den-page .srp-ticket__go { display: inline-flex; align-items: center; gap: 6px; padding-right: 14px; color: var(--sr-gold-ink); font: 700 12.5px/1 var(--sr-sans); }
+body.den-page .srp .srp-ticket--next { box-shadow: inset 0 0 0 1.5px var(--sr-gold), 0 12px 24px -16px rgb(133 101 16 / 60%); }
+body.den-page .srp-ticket--next .srp-ticket__stub { background: linear-gradient(180deg, #1D2434, var(--sr-midnight)); border-right-color: rgb(212 175 55 / 55%); }
+body.den-page .srp-ticket--next .srp-ticket__time { color: var(--sr-gold-hi); }
+body.den-page .srp-ticket--next .srp-ticket__state { color: var(--sr-cream); }
+body.den-page .srp-ticket--run .srp-ticket__stub { background: #F5F2EA; }
+body.den-page .srp-ticket--run :is(.srp-ticket__time, .srp-ticket__name) { color: var(--sr-ink-3); }
+body.den-page .srp-ticket--run .srp-ticket__go { color: var(--sr-ink-3); }
+
+/* ── A race explored: its verdicts, then every runner ── */
+body.den-page .srp-verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 18px 22px 4px; }
+body.den-page .srp-vtile { display: flex; flex-direction: column; gap: 6px; padding: 13px 14px; border-radius: 14px; background: var(--sr-card); box-shadow: inset 0 0 0 1px var(--sr-rule); }
+body.den-page .srp-vtile__k { display: inline-flex; align-items: center; gap: 9px; color: var(--sr-gold-ink); font: 700 11.5px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp-vtile__icon { position: relative; flex: none; width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(180deg, #1D2434, var(--sr-midnight)); box-shadow: inset 0 0 0 1px rgb(212 175 55 / 34%); }
+body.den-page .srp-vtile__icon::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  background: var(--sr-gold-hi);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+body.den-page .srp-vtile--pace { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 17a8 8 0 1 1 16 0'/%3E%3Cpath d='m12 17 4-6'/%3E%3C/svg%3E"); }
+body.den-page .srp-vtile--market { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 17 6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E"); }
+body.den-page .srp-vtile--flags { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E"); }
+body.den-page .srp b.srp-vtile__head { color: var(--sr-ink); font: 700 16px/1.25 var(--sr-display); }
+body.den-page .srp-vtile__detail { color: var(--sr-ink-3); font-size: 12.5px; line-height: 1.4; }
+body.den-page .srp-explore-wrap { padding: 6px 22px 18px; }
+body.den-page .srp-explore__cols,
+body.den-page .srp-explore__row { grid-template-columns: 40px minmax(0, 1fr) 70px 88px 100px 96px; }
+body.den-page .srp-explore__cols { display: grid; gap: 10px; padding: 0 12px 8px; color: var(--sr-ink-3); font: 600 10.5px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+body.den-page .srp-explore__cols > :first-child { grid-column: 1 / 3; }
+body.den-page .srp-explore__cols > :last-child { text-align: right; }
+body.den-page .srp-explore { display: flex; flex-direction: column; gap: 6px; }
+body.den-page .srp-explore__row {
+  display: grid;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+}
+body.den-page .srp-explore__row.is-fav { background: linear-gradient(90deg, var(--sr-gold-wash), var(--sr-card) 55%); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp-explore__row .srp-silk { width: 40px; height: 40px; padding: 3px; border-radius: 10px; }
+body.den-page .srp-explore__cloth { position: relative; display: block; width: 40px; height: 40px; }
+body.den-page .srp-explore__cloth > .srp-explore__num { position: absolute; right: -7px; bottom: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 4px 4px 7px 7px; font-size: 11px; box-shadow: 0 0 0 2px var(--sr-card); }
+body.den-page .srp-explore__stats { display: contents; }
+body.den-page .srp-explore__who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+body.den-page .srp-explore__top { display: flex; align-items: center; gap: 8px; min-width: 0; container-type: inline-size; }
+body.den-page .srp :is(a, b).srp-explore__horse.is-word { font-size: min(15.5px, 100cqw / (var(--len) * 0.58)); white-space: nowrap; }
+body.den-page .srp :is(a, b).srp-explore__horse { min-width: 0; color: var(--sr-ink); font: 700 15.5px/1.2 var(--sr-display); overflow-wrap: break-word; text-decoration: none; }
+body.den-page .srp a.srp-explore__horse:hover { color: var(--sr-gold-ink); text-decoration: underline; text-decoration-color: var(--sr-gold-line); text-underline-offset: 3px; }
+body.den-page .srp-explore__sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+body.den-page .srp-explore__style { color: var(--sr-ink-3); font-size: 12px; }
+body.den-page .srp .srp-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 700 10.5px/1 var(--sr-cond);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 0.15s, color 0.15s;
+}
+body.den-page .srp .srp-flag--gold { background: var(--sr-gold-wash); color: var(--sr-gold-ink); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+body.den-page .srp .srp-flag--amber { background: #FBF0E0; color: #8A5A12; box-shadow: inset 0 0 0 1px #EFD3A8; }
+body.den-page .srp .srp-flag[aria-expanded="true"] { background: var(--sr-midnight); color: var(--sr-gold-hi); box-shadow: none; }
+body.den-page .srp-flag__mark { font-size: 12px; }
+body.den-page .srp-explore__note {
+  grid-column: 2 / -1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sr-gold-wash);
+  color: var(--sr-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: inset 3px 0 0 var(--sr-gold);
+}
+body.den-page .srp-explore__note--amber { background: #FBF4EA; box-shadow: inset 3px 0 0 #D49A3A; }
+body.den-page .srp-trend { display: inline-flex; align-items: center; gap: 7px; color: var(--sr-ink-2); font: 600 12.5px/1 var(--sr-sans); white-space: nowrap; }
+body.den-page .srp-trend__icon { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: #F1EEE6; color: var(--sr-ink-3); font: 700 12px/1 var(--sr-sans); font-style: normal; }
+body.den-page .srp-trend__icon::before { content: "\2192"; }
+body.den-page .srp-trend--climbing .srp-trend__icon { background: #E3F3EA; color: #11653A; }
+body.den-page .srp-trend--climbing .srp-trend__icon::before { content: "\2197"; }
+body.den-page .srp-trend--fading .srp-trend__icon { background: #FBE8E4; color: #93301F; }
+body.den-page .srp-trend--fading .srp-trend__icon::before { content: "\2198"; }
+body.den-page .srp-goingfit { display: flex; align-items: center; gap: 8px; min-width: 0; }
+body.den-page .srp-goingfit__bar { position: relative; flex: 1; height: 6px; border-radius: 999px; background: #EFEADD; overflow: hidden; }
+body.den-page .srp-goingfit__bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); border-radius: inherit; background: linear-gradient(90deg, #8FCB8F, #2E7D4A); }
+body.den-page .srp--in .srp-goingfit__bar::before { animation: srp-grow 0.9s 0.3s var(--sr-ease) both; }
+body.den-page .srp-goingfit__n { min-width: 34px; color: var(--sr-ink-2); font: 700 12.5px/1 var(--sr-sans); text-align: right; font-variant-numeric: tabular-nums; }
+body.den-page .srp-heat { justify-self: start; padding: 4px 8px; border-radius: 999px; font: 700 11px/1.1 var(--sr-cond); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+body.den-page .srp-heat--hot { background: #FBE8E4; color: #93301F; }
+body.den-page .srp-heat--warm { background: #FBF0E0; color: #8A5A12; }
+body.den-page .srp-heat--cold { background: #E8EEF6; color: #3D5A80; }
+body.den-page .srp-heat--none { background: #F3F1EB; color: var(--sr-ink-3); }
+body.den-page .srp-explore__price { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 6px; }
+body.den-page .srp-explore__was { flex-basis: 100%; color: var(--sr-ink-3); font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; }
+body.den-page .srp-cubs { display: inline-block; margin-right: 2px; padding: 3px 7px; border-radius: 5px; background: var(--sr-midnight); color: var(--sr-gold-on-night); font: 700 10.5px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; vertical-align: 1px; }
+
+/* ── Today's headlines: the Wire's front page, on the paper ── */
+body.den-page .srp--news { background: #FFFEFA; }
+body.den-page .srp-mast { margin: 0 24px; padding: 22px 0 14px; border-bottom: 3px double var(--sr-ink); text-align: center; }
+body.den-page .srp-mast__kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--sr-gold-ink); font: 600 12px/1.2 var(--sr-cond); letter-spacing: 0.2em; text-transform: uppercase; }
+body.den-page .srp-mast__mark { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--sr-gold); }
+body.den-page .srp :is(h3, p).srp-mast__title { margin-top: 8px; color: var(--sr-ink); font: 800 40px/1.04 var(--sr-display); letter-spacing: -0.015em; }
+body.den-page .srp-mast__date { display: inline-block; margin-top: 12px; padding: 6px 0 0; border-top: 1px solid var(--sr-ink); color: var(--sr-ink-2); font: 600 12px/1.2 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+/* the lead story across the page, in words alone */
+body.den-page .srp-lead { margin: 0 24px; padding: 22px 0 20px; border-bottom: 1px solid var(--sr-rule-2); }
+body.den-page .srp-lead__words { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+body.den-page .srp-story__kicker { color: var(--sr-gold-ink); font: 700 11.5px/1.2 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp-story__kicker::before { content: "\00A7\00A0"; }
+body.den-page .srp :is(h4, p).srp-lead__head { max-width: 600px; color: var(--sr-ink); font: 800 30px/1.1 var(--sr-display); letter-spacing: -0.01em; text-wrap: balance; }
+body.den-page .srp-lead__dek { max-width: 64ch; color: var(--sr-ink-2); font-size: 15px; line-height: 1.55; }
+body.den-page .srp-story__date { color: var(--sr-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 24px; }
+body.den-page .srp-story { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--sr-rule); }
+body.den-page .srp-story:nth-child(odd) { padding-right: 20px; border-right: 1px solid var(--sr-rule); }
+body.den-page .srp-story:nth-child(even) { padding-left: 20px; }
+body.den-page .srp-story__n { color: var(--sr-gold); font: 800 24px/1 var(--sr-display); font-variant-numeric: tabular-nums; }
+body.den-page .srp-story__words { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+body.den-page .srp :is(h4, p).srp-story__head { color: var(--sr-ink); font: 700 17px/1.25 var(--sr-display); text-wrap: balance; }
+body.den-page .srp-story__dek { display: -webkit-box; overflow: hidden; color: var(--sr-ink-2); font-size: 13.5px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+body.den-page .srp--news .srp-jumps { padding-top: 18px; }
+/* three to a row here: a little tighter, so each title keeps to one line */
+body.den-page .srp.srp--news .srp-jump__btn { grid-template-columns: 36px minmax(0, 1fr) 12px; gap: 10px; padding: 12px; }
+body.den-page .srp--news .srp-jump__icon { width: 36px; height: 36px; border-radius: 11px; }
+body.den-page .srp--news .srp-jump__icon::before { inset: 9px; }
+body.den-page .srp.srp--news .srp-jump__title { font-size: 15px; }
+body.den-page .srp-jump__btn--top_steamers { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 17 6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E"); }
+body.den-page .srp-jump__btn--horses_to_watch { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3C/svg%3E"); }
+body.den-page :is(.srp-jump__btn--top_rated, .srp-jump__btn--bet_of_day, .srp-jump__btn--lay_of_day) { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z'/%3E%3C/svg%3E"); }
+
+/* ── Pack Agreement: Saturday Racing's signals, running into the horse they meet at ── */
+body.den-page .srp-meetpts { display: flex; flex-direction: column; gap: 10px; padding: 18px 22px 20px; }
+body.den-page .srp-meetpt {
+  display: grid;
+  grid-template-columns: 168px 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 14px 16px 14px 18px;
+  border-radius: 16px;
+  background: var(--sr-card);
+  box-shadow: inset 0 0 0 1px var(--sr-rule);
+}
+body.den-page .srp-meetpt.is-strong { background: linear-gradient(90deg, var(--sr-card) 35%, var(--sr-gold-wash)); box-shadow: inset 0 0 0 1.5px var(--sr-gold-line), 0 16px 30px -22px rgb(133 101 16 / 60%); }
+body.den-page .srp-meetpt__sigs { display: flex; flex-direction: column; align-items: flex-end; }
+body.den-page .srp-meetpt__sig {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  margin: 4px 0;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  color: var(--sr-cream);
+  font: 600 13px/1 var(--sr-sans);
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 32%);
+}
+body.den-page .srp-meetpt__lines { display: block; overflow: visible; }
+body.den-page .srp-meetpt__lines path { fill: none; stroke: var(--sr-gold); stroke-width: 1.6; stroke-linecap: round; }
+body.den-page .srp--in .srp-meetpt__lines path { stroke-dasharray: 100; animation: srp-draw 0.9s 0.5s var(--sr-ease) both; }
+body.den-page .srp-meetpt__horse {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #FBFAF5;
+  box-shadow: inset 0 0 0 1px var(--sr-rule-2);
+}
+body.den-page .srp-meetpt.is-strong .srp-meetpt__horse { background: var(--sr-card); box-shadow: inset 0 0 0 1.5px var(--sr-gold), 0 10px 20px -14px rgb(133 101 16 / 60%); }
+body.den-page .srp-meetpt__top { color: var(--sr-gold-ink); font: 700 10.5px/1 var(--sr-cond); letter-spacing: 0.16em; text-transform: uppercase; }
+body.den-page .srp b.srp-meetpt__name { color: var(--sr-ink); font: 700 20px/1.15 var(--sr-display); }
+body.den-page .srp-meetpt__where { color: var(--sr-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+body.den-page .srp-meetpt__where b { color: var(--sr-gold-ink); font-weight: 700; }
+body.den-page .srp-meetpt__status { display: inline-flex; align-items: center; gap: 7px; color: var(--sr-ink-2); font: 700 11px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+body.den-page .srp-meetpt__status i { width: 7px; height: 7px; border-radius: 50%; background: var(--sr-gold); animation: srp-wait 1.8s ease-out infinite; }
+body.den-page .srp-meetpt__count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #1D2434, var(--sr-midnight));
+  box-shadow: inset 0 0 0 1.5px rgb(212 175 55 / 50%), 0 10px 20px -14px rgb(17 21 31 / 70%);
+}
+body.den-page .srp-meetpt__count b { color: var(--sr-gold-hi); font: 700 24px/1 var(--sr-display); }
+body.den-page .srp-meetpt__count small { margin-top: 2px; color: var(--sr-cream-2); font: 600 9.5px/1 var(--sr-cond); letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ── On a phone: the head, then one column, every figure in reach ── */
+@media (max-width: 640px) {
+  /* a card answer takes the turn's whole width: the card is the answer, its head says whose */
+  body.den-page .den__turn--assistant:has(.srp) > .den__turn-avatar { display: none; }
+  body.den-page .srp { margin-top: 10px; border-radius: 16px; font-size: 14px; }
+  body.den-page .srp-poster { gap: 14px; padding: 14px 16px 20px; }
+  body.den-page .srp-poster__body,
+  body.den-page .srp-poster__body--split { display: flex; flex-direction: column; align-items: flex-start; max-width: none; }
+  body.den-page .srp-poster__main { max-width: none; }
+  body.den-page .srp :is(h3, p).srp-poster__title { font-size: 30px; }
+  body.den-page .srp-poster__race { font-size: 14px; }
+  body.den-page .srp-poster__aside { flex-direction: row; gap: 12px; margin-top: 6px; }
+  body.den-page .srp-poster .srp-gauge { width: 76px; height: 76px; }
+  body.den-page .srp-poster .srp-gauge__v { font-size: 20px; }
+  body.den-page .srp-poster .srp-gauge__k { text-align: left; }
+  body.den-page .srp-tools { padding: 16px 16px 2px; }
+  /* a long choice slides sideways rather than piling up */
+  body.den-page .srp-seg { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 32px); margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+  body.den-page .srp-seg::-webkit-scrollbar { display: none; }
+  /* its edges fade, so a choice running off the side reads as more to slide to */
+  body.den-page .srp-seg:not(.srp-seg--toggle) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 26px), transparent); }
+  body.den-page .srp .srp-seg__btn { flex: none; }
+  body.den-page .srp-seg--toggle { width: auto; margin: 0; padding: 3px; overflow: visible; }
+  body.den-page .srp__foot { padding: 12px 16px; }
+  body.den-page .srp-actions { margin-left: 0; }
+
+  /* Bet of the Day */
+  body.den-page .srp--bod .srp-poster { padding-bottom: 60px; }
+  body.den-page .srp-slip { margin: -42px 16px 0; }
+  body.den-page .srp-slip__paper { grid-template-columns: 1.1fr 1fr 1fr; }
+  body.den-page .srp-slip__cell { min-height: 108px; padding: 12px 6px; gap: 8px; }
+  body.den-page .srp strong.srp-slip__v { min-height: 60px; font-size: 34px; }
+  body.den-page .srp-gauge--slip { width: 66px; height: 66px; }
+  body.den-page .srp-gauge--slip .srp-gauge__v { font-size: 18px; }
+  body.den-page .srp-gauge--slip .srp-gauge__v small { margin-top: 3px; font-size: 10px; }
+  body.den-page .srp-gauge--slip.srp-gauge--long .srp-gauge__v { font-size: 15px; }
+  body.den-page .srp-slip .srp-conv { font-size: 15px; }
+  body.den-page .srp-quote { margin: 18px 16px 6px; }
+  body.den-page .srp-field { padding: 6px 16px 14px; }
+  body.den-page .srp-field__row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    grid-template-areas: "rank who odds" "rank score res";
+    gap: 6px 10px;
+    padding: 10px 8px;
+  }
+  body.den-page .srp-field__row--lay { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who odds" "score res"; }
+  body.den-page .srp-field__rank { grid-area: rank; align-self: start; }
+  body.den-page .srp-field__who { grid-area: who; }
+  body.den-page .srp-field__row > .srp-odds { grid-area: odds; justify-self: end; }
+  body.den-page .srp-field__score { grid-area: score; }
+  body.den-page .srp-field__row > .srp-res { grid-area: res; justify-self: end; }
+
+  /* Horses to Watch */
+  body.den-page .srp-parade {
+    flex-wrap: nowrap;
+    width: calc(100% + 32px);
+    margin: 4px -16px 0;
+    padding: 2px 16px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+  }
+  body.den-page .srp-htw__group { padding: 16px 16px 6px; }
+  body.den-page .srp-htw__group--radar .srp-deck { grid-template-columns: 1fr; }
+  body.den-page .srp-htw__group--confirmed .srp-runner { grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "cloth main" "cloth figs"; padding: 14px; }
+  body.den-page .srp-htw__group--confirmed .srp-cloth { width: 48px; height: 56px; font-size: 21px; }
+  body.den-page .srp-htw__group--confirmed .srp-runner__figs { flex-direction: row; align-items: center; margin-top: 12px; }
+
+  /* Top Rated */
+  body.den-page .srp-leader { flex-direction: row; align-items: center; min-width: 0; min-height: 0; gap: 12px; padding: 10px 14px; }
+  body.den-page .srp-leader .srp-metric { flex-direction: row; align-items: baseline; }
+  body.den-page .srp-leader .srp-metric b { font-size: 34px; }
+  body.den-page .srp-tr__panel { padding: 14px 16px 16px; }
+  body.den-page .srp-board__row {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-areas: "pos who res" "pos metric odds";
+    gap: 8px 12px;
+    padding: 12px;
+  }
+  body.den-page .srp-board__row > .srp-board__pos { grid-area: pos; align-self: start; width: 34px; height: 34px; font-size: 15px; }
+  body.den-page .srp-board__who { grid-area: who; }
+  body.den-page .srp-board__row > .srp-metric { grid-area: metric; justify-self: start; }
+  body.den-page .srp-board__row > .srp-odds { grid-area: odds; justify-self: end; }
+  body.den-page .srp-board__row > .srp-res { grid-area: res; justify-self: end; }
+  body.den-page .srp-board__who b { font-size: 16px; white-space: normal; }
+
+  /* Lay of the Day */
+  body.den-page .srp-tiles { gap: 8px; padding: 16px 16px 12px; }
+  body.den-page .srp-tile { padding: 10px 11px; }
+  body.den-page .srp-tile__v { font-size: 18px; }
+  body.den-page .srp-tile__v small { display: block; margin: 3px 0 0; }
+  body.den-page :is(.srp-verdict, .srp-lod__why, .srp-upsell) { margin-left: 16px; margin-right: 16px; }
+
+  /* Pick Winner */
+  body.den-page .srp-facts { width: 100%; }
+  /* each column as wide as its figure, the room left shared out, so "4 meetings" keeps to one
+     line; a column never narrower than its longest word */
+  body.den-page .srp-facts__item { flex: 1 1 auto; padding: 9px 11px; }
+  body.den-page .srp-facts dd { font-size: 14px; white-space: normal; }
+  body.den-page .srp .srp-next { flex-wrap: wrap; gap: 8px 12px; width: calc(100% - 32px); margin: 16px 16px 4px; padding: 13px 14px; }
+  body.den-page .srp-next__race { font-size: 18px; }
+  body.den-page .srp-meets { grid-template-columns: 1fr; padding: 12px 16px 16px; }
+  body.den-page .srp-meet__slots { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 7px; }
+  body.den-page .srp-podium { padding: 16px 16px 14px; }
+  body.den-page .srp-podium__row {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-areas: "rank who odds" "rank who res";
+    gap: 6px 12px;
+    padding: 10px 12px;
+  }
+  body.den-page .srp-podium__rank { grid-area: rank; }
+  body.den-page .srp-podium__who { grid-area: who; }
+  body.den-page .srp-podium__row > .srp-odds { grid-area: odds; justify-self: end; }
+  body.den-page .srp-podium__row > .srp-res { grid-area: res; justify-self: end; }
+  body.den-page .srp a.srp-podium__name { white-space: normal; }
+
+  /* Today's Card */
+  body.den-page .srp-day { padding: 10px 12px 8px; }
+  body.den-page .srp-day__lane { grid-template-columns: 86px minmax(0, 1fr); gap: 10px; }
+  body.den-page .srp-day__name { font-size: 11px; letter-spacing: 0.06em; }
+  body.den-page .srp-order-wrap { padding: 12px 16px 16px; }
+  body.den-page .srp .srp-order__row { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; padding: 9px 12px; }
+  body.den-page .srp-order__row > .srp-chev { display: none; }
+  body.den-page .srp-order__time { font-size: 16px; }
+  body.den-page .srp-order__name { display: -webkit-box; font-size: 14px; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+  /* Next Off */
+  body.den-page .srp-clock { flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; margin-top: 6px; padding: 10px 14px; text-align: left; }
+  body.den-page .srp-clock .nx__clock-val { font-size: 32px; }
+  body.den-page .srp-call--nx { margin: 16px 16px 4px; }
+  body.den-page .srp-then { padding: 14px 16px 16px; }
+  body.den-page .srp-then__list { grid-template-columns: 1fr; gap: 6px; }
+  body.den-page .srp a.srp-then__link { flex-direction: row; align-items: baseline; gap: 12px; padding: 12px 14px; }
+  body.den-page .srp a.srp-then__link::after { content: "\2192" / ""; margin-left: auto; color: var(--sr-gold-ink); font-weight: 700; }
+  body.den-page .srp-then__link b { font-size: 16px; }
+
+  /* the day's results */
+  body.den-page .srp-stats { flex-wrap: nowrap; gap: 8px; width: 100%; }
+  body.den-page .srp-stat { flex: 1 1 0; min-width: 0; padding: 10px 11px; }
+  body.den-page .srp-stat__v { font-size: 22px; }
+  body.den-page .srp .srp-shock { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; width: calc(100% - 32px); margin: 16px 16px 4px; padding: 12px 14px; }
+  body.den-page .srp-shock > .srp-chev { display: none; }
+  body.den-page .srp-rosette { width: 34px; height: 46px; }
+  body.den-page .srp-shock__horse { font-size: 19px; }
+  body.den-page .srp-shock__price { font-size: 28px; }
+  body.den-page .srp-wins { grid-template-columns: 1fr; padding: 12px 16px 16px; }
+  body.den-page .srp-wins > .srp-wins__list { grid-template-columns: 1fr; }
+
+  /* a race's result */
+  body.den-page .srp-places { padding: 16px 16px 6px; }
+  body.den-page .srp-place { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; padding: 11px 12px; }
+  body.den-page .srp-place__pos { width: 40px; height: 40px; font-size: 13.5px; }
+  body.den-page .srp a.srp-place__name { font-size: 17px; }
+  body.den-page .srp-place--1 a.srp-place__name { font-size: 19px; }
+  /* jockey and trainer: each with its letter, on one line if both fit, else one under the other */
+  body.den-page .srp-place__conn { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+  body.den-page .srp-place__conn .res__conn-sep { display: none; }
+  body.den-page .srp-calls { padding: 10px 16px 16px; }
+
+  /* a racecard */
+  body.den-page .srp-runners { padding: 12px 16px 16px; }
+  body.den-page .srp-rc__row { grid-template-columns: 42px minmax(0, 1fr) auto; grid-template-areas: "silk who price" "silk conns price"; gap: 4px 12px; padding: 9px 10px; }
+  body.den-page .srp .srp-silk { grid-area: silk; width: 42px; height: 42px; }
+  body.den-page .srp-rc__who { grid-area: who; }
+  body.den-page .srp-rc__conns { grid-area: conns; flex-direction: row; flex-wrap: wrap; gap: 0 8px; font-size: 12.5px; }
+  body.den-page .srp-rc__price { grid-area: price; flex-direction: column; align-items: flex-end; gap: 5px; }
+  body.den-page .srp-rc__horse { font-size: 16px; }
+
+  /* the Big Race */
+  body.den-page .srp-jumps { padding: 16px 16px 18px; }
+  body.den-page .srp-jump { grid-template-columns: 1fr; gap: 8px; }
+  body.den-page .srp .srp-jump__btn { min-height: 62px; }
+
+  /* the Market and the Reading Room */
+  body.den-page .srp-poster .srp-stats { flex-wrap: wrap; }
+  body.den-page .srp-poster .srp-stat { flex: 1 1 0; min-width: 88px; }
+
+  /* Top Steamers */
+  body.den-page .srp--stm .srp-poster__aside { align-items: center; }
+  body.den-page .srp-steam-wrap { padding: 4px 16px 16px; }
+  body.den-page .srp-steam__row {
+    grid-template-columns: 20px 32px minmax(0, 1fr) auto;
+    grid-template-areas: "rank cloth who res" "rank cloth move move" "rank cloth heat heat";
+    gap: 6px 10px;
+    padding: 11px 12px 11px 8px;
+  }
+  body.den-page .srp-steam__rank { grid-area: rank; align-self: start; padding-top: 10px; }
+  body.den-page .srp-steam__cloth { grid-area: cloth; align-self: start; width: 32px; height: 36px; }
+  body.den-page .srp-steam__who { grid-area: who; }
+  body.den-page .srp-steam__row > .srp-steam__move { grid-area: move; }
+  body.den-page .srp-steam__heat { grid-area: heat; }
+  body.den-page .srp-steam__row > .srp-res { grid-area: res; align-self: start; min-width: 0; }
+  body.den-page .srp b.srp-steam__horse { white-space: normal; }
+
+  /* Market Pulse */
+  body.den-page .srp-mkt { gap: 16px; padding: 8px 16px 16px; }
+  body.den-page .srp-mkt__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who figs" "who spark"; gap: 8px 12px; padding: 12px; }
+  body.den-page .srp-mkt__who { grid-area: who; }
+  body.den-page .srp-mkt__figs { grid-area: figs; align-self: start; }
+  /* the price's path beside the jockey and trainer, under its prices, so a row stays short */
+  body.den-page .srp-mkt__row > .srp-spark { grid-area: spark; align-self: end; justify-self: end; width: 120px; height: 40px; }
+
+  /* Signal Board */
+  body.den-page .srp-sig__total b { font-size: 38px; }
+  body.den-page .srp-spectrum { height: 30px; }
+  body.den-page .srp-kinds { grid-template-columns: 1fr; gap: 10px; padding: 14px 16px 16px; }
+
+  /* Race Trace */
+  body.den-page .srp-trace { height: 150px; }
+  body.den-page .srp-trace__plot { inset: 14px 14px 14px 58px; }
+  body.den-page .srp-trace__axis { inset: 14px auto 14px 10px; padding-right: 8px; font-size: 9.5px; letter-spacing: 0.1em; }
+  body.den-page .srp-trace__runners { padding: 14px 16px 16px; }
+  body.den-page .srp-trace__key { grid-template-columns: 1fr; gap: 6px; }
+
+  /* the LLaMa Letters */
+  body.den-page .srp-form { align-self: stretch; }
+  body.den-page .srp-letters { padding: 8px 16px 16px; }
+  body.den-page .srp :is(a, div).srp-letter__link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "when res" "main main";
+    gap: 10px 12px;
+    padding: 13px 14px;
+  }
+  body.den-page .srp-letter__link > .srp-chev { display: none; }
+  body.den-page .srp-letter__when { grid-area: when; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; padding: 0; border: 0; }
+  body.den-page .srp-letter__main { grid-area: main; }
+  body.den-page .srp-letter__link > .srp-res { grid-area: res; }
+  body.den-page .srp-letter__race { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  body.den-page .srp-letter__head { font-size: 17.5px; }
+
+  /* Race Explorer */
+  body.den-page .srp-rx { padding: 2px 16px 16px; }
+  body.den-page .srp .srp-ticket { min-height: 70px; }
+  body.den-page .srp-ticket__name { margin-left: 14px; font-size: 13.5px; -webkit-line-clamp: 3; }
+
+  /* a race explored */
+  body.den-page .srp-verdicts { grid-template-columns: 1fr; gap: 8px; padding: 14px 16px 2px; }
+  body.den-page .srp-vtile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k head" "k detail"; align-items: center; gap: 3px 12px; padding: 11px 12px; }
+  body.den-page .srp-vtile__k { grid-area: k; flex-direction: column; gap: 5px; align-self: start; min-width: 56px; font-size: 10.5px; }
+  body.den-page .srp b.srp-vtile__head { grid-area: head; }
+  body.den-page .srp-vtile__detail { grid-area: detail; }
+  body.den-page .srp-explore-wrap { padding: 4px 16px 16px; }
+  body.den-page .srp-explore__cols { display: none; }
+  /* the runner on one line, its form, going and connections on the next; a flag's note under both */
+  body.den-page .srp-explore__row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas: "cloth who price" "cloth stats stats";
+    gap: 8px 10px;
+    padding: 11px 12px;
+  }
+  body.den-page .srp-explore__cloth { grid-area: cloth; align-self: start; width: 36px; height: 36px; }
+  body.den-page .srp-explore__row .srp-silk { width: 36px; height: 36px; }
+  body.den-page .srp-explore__who { grid-area: who; }
+  /* the odds on top, the move and the old price under them: a narrow column, so the name keeps the room */
+  body.den-page .srp-explore__price { grid-area: price; align-self: start; max-width: 92px; }
+  body.den-page .srp-explore__price::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+  body.den-page .srp-explore__price > .srp-move { order: 2; }
+  body.den-page .srp-explore__price > .srp-explore__was { order: 3; flex-basis: auto; }
+  body.den-page .srp-explore__stats { grid-area: stats; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+  body.den-page .srp-explore__stats > .srp-goingfit { flex: 1 1 72px; max-width: 136px; }
+  body.den-page .srp-explore__stats > .srp-heat { margin-left: auto; }
+  body.den-page .srp-explore__note { grid-column: 1 / -1; }
+  body.den-page .srp :is(a, b).srp-explore__horse { font-size: 14.5px; }
+  body.den-page .srp :is(a, b).srp-explore__horse.is-word { font-size: min(14.5px, 100cqw / (var(--len) * 0.58)); }
+
+  /* Today's headlines */
+  body.den-page .srp-mast { margin: 0 16px; padding: 18px 0 12px; }
+  body.den-page .srp :is(h3, p).srp-mast__title { font-size: 32px; }
+  body.den-page .srp-lead { margin: 0 16px; padding: 16px 0; }
+  body.den-page .srp :is(h4, p).srp-lead__head { font-size: 25px; }
+  body.den-page .srp-lead__dek { font-size: 14.5px; }
+  body.den-page .srp-stories { grid-template-columns: 1fr; margin: 0 16px; }
+  body.den-page .srp-story:nth-child(odd),
+  body.den-page .srp-story:nth-child(even) { padding: 14px 0; border-right: 0; }
+
+  /* Pack Agreement */
+  body.den-page .srp-meetpts { padding: 14px 16px 16px; }
+  body.den-page .srp-meetpt { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "horse count" "sigs sigs"; gap: 12px; padding: 12px; }
+  body.den-page .srp-meetpt__horse { grid-area: horse; }
+  body.den-page .srp-meetpt__count { grid-area: count; width: 56px; height: 56px; }
+  body.den-page .srp-meetpt__lines { display: none; }
+  body.den-page .srp-meetpt__sigs { grid-area: sigs; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+  body.den-page .srp-meetpt__sigs::before { content: "Pointing at it"; margin-right: 2px; color: var(--sr-ink-3); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+  body.den-page .srp-meetpt__sig { height: 30px; margin: 0; padding: 0 12px; }
+}
+@media (max-width: 420px) {
+  body.den-page .srp-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.den-page .srp :is(h3, p).srp-poster__title { font-size: 27px; }
+  body.den-page .srp-stat__k { letter-spacing: 0.08em; }
+  body.den-page .srp-sig__total b { font-size: 34px; }
+  body.den-page .srp :is(h3, p).srp-mast__title { font-size: 29px; }
+  body.den-page .srp .srp-ticket { grid-template-columns: 66px minmax(0, 1fr) auto; }
+  body.den-page .srp .srp-ticket::before,
+  body.den-page .srp .srp-ticket::after { left: 59px; }
+  body.den-page .srp-ticket__go > span:first-child { display: none; }
+}
+/* phones under 360px: Pick Winner's three figures a little smaller and closer, still one line each */
+@media (max-width: 359px) {
+  body.den-page .srp-facts__item { padding: 9px 8px; }
+  body.den-page .srp-facts dt { letter-spacing: 0.1em; }
+  body.den-page .srp-facts dd { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.den-page .srp--in,
+  body.den-page .srp--in :is(.srp-bar, .srp-tally__bar, .srp-stat__bar)::before,
+  body.den-page .srp--in .srp-ring__bar,
+  body.den-page .srp-runner.is-flash,
+  body.den-page .srp-kind.is-flash,
+  body.den-page .is-swap,
+  body.den-page :is(.srp-status--live .srp-status__dot, .srp-next__dot, .srp-day__dot.is-next, .srp-res__dot, .srp-meetpt__status i) { animation: none; }
+  body.den-page .srp :is(.srp-runner, .srp-slot, .srp-next, .srp-tab, .srp-ghost, .srp-gold, .srp-parade__item, .srp-order__row, .srp-more, .srp-then__link, .srp-shock, .srp-win, .srp-jump__btn, .srp-seg__btn, .srp-poster__link, .srp-chev, .srp-day__lane, .srp-steam__row, .srp-mkt__row, .srp-spectrum__band, .srp-trace__runner, .srp-trace__line, .srp-trace__end, .srp-letter__link, .srp-ticket, .srp-flag) { transition: none; }
+}

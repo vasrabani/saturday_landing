@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { openDen } from './support/den.js';
 import { openLanding } from './support/landing.js';
 import { openIndex } from './support/llama.js';
 import { openMeeting } from './support/meeting.js';
@@ -75,6 +76,8 @@ const PAGES = [
   { file: 'paddock/c/thurles-2026-12-03-1130/index.html', open: (page) => openChannel(page, { rest: true }) },
   // The same signed in, as a made-up member: the message box and Your tip.
   { file: 'paddock/c/thurles-2026-12-03-1130/member/index.html', open: (page) => openChannelMember(page, { rest: true }) },
+  // The DEN (LLaMa Chat) in its premium dress: LLaMa's welcome, at rest.
+  { file: 'den/index.html', open: (page) => openDen(page, { rest: true }) },
 ];
 
 // Ratchet: a rule not on the known list fails the run, and a known rule

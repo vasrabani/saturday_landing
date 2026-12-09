@@ -58,7 +58,7 @@ export default defineConfig({
   projects: [
     ...VIEWPORTS.map((viewport) => ({
       name: `features-${viewport.name}`,
-      testMatch: /(features|a11y|trail|meeting|llama|fox|races|enclosure|news|race-result|fox-trail-promo|fox-challenge|parade-ring|tipping-ring|racing-rail)\.spec\.js/,
+      testMatch: /(features|a11y|trail|meeting|llama|fox|races|enclosure|news|race-result|fox-trail-promo|fox-challenge|parade-ring|tipping-ring|racing-rail|den)\.spec\.js/,
       use: chromeAt(viewport),
     })),
     ...VIEWPORTS.map((viewport) => ({
