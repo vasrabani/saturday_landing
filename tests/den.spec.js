@@ -256,3 +256,248 @@ test.describe('The DEN, premium', () => {
     expect(await sideways(page)).toBeLessThanOrEqual(0);
   });
 });
+
+// What the recording never caught: the visitor's afternoon is all it holds.
+// These tests change the server's answer (or the page) as the Django
+// templates would print it for a signed-in Cub, an empty day, the evening.
+test.describe('The DEN, premium, beyond the recording', () => {
+  test('a Cub’s Race Explorer: each runner opens in depth, as den.js asks for it', async ({ page }) => {
+    await answerAs(page, (body) => body.action === 'race_explorer_race', cubsField);
+    await openDen(page, { rest: true });
+    await ask(page, 'race_explorer');
+    const before = await answers(page).count();
+    await page.locator('.srp--rx [data-race-id="8380"]').first().dispatchEvent('click');
+    await settled(page, before);
+    const field = answers(page).last().locator('.srp--rxr');
+    const runner = field.getByRole('button', { name: 'Open Kaiser Ball in depth' });
+    await expect(runner).toHaveText('Kaiser Ball');
+    await expect(runner).toHaveAttribute('data-race-action', 'race_explorer_runner');
+    await expect(field.locator('a.srp-explore__horse')).toHaveCount(0);
+    const runnerId = await runner.getAttribute('data-runner-id');
+    const asked = page.waitForRequest((r) => r.url().endsWith('/den/api/quick/') && r.postDataJSON().action === 'race_explorer_runner');
+    await runner.click();
+    const { action_args: args } = (await asked).postDataJSON();
+    expect(String(args.race_id)).toBe('8380');
+    expect(String(args.runner_id)).toBe(runnerId);
+  });
+
+  test('Top Rated leads with the day’s lead and its article, whichever tab is open', async ({ page }) => {
+    await answerAs(page, (body) => body.action === 'top_rated', withLead);
+    await openDen(page, { rest: true });
+    const card = (await ask(page, 'top_rated')).locator('.srp--tr');
+    await expect(card.locator('.srp-poster__kicker')).toContainText('Lead signal');
+    await expect(card.locator('.srp-poster__title').first()).toHaveText('Lead Horse');
+    await card.getByRole('tab').last().click();
+    await expect(card.locator('.srp-poster__title').first()).toHaveText('Lead Horse');
+    await expect(card.getByRole('link', { name: /Read Sly Man.s Top Rated Today/ })).toHaveAttribute('href', '/news/top-rated-today/');
+  });
+
+  test('a card with nothing in it today says why, as the server sent it', async ({ page }) => {
+    await answerAs(page, (body) => body.action === 'top_rated', () => NOTHING_RATED);
+    await answerAs(page, (body) => body.action === 'pick_winner_picker', () => NOTHING_PICKED);
+    await openDen(page, { rest: true });
+    const rated = await ask(page, 'top_rated');
+    await expect(rated.locator('.srp')).toHaveCount(0);
+    await expect(rated).toContainText('Nothing rated yet today');
+    const picked = await ask(page, 'pick_winner_picker');
+    await expect(picked.locator('.srp')).toHaveCount(0);
+    await expect(picked).toContainText('Nothing published today');
+  });
+
+  test('a Pick Winner card kept as sent stays readable on a phone set to dark', async ({ page }) => {
+    await answerAs(page, (body) => body.action === 'pick_winner_picker', () => NOTHING_PICKED);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await openDen(page, { rest: true });
+    const card = (await ask(page, 'pick_winner_picker')).locator('.pulse.pw');
+    const low = await card.evaluate(lowContrast);
+    expect(low).toEqual([]);
+  });
+
+  test('after the last race the day bar says racing is done, and can be read', async ({ page }) => {
+    await page.route('**/den/', async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(/<a class="den-day__next"[\s\S]*?<\/a>/, RACING_DONE);
+      await route.fulfill({ response, body: html });
+    });
+    await openDen(page, { rest: true });
+    const done = page.locator('.den-day__done');
+    await expect(done).toContainText('Racing is done');
+    expect(await done.evaluate(lowContrast)).toEqual([]);
+  });
+
+  test('a Cub’s own words stay as LLaMa wrote them, even when they read like a house card', async ({ page }) => {
+    await openDen(page, { rest: true });
+    // a turn as den.js draws an answer to a typed question, after one that asked something else
+    const dressed = await page.evaluate(async () => {
+      const thread = document.getElementById('denThread');
+      const turn = (role, html) => {
+        const a = document.createElement('article');
+        a.className = `den__turn den__turn--${role}`;
+        const body = document.createElement('div');
+        body.className = 'den__turn-body';
+        body.innerHTML = html;
+        a.append(body);
+        thread.append(a);
+        return a;
+      };
+      turn('user', 'What are the headlines on the gallops?');
+      const answer = turn('assistant', '<p><strong>Gallops headlines</strong></p><ul><li><strong>One</strong> two</li></ul>');
+      await new Promise((r) => setTimeout(r, 50));
+      return answer.querySelector('.srp') !== null;
+    });
+    expect(dressed).toBe(false);
+  });
+});
+
+test.describe('The DEN, premium, kept in shape', () => {
+  test('New chat brings back LLaMa’s welcome with Start My Day, and it still answers', async ({ page }) => {
+    await openDen(page, { rest: true });
+    await ask(page, 'bet_of_day');
+    await page.locator('[data-den-new]').first().dispatchEvent('click');
+    const start = page.locator('.den__welcome .sr-hero-cta');
+    await expect(start).toHaveCount(1);
+    await expect(page.locator('.den__welcome .den__hero-img')).toHaveCount(1);
+    const before = await answers(page).count();
+    await start.dispatchEvent('click');
+    await settled(page, before);
+    await expect(answers(page).last()).toContainText('Good morning, Cub.');
+  });
+
+  test('a quiet week’s Big Race names no Saturday it has no race for', async ({ page }) => {
+    await openDen(page, { rest: true });
+    const card = (await ask(page, 'big_race')).locator('.srp--big');
+    await expect(card.locator('.srp-poster__bar .srp__count')).toHaveCount(0);
+    await expect(card).not.toContainText(/in \d+ days|tomorrow/);
+  });
+
+  test('a meeting’s races the server left off its row are counted, not lost', async ({ page }) => {
+    await answerAs(page, (body) => body.action === 'race_explorer', (html) => html.replace(/(<span class="meet__course">[^<]*<\/span>)/, '$1<span class="meet__overflow">+3</span>'));
+    await openDen(page, { rest: true });
+    const card = (await ask(page, 'race_explorer')).locator('.srp--rx');
+    await expect(card.locator('.srp-meet__count').first()).toContainText('(3 not listed)');
+  });
+
+  test('a runner with no picture of its silks wears the colours the server paints', async ({ page }) => {
+    await answerAs(page, (body) => body.action === 'race_explorer_race', (html) => html.replace(/<img class="rx__silk rx__silk--img"[^>]*>/,
+      '<span class="rx__silk" style="--silk: #1f4fa8; --silk2: #f5c400;" aria-hidden="true"></span>'));
+    await openDen(page, { rest: true });
+    await ask(page, 'race_explorer');
+    const before = await answers(page).count();
+    await page.locator('.srp--rx [data-race-id="8380"]').first().dispatchEvent('click');
+    await settled(page, before);
+    const swatch = answers(page).last().locator('.srp-silk--swatch');
+    await expect(swatch).toHaveCount(1);
+    expect(await swatch.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/rgb\(31, 79, 168\)/);
+  });
+
+  // A template change the layer was not told of: each card's own name (its horse, its title)
+  // moved to a class the layer does not read. The card stays as sent and is reported, once.
+  const MOVED = {
+    bet_of_day: ['den-bod__horse', 'den-bod__runner'],
+    horses_to_watch: ['den-htw__horse', 'den-htw__runner'],
+    lay_of_day: ['den-lod__horse', 'den-lod__runner'],
+    todays_card: ['meet__row', 'meet__line'],
+    market_pulse: ['pulse__row', 'pulse__line'],
+  };
+  test('a card the layer can no longer read stays as sent, and is reported once, naming it', async ({ page }) => {
+    const reports = [];
+    page.on('request', (r) => {
+      if (r.url().endsWith('/den/api/event/') && r.postDataJSON()?.type === 'premium.kept') reports.push(r.postDataJSON().payload.card);
+    });
+    for (const [action, [from, to]] of Object.entries(MOVED)) {
+      await answerAs(page, (body) => body.action === action, (html) => html.split(from).join(to));
+    }
+    await answerAs(page, (body) => body.action === 'top_rated', () => NOTHING_RATED);
+    await openDen(page, { rest: true });
+    for (const action of Object.keys(MOVED)) {
+      const answer = await ask(page, action);
+      await expect(answer.locator('.srp'), `${action} was rebuilt from a card it could not read`).toHaveCount(0);
+      await expect(answer.locator('.srp-kept'), action).toHaveCount(1);
+    }
+    await ask(page, 'bet_of_day');
+    // an empty card is the server's own on purpose, and is not reported
+    await ask(page, 'top_rated');
+    await expect.poll(() => reports.slice().sort()).toEqual(Object.keys(MOVED).sort());
+  });
+});
+
+// Answer a quick command with the recording, changed by `change` (its card's HTML in, out).
+async function answerAs(page, matches, change) {
+  await page.route('**/den/api/quick/', async (route) => {
+    if (!matches(route.request().postDataJSON() || {})) return route.fallback();
+    const response = await route.fetch();
+    const json = await response.json();
+    json.reply_html = change(json.reply_html);
+    return route.fulfill({ response, json });
+  });
+}
+
+// _race_explorer_field.html for a Cub (d.can_deep): each row is den.js's button into the runner.
+const cubsField = (html) => html.replace(/<a class="rx__row rx__row--locked"[^>]*>([\s\S]*?)<\/a>/g, (row, inner, at) => {
+  const horse = /<span class="rx__horse"><span class="rx__num">\d+<\/span>\s*([^<]+)/.exec(inner)[1].trim();
+  return `<button type="button" class="rx__row" role="row" data-race-id="8380" data-runner-id="${90000 + at}" `
+    + `data-race-action="race_explorer_runner" data-race-verb="Explore" data-race-label="${horse}" aria-label="Open ${horse} in depth">${inner}</button>`;
+});
+
+// _top_rated_lead_card.html with its lead and its article link.
+const withLead = (html) => html
+  .replace(/(<\/header>)/, `$1
+    <div class="den-tr__lead"><div class="den-tr__rail den-tr__rail--lead"></div>
+      <div class="den-tr__lead-body">
+        <p class="den-tr__lead-eyebrow">Lead signal &middot; <span class="den-tr__lead-value">SR 161</span></p>
+        <h2 class="den-tr__horse">Lead Horse</h2>
+        <p class="den-tr__meta">16:30 Wolverhampton &middot; The Lead Handicap</p>
+        <p class="den-tr__sources">Saturday Rating &middot; Official Rating</p>
+      </div>
+      <div class="den-tr__price"><span class="den-tr__price-lbl">Best price</span><span class="den-tr__price-val">7/2</span>
+        <span class="den-tr__result den-tr__result--pending">Awaiting result</span></div>
+    </div>`)
+  .replace(/<\/section>\s*$/, `<a class="den-tr__cta" href="/news/top-rated-today/">Read Sly Man's Top Rated Today <span class="den-tr__cta-arrow">&rarr;</span></a></section>`);
+
+const NOTHING_RATED = `<section class="den-tr"><header class="den-tr__hdr"><span class="den-tr__eyebrow">Top Rated &middot; Mon 7 Dec</span>
+  <span class="den-tr__brand">Sly Man</span></header><div class="den-tr__empty"><h2 class="den-tr__title">Nothing rated yet today</h2>
+  <p>Either the card's thin or the ratings haven't published yet.</p></div></section>`;
+
+// _pick_winner_picker_card.html on a day with nothing published yet.
+const NOTHING_PICKED = `<div class="pulse pw pw--picker meet" data-den-embed="pick_winner_picker"><header class="pw__header pw__header--picker">
+  <div class="pw__head-main"><div class="pw__eyebrow"><span class="pw__eyebrow-mark" aria-hidden="true"></span>Pick Winner</div>
+  <h2 class="pw__title">Nothing published today</h2></div></header>
+  <div class="pulse__empty">Pick Winner publishes each morning once the day's cards confirm. Try again after morning declarations.</div></div>`;
+
+// chat.html's day bar once the day's racing is over.
+const RACING_DONE = `<span class="den-day__done"><span class="den-day__lbl">Today</span><span class="den-day__race">Racing is done</span>
+  <span class="den-day__meta">30 races run &middot; favourites 9/30</span></span>`;
+
+// Text in `root` that falls under AA against what is behind it (4.5:1; 3:1 from 24px, or 18.66px bold).
+function lowContrast(root) {
+  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => {
+    const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const behind = (el) => {
+    for (let n = el; n; n = n.parentElement) {
+      const style = getComputedStyle(n);
+      // a painted surface: its gradient's lightest stop (the worst case for light text)
+      const stops = [...style.backgroundImage.matchAll(/rgba?\([^)]*\)/g)].map((m) => rgb(m[0])).filter((c) => (c[3] ?? 1) > 0.5);
+      if (/gradient/.test(style.backgroundImage) && stops.length) return stops.reduce((x, y) => (lum(y) > lum(x) ? y : x)).slice(0, 3);
+      const [r, g, b, a = 1] = rgb(style.backgroundColor);
+      if (a > 0.5) return [r, g, b];
+    }
+    return [255, 255, 255];
+  };
+  const low = [];
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const el = node.parentElement;
+    if (!node.textContent.trim() || !el.getClientRects().length) continue;
+    const style = getComputedStyle(el);
+    if (style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
+    const [a, b] = [lum(rgb(style.color)), lum(behind(el))];
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const size = parseFloat(style.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5)) low.push(`${node.textContent.trim().slice(0, 30)}: ${ratio.toFixed(2)}`);
+  }
+  return low;
+}

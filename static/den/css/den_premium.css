@@ -122,8 +122,6 @@ body.den-page {
   --den-pos: #1E8449;
   --den-neg: #B03A2E;
   --den-rail-lead: #1E8449;
-  color-scheme: light;
-  background: var(--sr-paper);
 }
 
 /* The answer cards keep their own names (--pulse-*): the paper, white and gold. */
@@ -144,6 +142,23 @@ body.den-page .pulse {
   --pulse-out-tint: #F8E6DC;
   --pulse-fox-tint: #F6E7D3;
   --pulse-fox-ink: #7A4F14;
+}
+/* Pick Winner's own tokens (--pw-*, --conf-*) held at market_pulse.css's light
+   values: its dark set would put pale gold and green on these white cards. Its gold is the
+   darker gold ink, so the gold chips' white words (5.4:1) and a placed result's gold words
+   read on white; market_pulse.css's #a97c2a was 3.7:1. */
+body.den-page .pulse.pw {
+  --pw-gold: var(--sr-gold-ink);
+  --pw-gold-strong: #7d5a1e;
+  --pw-gold-tint: #f0e4c8;
+  --conf-low: #8a8a7a;
+  --conf-mid: #78725e;
+  --conf-high: #2d7040;
+  --conf-max: #8b3a1d;
+  --conf-track: #e5dcc7;
+  --pw-won: #2d7040;
+  --pw-placed: var(--sr-gold-ink);
+  --pw-lost: #8a4030;
 }
 
 /* 2 ── one cloth for every card ──────────────────────────────────────── */
@@ -188,24 +203,24 @@ body.den-page .pulse__eyebrow {
 }
 body.den-page .pulse__eyebrow-dot { background: var(--sr-gold); }
 /* The cards' figures in the site's own type, every digit the same width
-   (they were set in a typewriter face), and nothing in italics: what was
-   italic is said upright, quieter or in gold. */
+   (they were set in a typewriter face), and the cards' italics said
+   upright, quieter or in gold (LLaMa's own emphasis keeps its italic). */
 body.den-page :is(.den-day__val, .den-hr-sum__stat-val, .den-tr__chip, .lr__form, .meet__slot, .nx__clock-val,
   .pulse__alert-time, .pulse__freshness, .pulse__kind-count, .pulse__kind-row-meet, .pulse__legend-num,
-  .pulse__legend-price, .pulse__row-price, .pulse__spark-empty, .pulse__tally, .pw__alt-conf-value, .pw__alt-price,
-  .pw__dial-value sub, .pw__pick-price, .pw__record-headline, .pw__stat) {
+  .pulse__legend-price, .pulse__row-price, .pulse__spark-empty, .pulse__tally, .pw__stat) {
   font-family: var(--sr-sans);
   font-variant-numeric: tabular-nums;
 }
 body.den-page :is(.big__subtitle, .den-bod__field-label em, .den-bod__result--abandoned, .den-bod__result--void,
   .den-hr-sum__foot, .den-hr-sum__quiet-note, .den-htw__group-sub, .den-lod__field-label em, .den-lod__result--pending,
   .den-lod__result--void, .den-sidebar__tagline, .den-tr__foot, .den-tr__group-sub, .den-tr__sources, .den__status,
-  .den__turn-body em, .den__turn-body i, .den__turn--pending .den__turn-body, .den__turn-note, .pulse__alert-name,
+  .den__turn--pending .den__turn-body, .den__turn-note, .pulse__alert-name,
   .pulse__empty, .pulse__kind-overflow, .pulse__kind-row-horse--race, .pulse__kind-sub, .pulse__section-sub,
-  .pw__alt-conn, .pw__paid-hint, .pw__pick-conn, .pw__verdict--unplaced) {
+  .pw__paid-hint, .pw__verdict--unplaced) {
   font-style: normal;
 }
-body.den-page .den__turn-body :is(p, li) > em { font-weight: 600; color: var(--sr-gold-ink); }
+/* LLaMa's own emphasis stays italic; a paragraph's or item's own em is said in gold instead */
+body.den-page .den__turn-body :is(p, li) > em { font-style: normal; font-weight: 600; color: var(--sr-gold-ink); }
 
 /* the cards' buttons: gold to go somewhere, paper for a second choice */
 body.den-page .pulse__chip {
@@ -227,6 +242,7 @@ body.den-page .pulse__chip--ghost:hover { box-shadow: inset 0 0 0 1px var(--sr-g
 
 /* 3 ── the room: paper, under the site's bar ───────────────────────── */
 body.den-page .den {
+  color-scheme: light;
   font-family: var(--sr-sans);
   background: var(--sr-paper);
   color: var(--sr-ink);
@@ -487,7 +503,7 @@ body.den-page .den__tier {
 
 /* 6 ── the next off: a race-day ticket in the night ────────────────── */
 body.den-page .den-day { width: 100%; max-width: var(--sr-column); margin: 0 auto 4px; background: none; border: 0; }
-body.den-page .den-day__next {
+body.den-page :is(.den-day__next, .den-day__done) {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -534,6 +550,19 @@ body.den-page .den-day__go {
   color: var(--sr-gold-hi);
   box-shadow: inset 0 0 0 1px rgb(212 175 55 / 30%);
 }
+/* "Inside five minutes": the clock turns amber and glows, read at once on the night */
+body.den-page .den-day__val.nx__clock-val--imminent { color: #FFA94D; text-shadow: 0 0 14px rgb(255 169 77 / 45%); }
+/* Racing done: the same ticket in the night, not a link (no arrow, no lift); "Today" on the clock's chip */
+body.den-page .den-day__done { padding-right: 18px; transition: none; }
+body.den-page .den-day__done .den-day__lbl {
+  flex: none;
+  padding: 7px 12px 6px;
+  border-radius: 999px;
+  background: rgb(212 175 55 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 24%);
+}
+body.den-page .den-day__done .den-day__race { flex: 0 1 auto; min-width: 0; }
+body.den-page .den-day__done .den-day__meta { flex: 1 1 auto; min-width: 0; }
 
 /* 7 ── the conversation: one column down the middle ────────────────── */
 body.den-page .den__thread { gap: 26px; padding: 22px max(4px, calc((100% - var(--sr-column)) / 2)) 22px; }
@@ -834,7 +863,7 @@ body.den-page .den__composer-inner {
   transition: border-color 0.18s, box-shadow 0.18s;
 }
 body.den-page .den__composer-inner:focus-within {
-  border-color: var(--sr-gold);
+  border-color: var(--sr-gold-ink);
   box-shadow: 0 1px 2px rgb(17 21 31 / 6%), 0 18px 40px -24px rgb(17 21 31 / 40%), 0 0 0 4px rgb(212 175 55 / 16%);
 }
 body.den-page .den__input { color: var(--sr-ink); font-family: var(--sr-sans); font-size: 15.5px; }
@@ -894,7 +923,9 @@ body.den-page .den__palette-row[aria-selected="true"] { background: var(--sr-gol
     font-family: var(--sr-sans);
     font-weight: 700;
   }
-  body.den-page .den-day__next { gap: 10px; padding: 6px 8px 6px 6px; }
+  body.den-page :is(.den-day__next, .den-day__done) { gap: 10px; padding: 6px 8px 6px 6px; }
+  body.den-page .den-day__done { padding-right: 14px; }
+  body.den-page .den-day__done .den-day__lbl { padding: 6px 11px 5px; }
   body.den-page .den-day__clock { padding: 5px 11px 5px 10px; gap: 7px; }
   body.den-page .den-day__val { font-size: 15px; }
   body.den-page .den-day__race { font-size: 13.5px; }
@@ -919,7 +950,7 @@ body.den-page .den__palette-row[aria-selected="true"] { background: var(--sr-gol
   body.den-page .den__composer { padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
   body.den-page .den__composer-inner { border-radius: 22px; }
   /* the features' sheet waits below the screen: its shadow only when it is up */
-  body.den-page .den-sidebar { box-shadow: none; }
+  body.den-page .den-sidebar { box-shadow: none; padding-bottom: max(22px, env(safe-area-inset-bottom)); border-right: 0; }
   body.den-page .den.is-sidebar-open .den-sidebar { box-shadow: 0 -18px 50px -18px rgb(17 21 31 / 40%); }
 }
 /* A phone: LLaMa is already in the head of the room, so the card is the words alone
@@ -944,7 +975,8 @@ body.den-page .den-day__clock:has(.nx__clock-val--gone) .den-day__lbl { display:
   body.den-page .den__header { padding: 10px 0 6px; transition: padding 0.28s var(--sr-ease); }
   body.den-page .den__avatar { width: 32px; height: 32px; transition: width 0.28s var(--sr-ease), height 0.28s var(--sr-ease); }
   body.den-page .den__title { font-size: 19px; transition: font-size 0.28s var(--sr-ease); }
-  body.den-page .den__eyebrow { max-height: 16px; overflow: hidden; transition: max-height 0.28s var(--sr-ease), opacity 0.2s; }
+  body.den-page :is(.den__brand, .den__title-wrap) { min-width: 0; }
+  body.den-page .den__eyebrow { max-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: max-height 0.28s var(--sr-ease), opacity 0.2s; }
   body.den-page .den-day__meta { display: none; }
   body.den-page .den-day__where { min-width: 0; }
   body.den-page .den-day__race { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1017,7 +1049,9 @@ body.den-page .srp :where(ol, ul) { list-style: none; }
 body.den-page .srp li { line-height: inherit; }
 body.den-page .srp a { border-bottom: 0; }
 body.den-page .srp [hidden] { display: none !important; }
-body.den-page .srp :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--sr-gold); outline-offset: 2px; }
+body.den-page .srp :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--sr-gold-ink); outline-offset: 2px; }
+/* in the night of the head, the ring stays gold */
+body.den-page .srp-poster :is(a, button, [tabindex]):focus-visible { outline-color: var(--sr-gold); }
 body.den-page .srp-vh {
   position: absolute;
   width: 1px; height: 1px;
@@ -1665,6 +1699,13 @@ body.den-page .srp-leader .srp-pips { gap: 5px; margin: 0; }
 body.den-page .srp-leader .srp-pips i { width: 12px; height: 12px; background: #4FC3C9; box-shadow: 0 0 0 3px rgb(79 195 201 / 18%); }
 body.den-page .srp-leader .srp-metric--move { padding: 8px 10px; background: rgb(232 120 98 / 16%); box-shadow: inset 0 0 0 1px rgb(232 120 98 / 42%); }
 body.den-page .srp-leader .srp-metric--move small { color: #F7CDC3; font-size: 13px; }
+/* Top Rated's lead (the horse the most systems agree on): where its rating comes from, its
+   systems, and its best price and result on the right, as the tabs' No. 1 has its figure */
+body.den-page .srp-tr__sources { margin: 8px 0 0; color: var(--sr-cream-2); font-size: 13px; }
+body.den-page .srp-tr__chips { margin-top: 10px; }
+body.den-page .srp-tr__best { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+body.den-page .srp-tr__best small { color: var(--sr-cream-2); font: 600 11px/1 var(--sr-cond); letter-spacing: 0.14em; text-transform: uppercase; }
+body.den-page .srp-tr__best .srp-odds { font-size: 22px; }
 body.den-page .is-swap { animation: srp-swap 0.5s var(--sr-ease) both; }
 @keyframes srp-swap { from { opacity: 0; transform: translateY(6px); } }
 body.den-page .srp-tabs {
@@ -1703,7 +1744,7 @@ body.den-page .srp-tab--consensus { --dot: #4FC3C9; }
 body.den-page .srp-tab--steamer { --dot: #F08A73; }
 body.den-page .srp-tab[aria-selected="true"] .srp-tab__dot { background: var(--sr-ink); }
 body.den-page .srp-tr__panel { padding: 16px 22px 18px; }
-body.den-page .srp-tr__panel:focus-visible { outline: 2px solid var(--sr-gold); outline-offset: -4px; border-radius: 14px; }
+body.den-page .srp-tr__panel:focus-visible { outline: 2px solid var(--sr-gold-ink); outline-offset: -4px; border-radius: 14px; }
 body.den-page .srp-tr__panel > .srp-sub { margin-bottom: 10px; }
 body.den-page .srp-board { display: grid; gap: 10px; }
 body.den-page .srp-board__row {
@@ -2749,6 +2790,8 @@ body.den-page .srp-explore__row {
   box-shadow: inset 0 0 0 1px var(--sr-rule);
 }
 body.den-page .srp-explore__row.is-fav { background: linear-gradient(90deg, var(--sr-gold-wash), var(--sr-card) 55%); box-shadow: inset 0 0 0 1px var(--sr-gold-line); }
+/* no picture of the silks: the two colours the server paints, split as a jacket's seam */
+body.den-page .srp .srp-silk--swatch { background: linear-gradient(135deg, var(--silk) 0 52%, var(--silk2) 52% 100%) content-box, linear-gradient(180deg, #FFFFFF, var(--sr-paper)); }
 body.den-page .srp-explore__row .srp-silk { width: 40px; height: 40px; padding: 3px; border-radius: 10px; }
 body.den-page .srp-explore__cloth { position: relative; display: block; width: 40px; height: 40px; }
 body.den-page .srp-explore__cloth > .srp-explore__num { position: absolute; right: -7px; bottom: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 4px 4px 7px 7px; font-size: 11px; box-shadow: 0 0 0 2px var(--sr-card); }
@@ -2830,7 +2873,7 @@ body.den-page .srp-stories { display: grid; grid-template-columns: repeat(2, min
 body.den-page .srp-story { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--sr-rule); }
 body.den-page .srp-story:nth-child(odd) { padding-right: 20px; border-right: 1px solid var(--sr-rule); }
 body.den-page .srp-story:nth-child(even) { padding-left: 20px; }
-body.den-page .srp-story__n { color: var(--sr-gold); font: 800 24px/1 var(--sr-display); font-variant-numeric: tabular-nums; }
+body.den-page .srp-story__n { color: var(--sr-gold-ink); font: 800 24px/1 var(--sr-display); font-variant-numeric: tabular-nums; }
 body.den-page .srp-story__words { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 body.den-page .srp :is(h3, p).srp-story__head { color: var(--sr-ink); font: 700 17px/1.25 var(--sr-display); text-wrap: balance; }
 body.den-page .srp-story__dek { display: -webkit-box; overflow: hidden; color: var(--sr-ink-2); font-size: 13.5px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
@@ -2861,7 +2904,7 @@ body.den-page .srp-meetpt__sigs { display: flex; flex-direction: column; align-i
 body.den-page .srp-meetpt__sig {
   display: flex;
   align-items: center;
-  height: 32px;
+  min-height: 32px;
   margin: 4px 0;
   padding: 0 13px;
   border-radius: 999px;
@@ -3216,5 +3259,15 @@ body.den-page .srp-meetpt__count small { margin-top: 2px; color: var(--sr-cream-
   body.den-page .srp-kind.is-flash,
   body.den-page .is-swap,
   body.den-page :is(.srp-status--live .srp-status__dot, .srp-next__dot, .srp-day__dot.is-next, .srp-res__dot, .srp-meetpt__status i) { animation: none; }
+  /* the rebuilt cards' entrances: each element's own style is its finished state
+     (lines drawn, bars full, figures in place), so they simply arrive */
+  body.den-page .srp--in .srp-poster::after,
+  body.den-page .srp--in .srp-steam__bar::before,
+  body.den-page .srp--in :is(.srp-spark__line, .srp-spark__area, .srp-spark__dot),
+  body.den-page .srp--in .srp-spectrum__band,
+  body.den-page .srp--in :is(.srp-trace__chart, .srp-trace__end),
+  body.den-page .srp--in .srp-form__fig,
+  body.den-page .srp--in .srp-goingfit__bar::before,
+  body.den-page .srp--in .srp-meetpt__lines path { animation: none; }
   body.den-page .srp :is(.srp-runner, .srp-slot, .srp-next, .srp-tab, .srp-ghost, .srp-gold, .srp-parade__item, .srp-order__row, .srp-more, .srp-then__link, .srp-shock, .srp-win, .srp-jump__btn, .srp-seg__btn, .srp-poster__link, .srp-chev, .srp-day__lane, .srp-steam__row, .srp-mkt__row, .srp-spectrum__band, .srp-trace__runner, .srp-trace__line, .srp-trace__end, .srp-letter__link, .srp-ticket, .srp-flag) { transition: none; }
 }

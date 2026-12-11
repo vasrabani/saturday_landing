@@ -31,6 +31,12 @@
   };
   const textOf = (root, sel) => clean(((root && root.querySelector(sel)) || {}).textContent);
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // what a card cannot be drawn without: missing, the build stops and the server's card stays
+  // (and is reported), rather than a card going out with a blank where its horse should be
+  const need = (value, what) => {
+    if (!value || (typeof value.length === 'number' && !value.length)) throw new Error(`no ${what}`);
+    return value;
+  };
 
   /* 0. The sidebar's marks: each feature's emoji gives way to the cards' own line drawing,
         named here for den_premium.css to draw (a free command by its action, a members'
@@ -63,6 +69,21 @@
     if (sub) words.append(make('span', 'sr-hero-cta__sub', sub));
     cta.append(mark, words);
     heroCopy.append(cta);
+  }());
+
+  /* 1b. New chat: den.js empties the thread and writes a plain welcome of its own; the page's
+         welcome (LLaMa's portrait, Start My Day, the starters) comes back in its place. Every
+         button in it is answered by den.js's own delegated handlers, so a copy serves. */
+  (function welcomeAgain() {
+    const welcome = thread && thread.querySelector('.den__welcome');
+    if (!welcome) return;
+    const kept = welcome.cloneNode(true);
+    // den.js's handler is on the same element and was added first, so this runs after it
+    app.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-den-new]')) return;
+      const plain = thread.querySelector('.den__welcome');
+      if (plain && !plain.querySelector('.sr-hero-cta')) plain.replaceWith(kept.cloneNode(true));
+    });
   }());
 
   /* 2. Quick asks, above the composer. */
@@ -189,13 +210,23 @@
       const to = parseFloat(final);
       const places = (final.split('.')[1] || '').length;
       const start = performance.now();
+      // the thread is a live region: a figure on its way is not read out, only where it lands
+      node.setAttribute('aria-busy', 'true');
+      const land = () => {
+        node.textContent = final;
+        node.removeAttribute('aria-busy');
+      };
       const frame = (now) => {
         const k = Math.min(1, (now - start) / 900);
-        node.textContent = k < 1 ? (to * (1 - ((1 - k) ** 3))).toFixed(places) : final;
-        if (k < 1) window.requestAnimationFrame(frame);
+        if (k < 1) {
+          node.textContent = (to * (1 - ((1 - k) ** 3))).toFixed(places);
+          window.requestAnimationFrame(frame);
+        } else {
+          land();
+        }
       };
       window.requestAnimationFrame(frame);
-      window.setTimeout(() => { node.textContent = final; }, 1400);
+      window.setTimeout(land, 1400);
     });
   }, { threshold: 0.6 }) : null;
   function counter(node) {
@@ -334,8 +365,10 @@
     const actions = make('div', 'srp-actions');
     src.querySelectorAll('.pulse__footer-actions > *').forEach((node) => {
       if (node.matches('[data-pulse-refresh]')) {
-        node.classList.add('srp-ghost');
-        actions.append(node);
+        // copied, not moved, so a card that cannot be rebuilt keeps its own; den.js finds it by its data
+        const btn = node.cloneNode(true);
+        btn.classList.add('srp-ghost');
+        actions.append(btn);
       } else if (node.matches('a')) {
         actions.append(goldLink(node));
       }
@@ -387,6 +420,29 @@
     s.append(svg('circle', { class: 'srp-rosette__eye', cx: 20, cy: 20, r: 9 }));
     return s;
   }
+  // a runner's silks as the card shows them: the server's picture, or, when it has none, the
+  // two colours it paints the swatch in; a quiet blank only when it has neither
+  function silkOf(row, size) {
+    const img = row.querySelector('img.rx__silk');
+    if (img) {
+      const silk = img.cloneNode(false);
+      silk.className = 'srp-silk';
+      silk.width = size;
+      silk.height = size;
+      silk.addEventListener('error', () => silk.replaceWith(hidden(make('span', 'srp-silk srp-silk--none'))), { once: true });
+      return silk;
+    }
+    const painted = row.querySelector('.rx__silk[style]');
+    const colour = painted && painted.style.getPropertyValue('--silk').trim();
+    if (colour && colour !== 'transparent') {
+      const swatch = hidden(make('span', 'srp-silk srp-silk--swatch'));
+      swatch.style.setProperty('--silk', colour);
+      const second = painted.style.getPropertyValue('--silk2').trim();
+      swatch.style.setProperty('--silk2', second && second !== 'transparent' ? second : colour);
+      return swatch;
+    }
+    return hidden(make('span', 'srp-silk srp-silk--none'));
+  }
   // a race's own button, keeping what den.js reads (its data-race-* and its spoken name)
   function raceButton(orig, cls, pw) {
     const b = make('button', `${pw ? 'pw__race ' : ''}${cls}`);
@@ -434,9 +490,14 @@
         going: going ? clean(going.textContent) : '',
         goingKind: modOf(going, 'meet__going') || 'good',
         count: races.filter((r) => r.m === m).length,
+        // the server lists twelve races a meeting at most and says "+2" for the rest
+        more: parseInt(textOf(row, '.meet__overflow').replace(/\D/g, ''), 10) || 0,
       };
     });
   }
+  const unlisted = (meetings) => meetings.reduce((n, mt) => n + mt.more, 0);
+  // a meeting's head: its races, with any the card does not list said, not lost
+  const meetCount = (mt, tail) => `${mt.count + mt.more} race${mt.count + mt.more === 1 ? '' : 's'}${mt.more ? ` (${mt.more} not listed)` : ''}${tail || ''}`;
   const tone = (m) => `srp-tone-${m % 4}`;
   const shortCourse = (course) => course.replace(/\s*\((AW)\)$/i, '');
   function going(meet) {
@@ -464,7 +525,7 @@
     return q;
   }
   function buildBod(src) {
-    const horse = textOf(src, '.den-bod__horse');
+    const horse = need(textOf(src, '.den-bod__horse'), 'horse');
     const { time, course } = timeAndCourse(src.querySelector('.den-bod__meta'));
     const figs = figures(src, '.den-bod__figure', '.den-bod__of');
     const advised = figure(figs, /advised|price/i);
@@ -600,6 +661,8 @@
     const id = `srp-htw-${(uid += 1)}`;
     const groups = [...src.querySelectorAll('.den-htw__group')];
     const total = groups.reduce((n, g) => n + g.querySelectorAll('.den-htw__pick').length, 0);
+    need(total, 'horses');
+    groups.forEach((g) => g.querySelectorAll('.den-htw__pick').forEach((p) => need(textOf(p, '.den-htw__horse'), 'horse name')));
     const eyebrow = textOf(src, '.den-htw__eyebrow');
     const card = make('article', 'srp srp--htw');
     card.setAttribute('aria-label', `${eyebrow}: ${total} horses`);
@@ -668,8 +731,13 @@
     return m;
   }
   function buildTr(src) {
+    // a day with nothing rated yet: the server's card says so, and stays
+    if (src.querySelector('.den-tr__empty')) throw new Kept('nothing rated');
     const id = `srp-tr-${(uid += 1)}`;
     const groups = [...src.querySelectorAll('.den-tr__group')];
+    // the day's lead: the horse the most systems agree on, held in the head whatever tab is open
+    const leadSrc = src.querySelector('.den-tr__lead');
+    if (!groups.length && !leadSrc) throw new Error('no ratings');
     const card = make('article', 'srp srp--tr');
     const eyebrow = textOf(src, '.den-tr__eyebrow');
     card.setAttribute('aria-label', eyebrow);
@@ -718,9 +786,10 @@
       panel.append(board);
       panels.push(panel);
     });
-    header.append(tabs);
+    if (groups.length) header.append(tabs);
     card.append(header, ...panels);
     const lead = (i) => {
+      if (leadSrc) return;
       const g = groups[i];
       const r = g && g.querySelector('.den-tr__row');
       leadK.textContent = `${textOf(g, '.den-tr__group-title')} · No. 1`;
@@ -759,7 +828,26 @@
       e.preventDefault();
       select(to, true);
     });
-    if (groups.length) {
+    if (leadSrc) {
+      leadK.textContent = textOf(leadSrc, '.den-tr__lead-eyebrow') || 'Lead signal';
+      leadName.textContent = textOf(leadSrc, '.den-tr__horse');
+      leadWhere.textContent = textOf(leadSrc, '.den-tr__meta');
+      const sources = textOf(leadSrc, '.den-tr__sources');
+      if (sources) main.append(make('p', 'srp-tr__sources', sources));
+      const chips = [...leadSrc.querySelectorAll('.den-tr__chip')].map((c) => clean(c.textContent)).filter(Boolean);
+      if (chips.length) main.append(tags(chips, 'srp-tr__chips'));
+      const price = textOf(leadSrc, '.den-tr__price-val');
+      if (price) {
+        const best = make('span', 'srp-tr__best');
+        best.append(make('small', '', textOf(leadSrc, '.den-tr__price-lbl') || 'Best price'), odds(price));
+        leadFig.append(best);
+      }
+      const res = leadSrc.querySelector('.den-tr__result');
+      if (res) {
+        const kind = modOf(res, 'den-tr__result');
+        leadFig.append(kind === 'pending' ? status(clean(res.textContent), 'live') : result(clean(res.textContent), kind));
+      }
+    } else if (groups.length) {
       leadK.textContent = `${textOf(groups[0], '.den-tr__group-title')} · No. 1`;
       const r = groups[0].querySelector('.den-tr__row');
       leadName.textContent = textOf(r, '.den-tr__row-horse');
@@ -767,14 +855,25 @@
       if (r) leadFig.append(metric(kinds[0], textOf(r, '.den-tr__row-signals')));
     }
     const note = textOf(src, '.den-tr__foot');
-    if (note) card.append(footer(note));
+    const cta = src.querySelector('.den-tr__cta');
+    if (note || cta) {
+      const foot = footer(note);
+      if (cta) {
+        const actions = make('div', 'srp-actions');
+        const a = goldLink(cta);
+        a.querySelectorAll('.den-tr__cta-arrow').forEach((n) => n.setAttribute('aria-hidden', 'true'));
+        actions.append(a);
+        foot.append(actions);
+      }
+      card.append(foot);
+    }
     return card;
   }
 
   /* Lay of the Day: the favourite to oppose, in claret light. */
   function buildLod(src) {
     const verb = textOf(src, '.den-lod__verb');
-    const horse = clean(textOf(src, '.den-lod__horse').replace(verb, ''));
+    const horse = need(clean(textOf(src, '.den-lod__horse').replace(verb, '')), 'horse');
     const { time, course } = timeAndCourse(src.querySelector('.den-lod__meta'));
     const figs = figures(src, '.den-lod__figure', '.den-lod__of');
     const price = figure(figs, /price/i);
@@ -852,6 +951,7 @@
     return b;
   }
   function buildPicker(src) {
+    need(src.querySelectorAll('.meet__row .meet__slot'), 'races');
     const card = make('article', 'pulse srp srp--pw');
     card.dataset.denEmbed = src.dataset.denEmbed || 'pick_winner_picker';
     const { header, body } = poster('pw', textOf(src, '.pw__eyebrow'), '', null);
@@ -905,8 +1005,9 @@
       const foot = make('footer', 'srp__foot');
       if (key.children.length) foot.append(key);
       if (refresh) {
-        refresh.classList.add('srp-ghost');
-        foot.append(refresh);
+        const btn = refresh.cloneNode(true);
+        btn.classList.add('srp-ghost');
+        foot.append(btn);
       }
       card.append(foot);
     }
@@ -916,6 +1017,7 @@
   /* Pick Winner's answer: the pick and its race in the head, its confidence in a ring,
      the top three or four as a podium. */
   function buildPick(src) {
+    need([...src.querySelectorAll('.pw__sel-row')].filter((r) => !r.classList.contains('pw__sel-cols') && textOf(r, '.pw__sel-horse')), 'selections');
     const card = make('article', 'pulse srp srp--pwr');
     card.dataset.denEmbed = src.dataset.denEmbed || 'pick_winner_pick';
     const raceLink = src.querySelector('.pw__race-link');
@@ -1003,8 +1105,9 @@
     const actions = make('div', 'srp-actions');
     src.querySelectorAll('.pw__footer-actions > *').forEach((node) => {
       if (node.matches('[data-pulse-refresh]')) {
-        node.classList.add('srp-gold');
-        actions.append(node);
+        const btn = node.cloneNode(true);
+        btn.classList.add('srp-gold');
+        actions.append(btn);
       } else {
         const c = node.cloneNode(true);
         c.className = 'srp-ghost';
@@ -1067,7 +1170,8 @@
     const run = races.filter((r) => r.run).length;
     const tally = make('p', 'srp-tally');
     const n = make('b', '', String(run));
-    tally.append(n, document.createTextNode(` of ${races.length} races run · ${meetings.length} meeting${meetings.length === 1 ? '' : 's'}`));
+    const notListed = unlisted(meetings);
+    tally.append(n, document.createTextNode(` of ${races.length} races run · ${meetings.length} meeting${meetings.length === 1 ? '' : 's'}${notListed ? ` · ${notListed} more not listed` : ''}`));
     const bar = hidden(make('span', 'srp-tally__bar'));
     bar.style.setProperty('--w', `${Math.round((run / races.length) * 100)}%`);
     tally.append(bar);
@@ -1159,6 +1263,7 @@
   /* Next Off: the race, the clock (den.js's own, still ticking), Pick Winner's call for it,
      and what runs after it. */
   function buildNext(src) {
+    need(textOf(src, '.pulse__title'), 'race');
     const card = make('article', 'pulse srp srp--nx');
     card.dataset.denEmbed = src.dataset.denEmbed || 'race_countdown';
     const { header, body } = poster('nx', textOf(src, '.pulse__eyebrow'), '', null);
@@ -1179,9 +1284,10 @@
     if (strip.length) main.append(tags(strip));
     const clockVal = src.querySelector('.nx__clock-val');
     if (clockVal) {
-      // moved, not copied: den.js finds it by data-off-at each second and keeps it ticking
+      // copied with its data-off-at: den.js finds every clock by it each second and keeps it
+      // ticking; the server's card it came from leaves the page once this one is in
       const clock = make('div', 'srp-clock');
-      clock.append(make('span', 'srp-clock__k', textOf(src, '.nx__clock-lbl') || 'Off in'), clockVal);
+      clock.append(make('span', 'srp-clock__k', textOf(src, '.nx__clock-lbl') || 'Off in'), clockVal.cloneNode(true));
       body.append(clock);
     }
     card.append(header);
@@ -1309,7 +1415,7 @@
         h.append(course);
         const g = going(mt);
         if (g) h.append(g);
-        h.append(make('span', 'srp-meet__count', `${mt.count} race${mt.count === 1 ? '' : 's'}`));
+        h.append(make('span', 'srp-meet__count', meetCount(mt)));
         const ol = make('ol', 'srp-wins__list');
         list.filter((r) => r.m === mt.m).sort((a, b) => minutes(a.time) - minutes(b.time)).forEach((r) => ol.append(winRow(r)));
         sec.append(h, ol);
@@ -1348,6 +1454,7 @@
 
   /* A race's result: the first three home as medals, and how Saturday called it. */
   function buildRaceResult(src) {
+    need(src.querySelectorAll('.res__row'), 'finishers');
     const card = make('article', 'pulse srp srp--rr');
     card.dataset.denEmbed = src.dataset.denEmbed || 'race_result';
     const eyebrow = src.querySelector('.pulse__eyebrow');
@@ -1465,7 +1572,7 @@
         trainer: textOf(r, '.rc__trainer'),
         price: clean(clean(priceCell && priceCell.textContent).replace(clean(move && move.textContent), '')),
         move: move ? { kind: modOf(move, 'rx__move') || 'in', said: move.getAttribute('title') || '' } : null,
-        silk: r.querySelector('img.rx__silk'),
+        row: r,
       };
     });
     if (!runners.length) throw new Error('no runners');
@@ -1479,15 +1586,7 @@
       if (order === 'number') sorted.sort((a, b) => (Number(a.num) || 999) - (Number(b.num) || 999));
       sorted.forEach((x) => {
         const li = make('li', `srp-rc__row${x.nr ? ' is-nr' : ''}${x.fav ? ' is-fav' : ''}`);
-        let silk;
-        if (x.silk) {
-          silk = x.silk.cloneNode(false);
-          silk.className = 'srp-silk';
-          silk.width = 44;
-          silk.height = 44;
-        } else {
-          silk = hidden(make('span', 'srp-silk srp-silk--none'));
-        }
+        const silk = silkOf(x.row, 44);
         const who = make('span', 'srp-rc__who');
         const top = make('span', 'srp-rc__top');
         top.append(make('span', 'srp-rc__num', x.num), make('b', 'srp-rc__horse', x.horse));
@@ -1527,28 +1626,15 @@
 
   /* This Week's Big Race, on a quiet week: Mr Fox at the course, the day it will be, and
      the rest of Today's Racing a tap away. */
-  function saturday() {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric' })
-      .formatToParts(new Date()).filter((p) => p.type !== 'literal').map((p) => [p.type, Number(p.value)]));
-    const today = Date.UTC(parts.year, parts.month - 1, parts.day);
-    const ahead = (6 - new Date(today).getUTCDay() + 7) % 7;
-    const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(today + ahead * 86400000));
-    return `${day} · ${ahead === 0 ? 'today' : ahead === 1 ? 'tomorrow' : `in ${ahead} days`}`;
-  }
   function buildBig(src) {
     const empty = src.querySelector('.pulse__empty');
     // only the quiet week is rebuilt: a featured race keeps the server's own card
-    if (!empty || src.querySelector('.big__header')) throw new Error('featured race');
+    if (!empty || src.querySelector('.big__header')) throw new Kept('featured race');
     const card = make('article', 'pulse srp srp--big');
     card.dataset.denEmbed = src.dataset.denEmbed || 'big_race';
     const item = sideItem('big_race');
-    let when = null;
-    try {
-      when = chip(saturday());
-    } catch (err) {
-      when = null;
-    }
-    const { header, body } = poster('big', textOf(item, '.den-sidebar__item-title') || textOf(src, '.pulse__eyebrow'), '', when);
+    // no date chip: in a quiet week there is no race to count down to, and the server says why
+    const { header, body } = poster('big', textOf(item, '.den-sidebar__item-title') || textOf(src, '.pulse__eyebrow'), '', null);
     body.append(title(textOf(src, '.pulse__title')), make('p', 'srp-poster__sub', noEmoji(empty.textContent)));
     card.append(header);
     const jump = make('div', 'srp-jump');
@@ -1812,7 +1898,7 @@
         })),
       };
     }).filter((s) => s.rows.length);
-    if (!sections.length) throw new Error('no movers');
+    if (!sections.some((sec) => sec.rows.length)) throw new Error('no movers');
     const { header, body } = poster('mkt', name || brand, [brand && name ? brand : 'Fox Signals', 'fox_mark'], freshness(src));
     body.append(title(textOf(src, '.pulse__title')));
     const tally = textOf(src, '.pulse__tally');
@@ -2228,7 +2314,7 @@
     body.append(title(textOf(src, '.pulse__title')));
     const sub = textOf(src, '.tc__subtitle');
     if (sub) body.append(make('p', 'srp-poster__sub', sub));
-    body.append(statsOf([{ k: 'Races', v: String(races.length) }, { k: 'Meetings', v: String(meetings.length) }, { k: 'Still to run', v: String(ahead) }]));
+    body.append(statsOf([{ k: 'Races', v: String(races.length + unlisted(meetings)) }, { k: 'Meetings', v: String(meetings.length) }, { k: 'Still to run', v: String(ahead) }]));
     card.append(header);
     if (next) {
       const b = raceButton(next.slot, 'srp-next');
@@ -2262,7 +2348,7 @@
       const g = going(mt);
       if (g) h.append(g);
       const left = races.filter((r) => r.m === mt.m && !r.done).length;
-      h.append(make('span', 'srp-meet__count', `${mt.count} race${mt.count === 1 ? '' : 's'}${left ? ` · ${left} to run` : ' · all run'}`));
+      h.append(make('span', 'srp-meet__count', meetCount(mt, left ? ` · ${left} to run` : ' · all run')));
       const grid = make('div', 'srp-rx__tickets');
       races.filter((r) => r.m === mt.m).sort((a, b) => minutes(a.time) - minutes(b.time)).forEach((r) => grid.append(ticket(r)));
       panel.append(h, grid);
@@ -2329,9 +2415,11 @@
       const heat = r.querySelector('.rx__heat');
       const goingCell = cells.find((cl) => !cl.matches('.rx__trend, .rx__price') && !cl.querySelector('.rx__heat'));
       return {
+        // a Cub's row is den.js's own button into the runner in depth; a visitor's, a link to join
+        deep: r.matches('button[data-race-id]') ? r : null,
         href: r.getAttribute('href'),
         lock: r.getAttribute('title') || '',
-        silk: r.querySelector('img.rx__silk'),
+        row: r,
         num,
         horse: clean(textOf(r, '.rx__horse').replace(num, '').replace(clean(flag && flag.textContent), '')),
         flag: flag ? { kind: modOf(flag, 'rx__flag') || 'gold', said: flag.getAttribute('title') || '' } : null,
@@ -2356,29 +2444,27 @@
       if (order === 'number') sorted.sort((a, b) => (Number(a.num) || 999) - (Number(b.num) || 999));
       sorted.forEach((x, n) => {
         const li = make('li', `srp-explore__row${x.fav ? ' is-fav' : ''}${x.flag ? ` is-flag--${x.flag.kind}` : ''}`);
-        let silk;
-        if (x.silk) {
-          silk = x.silk.cloneNode(false);
-          silk.className = 'srp-silk';
-          silk.width = 40;
-          silk.height = 40;
-          silk.addEventListener('error', () => silk.replaceWith(hidden(make('span', 'srp-silk srp-silk--none'))), { once: true });
-        } else {
-          silk = hidden(make('span', 'srp-silk srp-silk--none'));
-        }
+        const silk = silkOf(x.row, 40);
         // the runner's number on its silks, as a saddle cloth carries it, so the name keeps the room
         const cloth = make('span', 'srp-explore__cloth');
         cloth.append(silk, make('span', 'srp-rc__num srp-explore__num', x.num));
         const who = make('span', 'srp-explore__who');
         const top = make('span', 'srp-explore__top');
-        const horse = make(x.href ? 'a' : 'b', 'srp-explore__horse', x.horse);
+        let horse;
+        if (x.deep) {
+          // keeps the row's data-race-* and its spoken name, so den.js opens the runner as before
+          horse = raceButton(x.deep, 'srp-explore__horse srp-explore__horse--deep');
+          horse.textContent = x.horse;
+        } else {
+          horse = make(x.href ? 'a' : 'b', 'srp-explore__horse', x.horse);
+        }
         // a one-word name (Ramblingamblinman) is never broken: it is set a little smaller to fit its column
         const word = clean(x.horse);
         if (word.length > 10 && !/\s/.test(word)) {
           horse.classList.add('is-word');
           horse.style.setProperty('--len', String(word.length));
         }
-        if (x.href) {
+        if (!x.deep && x.href) {
           horse.href = x.href;
           if (x.lock) horse.title = x.lock;
         }
@@ -2551,7 +2637,9 @@
     foot.append(make('span', 'srp-note', 'The stories in full are on the Wire'));
     const actions = make('div', 'srp-actions');
     const a = make('a', 'srp-gold', 'Read the news →');
-    a.href = 'https://www.saturday-racing.com/news/';
+    // the site's own address for the Wire, from its nav, so staging and local stay where they are
+    const wire = document.querySelector('header a[href$="/news/"], nav a[href$="/news/"]');
+    a.href = wire ? wire.getAttribute('href') : '/news/';
     actions.append(a);
     foot.append(actions);
     card.append(foot);
@@ -2639,67 +2727,132 @@
     return card;
   }
 
+  /* Every card the layer rebuilds: its name, the server's card it is made from, and how.
+     A new card is one line here and one build function above. Each build reads the server's
+     card by its classes; when a template changes so a card can no longer be read, the
+     server's card stays (nothing breaks) and the page reports it, once a visit, as a
+     `premium.kept` event naming the card, so the drift is seen in the DEN's events and not
+     only by eye. A card left as sent on purpose (empty today, a featured Big Race) is not
+     reported. */
   const BUILD = [
-    ['.den-bod', buildBod],
-    ['.den-htw', buildHtw],
-    ['.den-tr', buildTr],
-    ['.den-lod', buildLod],
-    ['.pulse.pw--picker', buildPicker],
-    ['.pulse.pw[data-den-embed="pick_winner_pick"]', buildPick],
-    ['.pulse.tc.rx-pick', buildExplorer],
-    ['.pulse.tc:not(.rx-pick)', buildCard],
-    ['.pulse.nx', buildNext],
-    ['.pulse.res.meet', buildResults],
-    ['.pulse.res.res--race', buildRaceResult],
-    ['.pulse.big', buildBig],
-    ['.rx.rc[data-den-embed="race_card"]', buildRacecard],
-    ['.pulse.steam', buildSteamers],
-    ['.pulse[data-den-embed="market_pulse"]', buildPulse],
-    ['.pulse[data-den-embed="signal_board"]', buildSignals],
-    ['.pulse[data-den-embed="race_trace_pulse"]', buildTrace],
-    ['section.den-let', buildLetter],
-    ['section.rx:not(.rc)', buildExplore],
+    ['bet_of_day', '.den-bod', buildBod],
+    ['horses_to_watch', '.den-htw', buildHtw],
+    ['top_rated', '.den-tr', buildTr],
+    ['lay_of_day', '.den-lod', buildLod],
+    ['pick_winner_picker', '.pulse.pw--picker', buildPicker],
+    ['pick_winner_pick', '.pulse.pw[data-den-embed="pick_winner_pick"]', buildPick],
+    ['race_explorer', '.pulse.tc.rx-pick', buildExplorer],
+    ['todays_card', '.pulse.tc:not(.rx-pick)', buildCard],
+    ['race_countdown', '.pulse.nx', buildNext],
+    ['results', '.pulse.res.meet', buildResults],
+    ['race_result', '.pulse.res.res--race', buildRaceResult],
+    ['big_race', '.pulse.big', buildBig],
+    ['race_card', '.rx.rc[data-den-embed="race_card"]', buildRacecard],
+    ['top_steamers', '.pulse.steam', buildSteamers],
+    ['market_pulse', '.pulse[data-den-embed="market_pulse"]', buildPulse],
+    ['signal_board', '.pulse[data-den-embed="signal_board"]', buildSignals],
+    ['race_trace_pulse', '.pulse[data-den-embed="race_trace_pulse"]', buildTrace],
+    ['latest_letter', 'section.den-let', buildLetter],
+    // a runner in depth (.rx--runner) keeps the server's card
+    ['race_explorer_race', 'section.rx:not(.rc):not(.rx--runner)', buildExplore],
   ];
+  // why a card stays as the server sent it, when that is the plan rather than a fault
+  class Kept extends Error {}
+  const reported = new Set();
+  function report(card, err) {
+    if (err instanceof Kept || reported.has(card)) return;
+    reported.add(card);
+    const url = app.dataset.eventUrl;
+    if (!url) return;
+    // the token den.js sends its own events with
+    const token = (composer.querySelector('input[name=csrfmiddlewaretoken]') || {}).value || '';
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+      body: JSON.stringify({ type: 'premium.kept', payload: { card, why: String(err && err.message || err).slice(0, 120) } }),
+      keepalive: true,
+    }).catch(() => {});
+  }
   // answers in words that are a card at heart: told by their first line, once LLaMa has
-  // finished writing them
+  // finished writing them, and only when they answer that command (Today's Headlines, Pack
+  // Agreement) as asked from the sidebar, a quick ask or the composer. Anything else LLaMa
+  // writes stays as it was written, never dressed as the house's own.
   const PROSE = [
-    [(body, lead) => /headlines/i.test(lead) && body.querySelector(':scope > ul > li > strong'), buildHeadlines],
-    [(body, lead) => /^pack agreement/i.test(lead), buildPack],
+    ['latest_news', (body, lead) => /headlines/i.test(lead) && body.querySelector(':scope > ul > li > strong'), buildHeadlines],
+    ['pack_agreement', (body, lead) => /^pack agreement/i.test(lead), buildPack],
   ];
+  const plain = (t) => clean(t).toLowerCase().replace(/[‘’']/g, '').replace(/^\//, '');
+  function askedFor(turn, action) {
+    let prev = turn.previousElementSibling;
+    while (prev && !prev.classList.contains('den__turn')) prev = prev.previousElementSibling;
+    if (!prev || !prev.classList.contains('den__turn--user')) return false;
+    const said = plain(textOf(prev, '.den__turn-body') || prev.textContent);
+    const name = plain(textOf(sideItem(action), '.den-sidebar__item-title'));
+    return Boolean(said) && (said === name || said === plain(action.replace(/_/g, ' ')));
+  }
+  // a server card with nothing in it today says why itself: it stays as the server sent it
+  // (the Big Race's quiet week is the one empty card rebuilt)
+  const EMPTY = '.pulse__empty, .rx__empty, .den-tr__empty';
   function dress() {
-    BUILD.forEach(([sel, build]) => {
+    BUILD.forEach(([name, sel, build]) => {
       thread.querySelectorAll(sel).forEach((src) => {
         if (src.closest('.srp') || src.classList.contains('srp-kept')) return;
+        if (build !== buildBig && src.querySelector(EMPTY)) {
+          src.classList.add('srp-kept');
+          return;
+        }
         try {
           const card = build(src);
           if (!still) card.classList.add('srp--in');
           src.replaceWith(card);
         } catch (err) {
           src.classList.add('srp-kept');
+          report(name, err);
         }
       });
     });
-    thread.querySelectorAll('.den__turn--assistant:not(.den__turn--typing):not(.den__turn--pending) .den__turn-body').forEach((bodyEl) => {
+    const writing = ':not(.den__turn--typing):not(.den__turn--pending):not(.den__turn--streaming):not(.den__turn--upgrade)';
+    thread.querySelectorAll(`.den__turn--assistant${writing} .den__turn-body`).forEach((bodyEl) => {
       if (bodyEl.dataset.srpProse || bodyEl.querySelector(':scope > .srp')) return;
       const lead = clean(textOf(bodyEl, ':scope > p > strong'));
       if (!lead) return;
-      const hit = PROSE.find(([test]) => test(bodyEl, lead));
+      const turn = bodyEl.closest('.den__turn');
+      const hit = PROSE.find(([action, test]) => test(bodyEl, lead) && askedFor(turn, action));
       if (!hit) return;
       bodyEl.dataset.srpProse = 'seen';
       try {
-        const card = hit[1](bodyEl);
+        const card = hit[2](bodyEl);
         if (!still) card.classList.add('srp--in');
         bodyEl.replaceChildren(card);
         bodyEl.dataset.srpProse = 'card';
       } catch (err) {
         bodyEl.dataset.srpProse = 'kept';
+        report(hit[0], err);
       }
     });
   }
-  new MutationObserver(dress).observe(thread, { childList: true, subtree: true });
+  // once per batch of changes, and only when something was added: a clock ticking or a
+  // figure counting up changes text, which never needs a card rebuilt
+  let queued = false;
+  const soon = () => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      dress();
+    });
+  };
+  new MutationObserver((records) => {
+    if (watcher) {
+      records.forEach((r) => r.removedNodes.forEach((n) => {
+        if (n.nodeType === 1) n.querySelectorAll('[data-to]').forEach((c) => watcher.unobserve(c));
+      }));
+    }
+    if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1))) soon();
+  }).observe(thread, { childList: true, subtree: true });
   // a turn that has finished writing: den.js only changes its class
   new MutationObserver((records) => {
-    if (records.some((r) => r.target.classList && r.target.classList.contains('den__turn'))) dress();
+    if (records.some((r) => r.target.classList && r.target.classList.contains('den__turn'))) soon();
   }).observe(thread, { attributes: true, attributeFilter: ['class'], subtree: true });
   dress();
 
