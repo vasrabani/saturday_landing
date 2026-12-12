@@ -128,7 +128,8 @@
     examples = [...new Set(examples)].slice(0, 12);
     if (!examples.length) return;
     const narrow = window.matchMedia('(max-width: 560px)');
-    const say = (example) => (narrow.matches ? `Try “${example}”` : `Ask LLaMa about today’s racing, or try “${example}”`);
+    const lead = input.dataset.placeholderLead || 'Ask LLaMa about today’s racing';
+    const say = (example) => (narrow.matches ? `Try “${example}”` : `${lead}, or try “${example}”`);
     const resting = () => !input.value && document.activeElement !== input && input.getAttribute('aria-expanded') !== 'true';
     let turn = 0;
     window.setInterval(() => {

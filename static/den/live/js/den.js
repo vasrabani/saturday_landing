@@ -622,6 +622,9 @@
           || 'LLaMa is offline for a moment — try again shortly.';
         removeStatusLine(pendingNode);
         pendingNode.classList.remove('den__turn--pending');
+        // DEN_LLM_SWITCH_OFF · the paused reply names free cards; make
+        // them tappable rather than leaving the Cub to retype them.
+        renderFollowUps(pendingNode, body.follow_ups);
         return;
       }
       if (!resp.ok || !resp.body) {
