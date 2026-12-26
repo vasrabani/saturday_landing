@@ -68,10 +68,11 @@
 /* ── THE CASE ── */
 .ft2-case { padding-block: 76px 84px; }
 .ft2-horse__colours {
-  /* The runner's own silk, enlarged until only the pattern is left. */
-  overflow: hidden; position: relative; background: #1c2235; border-radius: 4px;
+  position: relative; border-radius: 4px;
+  background: radial-gradient(circle at 50% 42%, #f6f2e7, #e3dccb);
 }
-.ft2-horse__colours img { position: absolute; max-width: none; width: 304%; left: -93%; top: 50%; transform: translateY(-57%); }
+/* The whole silk, always: cropped in, it stops reading as a jacket. */
+.ft2-horse__colours img { position: absolute; left: 11%; top: 8%; width: 78%; height: 84%; object-fit: contain; }
 .ft2-horse__role { font: 700 17px/1.2 var(--font-body); color: var(--c-gold-ink); }
 .ft2-horse__name { margin-top: 4px; font: 800 38px/1.04 var(--font-display); letter-spacing: -.015em; color: var(--c-ink); }
 .ft2-horse__name a { color: inherit; text-decoration: none; }
